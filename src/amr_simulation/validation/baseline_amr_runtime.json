@@ -1,0 +1,70 @@
+{
+  "status": "passed",
+  "config_sha256": "596454c664261c4021bc6cac17e182c4c0d72f9f59ec5ae922fdf126b610c575",
+  "topic_samples": {
+    "/imu/data": 1158,
+    "/camera/camera_info": 183,
+    "/scan": 183,
+    "/joint_states": 1156,
+    "/camera/depth/image_raw": 144,
+    "/camera/image_raw": 161,
+    "/camera/points": 137,
+    "/odom": 561
+  },
+  "lidar_centre_m": 2.3600361347198486,
+  "depth_centre_m": 2.323000431060791,
+  "pointcloud_centre_depth_frame_m": {
+    "x": 2.323000431060791,
+    "y": -0.002785052638500929,
+    "z": -0.0027852896600961685
+  },
+  "initial_pose": {
+    "name": "warehouse_amr",
+    "id": 14,
+    "position": {
+      "x": 7.371673431123682e-20,
+      "y": 2.2934279080669793e-20,
+      "z": -3.9144782175612266e-07
+    },
+    "orientation": {
+      "x": -4.829582554988881e-19,
+      "y": 9.432687347713971e-11,
+      "z": 2.0988932106896992e-20,
+      "w": 1
+    }
+  },
+  "forward_pose": {
+    "name": "warehouse_amr",
+    "id": 14,
+    "position": {
+      "x": 0.5539014017472637,
+      "y": 4.220746119646601e-16,
+      "z": -4.1831084158821035e-09
+    },
+    "orientation": {
+      "x": -1.6972843729194567e-15,
+      "y": 4.339176748988824e-10,
+      "z": 6.619034571569176e-16,
+      "w": 1
+    }
+  },
+  "turned_pose": {
+    "name": "warehouse_amr",
+    "id": 14,
+    "position": {
+      "x": 0.5539127570519901,
+      "y": -2.1807806173836868e-05,
+      "z": -4.183980952666028e-09
+    },
+    "orientation": {
+      "x": -5.766203773786635e-11,
+      "y": 7.519054219789004e-11,
+      "z": 0.574149215053035,
+      "w": 0.8187506817426071
+    }
+  },
+  "translation_m": 0.5539014017472637,
+  "odom_translation_m": 0.5539049999984531,
+  "turn_radians": 1.2231292863974705,
+  "simulation_seconds_at_completion": 12.069
+}
