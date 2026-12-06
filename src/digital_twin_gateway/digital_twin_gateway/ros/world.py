@@ -9,6 +9,7 @@ import math
 from datetime import datetime, timezone
 from uuid import uuid4
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from geometry_msgs.msg import PoseStamped
 from ..world.models import CommandResult, Mission, WorldObstacle
 from ..world.store import field_name
 
@@ -114,26 +115,43 @@ class Commands:
     """Mission and obstacle commands. Missions go through the fleet coordinator (world/traffic.py):
     a station is reserved before the robot's Nav2 goal is sent, otherwise the mission waits in that
     station's queue; the coordinator's periodic step (coordinate()) dispatches queued missions, holds
-    a goal (cancel) before a busy narrow corridor or while yielding to another AMR, sends it again
-    (resume) when clear, and stops robots in an unresolvable conflict (blocked). Only Nav2 actions
-    are used; each robot's command guard remains its only cmd_vel writer."""
+    a goal (cancel) before a busy narrow corridor or while yielding to another AMR, a forklift or a
+    person, sends it again (resume) when clear, and stops robots in an unresolvable conflict (blocked).
 
-    def __init__(self, node, store, settings, stations, corridors=(), vehicles=None):
-        from amr_lite_interfaces.srv import AddObstacle, RemoveObstacle
-        from nav2_msgs.action import NavigateToPose
+    Graph missions (strategy ``graph``, the default; Phase 8.2): at every dispatch or resume the
+    operational route is planned on the campus graph from the robot's current pose (world/routing.py,
+    the existing amr_route_planner A*), excluding lanes known obstacles leave too narrow, and its
+    objectives are sent to the robot's own Nav2 ``navigate_through_poses``; Nav2 keeps planning the
+    collision-aware geometry between them and avoiding obstacles locally. A known obstacle closing a
+    lane ahead, or a Nav2 failure, triggers a bounded replan (``max_replans``); without an alternative
+    the robot is stopped and the mission reported ``blocked``. Strategy ``direct`` keeps the previous
+    NavigateToPose behaviour. Only Nav2 actions are used; each robot's command guard remains its only
+    cmd_vel writer."""
+
+    def __init__(self, node, store, settings, stations, corridors=(), vehicles=None, routing=None, routing_error=None):
+        from amr_lite_interfaces.srv import AddObstacle, RemoveObstacle, RequestRoom
+        from nav2_msgs.action import NavigateThroughPoses, NavigateToPose
         from rclpy.action import ActionClient
         from ..world.traffic import Traffic
         self.node, self.store, self.settings, self.stations = node, store, settings, stations
         self.AddObstacle, self.RemoveObstacle, self.NavigateToPose = AddObstacle, RemoveObstacle, NavigateToPose
+        self.NavigateThroughPoses = NavigateThroughPoses
         self.add_client = node.create_client(AddObstacle, '/lite_sim/add_obstacle')
         self.remove_client = node.create_client(RemoveObstacle, '/lite_sim/remove_obstacle')
-        # One NavigateToPose client per robot, on that robot's own Nav2 (its namespace).
+        self.RequestRoom = RequestRoom
+        self.room_client = node.create_client(RequestRoom, '/lite_sim/request_room')
+        # One client per robot and action, on that robot's own Nav2 (its namespace).
         self.navigate = {r.id: ActionClient(node, NavigateToPose, r.topic('navigate_to_pose')) for r in settings.fleet}
+        self.through = {r.id: ActionClient(node, NavigateThroughPoses, r.topic('navigate_through_poses')) for r in settings.fleet}
         self.traffic = Traffic({k: v['pose'] for k, v in stations.items()}, corridors, vehicles=vehicles)
+        self.routing, self.routing_error = routing, routing_error
         self.goals = {}        # mission id → goal handle of its current Nav2 goal
         self.tokens = {}       # mission id → token of the goal whose callbacks may still update it
         self.intent = {}       # mission id → 'hold' | 'block': why the coordinator cancelled its goal
         self.recovery_mark = {}
+        self.routes = {}       # mission id → route bookkeeping (route, revision, replans, signature)
+        self.replan_requests = {}  # mission id → reason, executed by the next coordination step
+        self.closed = {}       # connection → obstacle ids (lanes closed by known obstacles)
 
     async def add_obstacle(self, request):
         if not self.add_client.service_is_ready():
@@ -170,18 +188,23 @@ class Commands:
         navigate = self.navigate.get(request.robot_id)
         if navigate is None:
             return CommandResult(accepted=False, reason=f'unknown robot {request.robot_id!r}')
+        strategy = request.strategy
+        if strategy == 'graph' and self.routing is None:
+            return CommandResult(accepted=False, reason=f'graph routing unavailable: {self.routing_error or "not configured"}')
         active = self.store.mission(request.robot_id)
         if active and active.status in DRIVING:
             return CommandResult(accepted=False, reason=f'mission {active.id} is still {active.status}; cancel it first')
-        if not navigate.server_is_ready():
-            return CommandResult(accepted=False, reason=f'Nav2 navigate_to_pose of {request.robot_id} unavailable')
+        client = self.through[request.robot_id] if strategy == 'graph' else navigate
+        if not client.server_is_ready():
+            action = 'navigate_through_poses' if strategy == 'graph' else 'navigate_to_pose'
+            return CommandResult(accepted=False, reason=f'Nav2 {action} of {request.robot_id} unavailable')
         if active and active.status == 'waiting':
             # A waiting mission has no Nav2 goal running: the new request replaces it.
             self._end(active, 'canceled', f'replaced by a mission to {request.destination}')
         wx, wy, wyaw = station['pose'][0], station['pose'][1], station['pose'][5]
         now = datetime.now(timezone.utc)
         mission = Mission(id=f'mission_{uuid4().hex[:8]}', robot_id=request.robot_id, destination=request.destination,
-                          strategy='direct', status='pending', detail=None, goal=(wx, wy, wyaw),
+                          strategy=strategy, status='pending', detail=None, goal=(wx, wy, wyaw),
                           distance_remaining_m=None, recoveries=0, created_at=now, updated_at=now)
         # Reservation decision before any await: simultaneous requests are decided one at a time.
         decision, info = self.traffic.request(request.robot_id, request.destination, self._amrs())
@@ -198,33 +221,99 @@ class Commands:
     def _end(self, mission, status, detail=None):
         """Mission over (no Nav2 goal left running for it): release everything it held."""
         # A blocked mission keeps naming the robot it conflicts with.
-        fields = WAIT_FIELDS if status != 'blocked' else {**WAIT_FIELDS, 'blocking_robot': mission.blocking_robot}
+        fields = WAIT_FIELDS if status != 'blocked' else {**WAIT_FIELDS, 'blocking_robot': mission.blocking_robot,
+                                                         'waiting_for': mission.waiting_for, 'waiting_on': mission.waiting_on}
         self.store.update_mission(self._mission(mission, status=status, detail=detail, **fields))
         self.traffic.mission_ended(mission.robot_id)
-        for table in (self.goals, self.tokens, self.intent, self.recovery_mark):
+        for table in (self.goals, self.tokens, self.intent, self.recovery_mark, self.routes, self.replan_requests):
             table.pop(mission.id, None)
 
-    async def _send(self, mission):
-        """Send (or send again, on resume) the mission's Nav2 goal; returns the command result."""
+    # ------------------------------------------------------------------ operational routes
+    def _route(self, mission, reason):
+        """Plan the mission's operational route from the robot's current pose; returns the route or
+        (status, detail) when there is none (``blocked`` when known obstacles cut every route)."""
+        from amr_route_planner.route_planner import RoutingError
+        robot = self._amrs().get(mission.robot_id)
+        if robot is None:
+            return None, ('failed', 'robot pose unavailable for route planning')
+        info = self.routes.setdefault(mission.id, {'revision': 0, 'replans': 0, 'signature': None, 'route': None})
+        try:
+            route = self.routing.plan((robot.x, robot.y, robot.yaw), mission.destination, self.closed)
+        except RoutingError as error:
+            if self.closed:
+                try:
+                    self.routing.plan((robot.x, robot.y, robot.yaw), mission.destination)
+                    obstacles = sorted({o for ids in self.closed.values() for o in ids})
+                    return None, ('blocked', f'no operational route to {mission.destination}: lanes closed by {", ".join(obstacles)}')
+                except RoutingError:
+                    pass
+            return None, ('failed', f'no operational route to {mission.destination}: {error}'[:256])
+        if route.signature() != info['signature']:
+            info['revision'] += 1
+            info['signature'] = route.signature()
+        info.update(route=route, reason=reason)
+        return route, None
+
+    def _route_field(self, mission, waypoints_remaining=None):
+        info = self.routes.get(mission.id)
+        if not info or info['route'] is None:
+            return mission.route
+        route = info['route']
+        closed = {c: ids for c, ids in self.closed.items()}
+        return self.routing.describe(route, info['revision'], info['reason'], info['replans'], closed,
+                                     waypoints_remaining)
+
+    def _through_goal(self, route):
+        goal = self.NavigateThroughPoses.Goal()
+        stamp = self.node.get_clock().now().to_msg()
+        for w in route.waypoints:
+            p = PoseStamped()
+            p.header.frame_id, p.header.stamp = 'map', stamp
+            mx, my, myaw = w['map']
+            p.pose.position.x, p.pose.position.y = float(mx), float(my)
+            p.pose.orientation.z, p.pose.orientation.w = math.sin(myaw/2), math.cos(myaw/2)
+            goal.poses.append(p)
+        return goal
+
+    async def _send(self, mission, reason='initial'):
+        """Send (or send again: resume, replan) the mission's Nav2 goal; returns the command result."""
         robot = mission.robot_id
-        navigate = self.navigate[robot]
-        if not navigate.server_is_ready():
-            self._end(mission, 'failed', f'Nav2 navigate_to_pose of {robot} unavailable')
-            return CommandResult(accepted=False, reason=f'Nav2 navigate_to_pose of {robot} unavailable', mission=self.store.mission(robot))
-        registration = self.store.registration
-        wx, wy, wyaw = mission.goal
-        mx, my = registration.world_to_map(wx, wy)
-        myaw = registration.world_yaw_to_map(wyaw)
-        pending = self._mission(mission, status='pending', **WAIT_FIELDS)
+        graph = mission.strategy == 'graph'
+        client = self.through[robot] if graph else self.navigate[robot]
+        if not client.server_is_ready():
+            action = 'navigate_through_poses' if graph else 'navigate_to_pose'
+            self._end(mission, 'failed', f'Nav2 {action} of {robot} unavailable')
+            return CommandResult(accepted=False, reason=f'Nav2 {action} of {robot} unavailable', mission=self.store.mission(robot))
+        if graph:
+            route, failure = self._route(mission, reason)
+            if route is None:
+                # No route (e.g. known obstacles close every alternative): stop a goal still driving the
+                # previous route, then end the mission with the reason.
+                handle = self.goals.pop(mission.id, None)
+                self._end(mission, *failure)
+                if handle is not None:
+                    await bridge(handle.cancel_goal_async(), asyncio.get_running_loop(), self.settings.command_timeout)
+                return CommandResult(accepted=False, reason=failure[1], mission=self.store.mission(robot))
+            goal = self._through_goal(route)
+            pending = self._mission(mission, status='pending', route=self._route_field(mission, len(route.waypoints)), **WAIT_FIELDS)
+        else:
+            registration = self.store.registration
+            wx, wy, wyaw = mission.goal
+            mx, my = registration.world_to_map(wx, wy)
+            myaw = registration.world_yaw_to_map(wyaw)
+            goal = self.NavigateToPose.Goal()
+            goal.pose.header.frame_id = 'map'
+            goal.pose.header.stamp = self.node.get_clock().now().to_msg()
+            goal.pose.pose.position.x, goal.pose.pose.position.y = mx, my
+            goal.pose.pose.orientation.z, goal.pose.pose.orientation.w = math.sin(myaw/2), math.cos(myaw/2)
+            pending = self._mission(mission, status='pending', **WAIT_FIELDS)
+        # A replan keeps the mission's running state (Nav2 preempts the previous goal with the new one).
+        if reason in ('obstacle', 'navigation_failed') and mission.status in DRIVING:
+            pending = pending.model_copy(update={'status': 'recovering' if reason == 'navigation_failed' else mission.status})
         self.store.update_mission(pending)
         self.intent.pop(mission.id, None)
         token = self.tokens[mission.id] = object()
-        base = mission.recoveries
-        goal = self.NavigateToPose.Goal()
-        goal.pose.header.frame_id = 'map'
-        goal.pose.header.stamp = self.node.get_clock().now().to_msg()
-        goal.pose.pose.position.x, goal.pose.pose.position.y = mx, my
-        goal.pose.pose.orientation.z, goal.pose.pose.orientation.w = math.sin(myaw/2), math.cos(myaw/2)
+        base = pending.recoveries
         loop = asyncio.get_running_loop()
 
         def feedback(message):
@@ -239,9 +328,13 @@ class Commands:
                 status, self.recovery_mark[mission.id] = 'recovering', remaining
             elif status == 'recovering' and remaining < self.recovery_mark.get(mission.id, math.inf)-.5:
                 status = 'active'
-            self.store.update_mission(self._mission(current, status=status, distance_remaining_m=remaining, recoveries=recoveries))
-        handle = await bridge(navigate.send_goal_async(goal, feedback_callback=feedback), loop,
-                              self.settings.command_timeout)
+            changes = dict(status=status, distance_remaining_m=remaining, recoveries=recoveries)
+            if graph and current.route is not None:
+                left = int(getattr(f, 'number_of_poses_remaining', 0))
+                if left != current.route.waypoints_remaining:
+                    changes['route'] = current.route.model_copy(update={'waypoints_remaining': left})
+            self.store.update_mission(self._mission(current, **changes))
+        handle = await bridge(client.send_goal_async(goal, feedback_callback=feedback), loop, self.settings.command_timeout)
         if self.tokens.get(mission.id) is not token:
             # Cancelled or replaced while the goal was being sent: that goal must not keep driving.
             if handle.accepted:
@@ -273,6 +366,15 @@ class Commands:
                 return                         # held by the coordinator: stays waiting, resumed later
             if status != 'succeeded' and intent == 'block':
                 status, detail = 'blocked', current.detail
+            info = self.routes.get(mission.id)
+            if graph and status == 'failed' and info is not None and info['replans'] < self.routing.max_replans:
+                # Nav2 could not complete the route: replan from where the robot is (next coordination
+                # step, on the API loop), bounded by max_replans.
+                self.replan_requests[mission.id] = 'navigation_failed'
+                self.store.update_mission(self._mission(current, status='recovering', detail=detail))
+                return
+            if status == 'succeeded' and current.route is not None:
+                current = current.model_copy(update={'route': current.route.model_copy(update={'waypoints_remaining': 0})})
             self._end(current, status, detail)
         handle.get_result_async().add_done_callback(finished)
         return CommandResult(accepted=True, reason=None, mission=self.store.mission(robot))
@@ -282,9 +384,10 @@ class Commands:
         if current is None or current.status not in DRIVING+('waiting',):
             return CommandResult(accepted=False, reason='no active mission')
         handle = self.goals.get(current.id)
-        if current.status == 'waiting':
-            # Queued or held: no goal is driving the robot (a hold's cancel may still be in flight).
-            self._end(current, 'canceled', 'canceled while waiting')
+        if current.status == 'waiting' or (handle is None and current.id in self.replan_requests):
+            # Queued, held, or between a failed route and its replan: no goal is driving the robot
+            # (a hold's cancel may still be in flight).
+            self._end(current, 'canceled', 'canceled while waiting' if current.status == 'waiting' else 'canceled')
             if handle is not None:
                 await bridge(handle.cancel_goal_async(), asyncio.get_running_loop(), self.settings.command_timeout)
             return CommandResult(accepted=True, reason=None, mission=self.store.mission(robot_id))
@@ -295,13 +398,29 @@ class Commands:
         return CommandResult(accepted=True, reason=None, mission=self.store.mission(robot_id))
 
     # ---------------------------------------------------------------- fleet coordination
+    def _routes_for_traffic(self, missions, entities):
+        """Remaining operational route (densified) of every graph mission with an open route."""
+        amrs = {e.id: e for e in entities if e.type == 'amr'}
+        out = {}
+        for robot, m in missions.items():
+            info = self.routes.get(m.id) if m is not None else None
+            if info and info['route'] is not None and m.status in DRIVING+('waiting',) and robot in amrs:
+                e = amrs[robot]
+                out[robot] = self.routing.densified(info['route'].path, e.x, e.y)
+        return out
+
     async def coordinate(self):
         """One coordination step (called periodically by the API loop)."""
         view = self.store.coordination_view()
         if view is None:
             return
         sim, entities, missions, plans = view
-        actions, waiting = self.traffic.step(sim, entities, missions, plans)
+        changed = False
+        if self.routing is not None:
+            closed = self.routing.closures(self.store.obstacles())
+            changed, self.closed = closed != self.closed, closed
+        routes = self._routes_for_traffic(missions, entities) if self.routing is not None else None
+        actions, waiting = self.traffic.step(sim, entities, missions, plans, routes)
         for robot, info in waiting.items():
             m = missions.get(robot)
             fields = waiting_fields(info)
@@ -314,7 +433,7 @@ class Commands:
                 continue
             try:
                 if kind in ('dispatch', 'resume') and m.status == 'waiting':
-                    await self._send(m)
+                    await self._send(m, 'initial' if kind == 'dispatch' else 'resume')
                 elif kind == 'hold' and m.status in DRIVING:
                     await self._stop(m, 'hold', status='waiting', **waiting_fields(action[2]))
                 elif kind == 'block' and m.status in DRIVING+('waiting',):
@@ -322,8 +441,68 @@ class Commands:
                                      **waiting_fields(action[2]))
             except (asyncio.TimeoutError, RuntimeError) as error:
                 self.node.get_logger().warning(f'coordination {kind} {robot} failed: {error}')
+        if self.routing is not None:
+            await self._replans(changed, sim, entities)
+        await self._request_room()
         stations, corridors = self.traffic.describe(entities)
         self.store.update_reservations(stations, corridors)
+
+    async def _request_room(self):
+        """Ask every person a robot is held for to make room (repeated each step while the hold lasts;
+        the engine request expires by itself)."""
+        holds = self.traffic.person_holds_now()
+        if not holds or not self.room_client.service_is_ready():
+            return
+        loop = asyncio.get_running_loop()
+        for robot, person in sorted(holds.items()):
+            try:
+                await bridge(self.room_client.call_async(self.RequestRoom.Request(robot_id=robot, person_id=person)),
+                             loop, self.settings.command_timeout)
+            except (asyncio.TimeoutError, RuntimeError) as error:
+                self.node.get_logger().warning(f'request_room {robot}/{person} failed: {error}')
+
+    async def _replans(self, closures_changed, sim=None, entities=()):
+        """Bounded graph replans: a known obstacle closed a lane still ahead on the route, or Nav2 failed
+        the route. A route that is still valid is never recomputed, and an identical route is not sent
+        again for an obstacle (it cannot contain a closed lane)."""
+        amrs = self._amrs()
+        for robot in sorted(self.navigate):
+            m = self.store.mission(robot)
+            if m is None or m.strategy != 'graph' or m.status not in DRIVING:
+                continue
+            reason = self.replan_requests.pop(m.id, None)
+            info = self.routes.get(m.id)
+            if reason == 'navigation_failed':
+                person = self.traffic.person_blocker(robot, entities)
+                if person is not None:
+                    # Nav2 gave up with a person against the robot: wait for (and ask) the person instead
+                    # of spending a replan on the same blocked spot.
+                    kind, _, waiting = self.traffic.hold_for_person(robot, person, sim, m.id)
+                    if kind == 'hold':
+                        self.store.update_mission(self._mission(m, status='waiting', **waiting_fields(waiting)))
+                    else:
+                        await self._stop(m, 'block', status='blocked', detail=f'persistent conflict with {person}',
+                                         **waiting_fields(waiting))
+                    continue
+            if reason is None and closures_changed and info and info['route'] is not None and robot in amrs:
+                e = amrs[robot]
+                if set(self.routing.remaining_connections(info['route'], e.x, e.y)) & set(self.closed):
+                    reason = 'obstacle'
+            if reason is None:
+                continue
+            try:
+                await self._replan(m, reason)
+            except (asyncio.TimeoutError, RuntimeError) as error:
+                self.node.get_logger().warning(f'replan {robot} failed: {error}')
+
+    async def _replan(self, mission, reason):
+        info = self.routes.setdefault(mission.id, {'revision': 0, 'replans': 0, 'signature': None, 'route': None})
+        if info['replans'] >= self.routing.max_replans:
+            detail = f'replan budget exhausted ({self.routing.max_replans}) after {reason.replace("_", " ")}'
+            await self._stop(mission, 'block', status='blocked', detail=detail)
+            return
+        info['replans'] += 1
+        await self._send(mission, reason)
 
     async def _stop(self, mission, intent, **changes):
         """Cancel the mission's Nav2 goal on behalf of the coordinator (hold or block)."""

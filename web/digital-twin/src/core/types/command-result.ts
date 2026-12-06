@@ -17,7 +17,7 @@ export type Removed = number | null;
 export type Id1 = string;
 export type RobotId = string;
 export type Destination = string;
-export type Strategy = "direct";
+export type Strategy = "direct" | "graph";
 export type Status =
   "pending" | "waiting" | "active" | "recovering" | "succeeded" | "failed" | "canceled" | "rejected" | "blocked";
 export type Detail = string | null;
@@ -30,11 +30,44 @@ export type DistanceRemainingM = number | null;
 export type Recoveries = number;
 export type CreatedAt = string;
 export type UpdatedAt = string;
-export type WaitingFor = ("station" | "corridor" | "robot") | null;
+export type WaitingFor = ("station" | "corridor" | "robot" | "person") | null;
 export type WaitingOn = string | null;
 export type BlockingRobot = string | null;
 export type QueuePosition = number | null;
 export type Yields = number;
+export type Id2 = string;
+export type Revision = number;
+export type Algorithm = "astar" | "dijkstra";
+export type GraphVersion = string;
+export type Reason1 = "initial" | "resume" | "obstacle" | "navigation_failed";
+/**
+ * @maxItems 64
+ */
+export type Corridors = string[];
+/**
+ * @maxItems 64
+ */
+export type NarrowCorridors = string[];
+/**
+ * @maxItems 256
+ */
+export type Path = [number, number][];
+/**
+ * @maxItems 64
+ */
+export type Waypoints = [number, number, number][];
+export type DistanceM = number;
+export type PlanningMs = number;
+export type WaypointsRemaining = number | null;
+export type Replans = number;
+/**
+ * @maxItems 64
+ */
+export type ClosedConnections = string[];
+/**
+ * @maxItems 64
+ */
+export type BlockingObstacles = string[];
 
 export interface CommandResult {
   protocol_version?: ProtocolVersion;
@@ -58,10 +91,13 @@ export interface WorldObstacle {
 }
 /**
  * One robot's mission. ``waiting``: accepted but held by fleet coordination (no Nav2 goal running):
- * queued for its station, before a narrow corridor another AMR is using, or yielding to another AMR
- * (``waiting_for`` / ``waiting_on`` / ``blocking_robot`` / ``queue_position`` say which).
+ * queued for its station, before a narrow corridor another AMR is using, yielding to another AMR or
+ * forklift, or held while a person stops it and makes room (``waiting_for`` / ``waiting_on`` /
+ * ``blocking_robot`` / ``queue_position`` say which).
  * ``recovering``: Nav2 recovery behaviours under way. ``blocked``: stopped by the coordinator after a
- * persistent conflict it could not resolve safely (intervention needed; the robot did not arrive).
+ * persistent conflict it could not resolve safely (intervention needed; the robot did not arrive), or
+ * no safe operational route exists (``detail`` says why). ``strategy``: ``graph`` (default) routes
+ * through the campus graph (``route``); ``direct`` sends the destination to Nav2 NavigateToPose.
  */
 export interface Mission {
   id: Id1;
@@ -80,4 +116,29 @@ export interface Mission {
   blocking_robot?: BlockingRobot;
   queue_position?: QueuePosition;
   yields?: Yields;
+  route?: MissionRoute | null;
+}
+/**
+ * Operational route of a graph mission (world frame), chosen on the campus graph and executed by
+ * Nav2 NavigateThroughPoses. ``revision`` grows with every different route of the mission;
+ * ``reason`` says why the current one was planned (initial dispatch, resume after a hold, a known
+ * obstacle closing a lane, a Nav2 failure); ``closed_connections`` / ``blocking_obstacles`` are the
+ * lanes excluded because known obstacles leave them too narrow.
+ */
+export interface MissionRoute {
+  id: Id2;
+  revision: Revision;
+  algorithm: Algorithm;
+  graph_version: GraphVersion;
+  reason: Reason1;
+  corridors: Corridors;
+  narrow_corridors: NarrowCorridors;
+  path: Path;
+  waypoints: Waypoints;
+  distance_m: DistanceM;
+  planning_ms: PlanningMs;
+  waypoints_remaining?: WaypointsRemaining;
+  replans?: Replans;
+  closed_connections?: ClosedConnections;
+  blocking_obstacles?: BlockingObstacles;
 }

@@ -19,6 +19,9 @@
   <exec_depend>ament_index_python</exec_depend>
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>amr_simulation</exec_depend>
+  <!-- Graph missions (Phase 8.2) import amr_route_planner at runtime when installed (no exec_depend:
+       amr_route_planner → amr_navigation → digital_twin_gateway would form a cycle); without it graph
+       missions are refused with the reason and direct missions keep working. -->
   <exec_depend>python3-fastapi</exec_depend>
   <exec_depend>python3-pydantic</exec_depend>
   <exec_depend>python3-uvicorn</exec_depend>

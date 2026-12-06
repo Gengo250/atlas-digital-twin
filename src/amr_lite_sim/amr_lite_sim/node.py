@@ -25,7 +25,7 @@ from sensor_msgs.msg import Imu, JointState, LaserScan
 from std_srvs.srv import SetBool
 from tf2_msgs.msg import TFMessage
 from amr_lite_interfaces.msg import EntityState, Obstacle as ObstacleMsg, ObstacleArray, SimEvent, WorldState
-from amr_lite_interfaces.srv import AddObstacle, RemoveObstacle
+from amr_lite_interfaces.srv import AddObstacle, RemoveObstacle, RequestRoom
 from atlas_scene.scene import Scene
 from . import fleet, robot_model
 from .agents import Traffic
@@ -127,6 +127,7 @@ class LiteSim(Node):
         self.create_service(AddObstacle, '/lite_sim/add_obstacle', self.on_add)
         self.create_service(RemoveObstacle, '/lite_sim/remove_obstacle', self.on_remove)
         self.create_service(SetBool, '/lite_sim/set_paused', self.on_pause)
+        self.create_service(RequestRoom, '/lite_sim/request_room', self.on_request_room)
         self.publish_obstacles()
         self.get_logger().info(
             f'lite_sim: scene {self.scene.geometry_sha256[:12]}, profile {profile}, {len(self.world.workers)} workers, '
@@ -148,6 +149,12 @@ class LiteSim(Node):
         if obstacle:
             response.obstacle = self.obstacle_msg(obstacle)
             self.publish_obstacles()
+        return response
+
+    def on_request_room(self, request, response):
+        with self.lock:
+            reason = self.world.request_room(request.robot_id, request.person_id)
+        response.accepted, response.reason = not reason, reason
         return response
 
     def on_remove(self, request, response):

@@ -13,4 +13,5 @@ setup(name='amr_route_planner', version='0.1.0', packages=['amr_route_planner'],
           'calibrate_registration = amr_route_planner.cli:calibrate',
           'plan_route = amr_route_planner.cli:plan',
           'execute_route = amr_route_planner.route_executor:main',
+          'build_campus_graph = amr_route_planner.campus_graph:main',
       ]})

@@ -115,6 +115,11 @@ class WorldStore:
             plans = {r: (now-p[0], p[1]) for r, p in self.plans.items()}
             return engine['sim_time'], engine['entities'], dict(self.missions), plans
 
+    def obstacles(self):
+        """User obstacles of the latest engine state (world frame); empty without engine data."""
+        with self.lock:
+            return self.engine[1]['obstacles'] if self.engine else ()
+
     # ------------------------------------------------------------------ output (asyncio thread)
     def snapshot(self):
         with self.lock:

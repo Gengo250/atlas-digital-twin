@@ -153,6 +153,7 @@ export class LiveWorld {
   removeObstacle(id: string) { return this.command('DELETE', `/api/v1/obstacles/${encodeURIComponent(id)}`); }
   clearObstacles() { return this.command('DELETE', '/api/v1/obstacles'); }
   /** Mission for one robot: the Gateway sends it to that robot's own Nav2 (its namespace). */
-  sendMission(robot: string, destination: string) { return this.command('POST', '/api/v1/missions', { robot_id: robot, destination, strategy: 'direct' }); }
+  /** Mission from the panel: operational route on the campus graph (Phase 8.2), Nav2 executes it. */
+  sendMission(robot: string, destination: string) { return this.command('POST', '/api/v1/missions', { robot_id: robot, destination, strategy: 'graph' }); }
   cancelMission(robot: string) { return this.command('DELETE', `/api/v1/missions/${encodeURIComponent(robot)}`); }
 }

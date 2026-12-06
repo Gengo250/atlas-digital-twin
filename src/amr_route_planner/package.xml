@@ -8,6 +8,8 @@
   <exec_depend>amr_simulation</exec_depend><exec_depend>amr_description</exec_depend><exec_depend>amr_navigation</exec_depend>
   <exec_depend>nav2_msgs</exec_depend><exec_depend>nav_msgs</exec_depend><exec_depend>geometry_msgs</exec_depend>
   <exec_depend>std_msgs</exec_depend><exec_depend>tf2_ros_py</exec_depend><exec_depend>tf2_msgs</exec_depend>
+  <!-- Campus graph for missions (Phase 8.2): the compiled scene and its geometry helpers. -->
+  <exec_depend>atlas_scene</exec_depend><exec_depend>amr_lite_sim</exec_depend>
   <exec_depend>python3-numpy</exec_depend><exec_depend>python3-pil</exec_depend><exec_depend>python3-yaml</exec_depend>
   <test_depend>python3-pytest</test_depend>
   <export><build_type>ament_python</build_type></export>

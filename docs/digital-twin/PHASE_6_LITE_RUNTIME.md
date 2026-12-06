@@ -522,7 +522,8 @@ unchanged code paths except the defaulted `sensors`/`bridge_config` launch argum
 - The safety scanner is idealised: rectangular fields, perfect person detection, no response time,
   people only. Objects and forklifts in the field are reported but not enforced.
 - Only `amr_01` is integrated with Nav2 (by design for this phase); the engine and contracts accept more.
-- Missions use direct `NavigateToPose`; the Route Server is evaluated but not yet in the mission loop.
+- Missions use direct `NavigateToPose`; the Route Server is evaluated but not yet in the mission loop. *Superseded in
+  Phase 8.2*: missions use graph routes by default (PHASE_8_2_GRAPH_MISSIONS.md); the Route Server is still not used.
 - The browser page `/` changed: the Phase 5 diagnostics UI is now at `/diagnostics.html`.
 - `command_guard` behaviour changed for the front scanner (open space accepted) and receives the
   latched AMCL pose (transient-local); Gazebo mode keeps its defaults otherwise. `initial_pose` now

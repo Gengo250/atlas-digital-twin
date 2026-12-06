@@ -1,0 +1,8726 @@
+{
+ "corridors": {
+  "aisle_n_e21": {
+   "bounds": [
+    19.87,
+    22.13,
+    26.8,
+    45.2
+   ],
+   "capacity": 1
+  },
+  "aisle_n_e27": {
+   "bounds": [
+    25.87,
+    28.13,
+    26.8,
+    45.2
+   ],
+   "capacity": 1
+  },
+  "aisle_n_e33": {
+   "bounds": [
+    31.87,
+    34.13,
+    26.8,
+    45.2
+   ],
+   "capacity": 1
+  },
+  "aisle_n_e39": {
+   "bounds": [
+    37.87,
+    40.13,
+    26.8,
+    45.2
+   ],
+   "capacity": 1
+  },
+  "aisle_n_e45": {
+   "bounds": [
+    43.87,
+    46.13,
+    26.8,
+    45.2
+   ],
+   "capacity": 1
+  },
+  "aisle_n_e51": {
+   "bounds": [
+    49.87,
+    52.13,
+    26.8,
+    45.2
+   ],
+   "capacity": 1
+  },
+  "aisle_n_e57": {
+   "bounds": [
+    55.87,
+    58.13,
+    26.8,
+    45.2
+   ],
+   "capacity": 1
+  },
+  "aisle_n_w25": {
+   "bounds": [
+    -26.13,
+    -23.87,
+    26.8,
+    45.2
+   ],
+   "capacity": 1
+  },
+  "aisle_n_w31": {
+   "bounds": [
+    -32.13,
+    -29.87,
+    26.8,
+    45.2
+   ],
+   "capacity": 1
+  },
+  "aisle_n_w37": {
+   "bounds": [
+    -38.13,
+    -35.87,
+    26.8,
+    45.2
+   ],
+   "capacity": 1
+  },
+  "aisle_n_w43": {
+   "bounds": [
+    -44.13,
+    -41.87,
+    26.8,
+    45.2
+   ],
+   "capacity": 1
+  },
+  "aisle_n_w49": {
+   "bounds": [
+    -50.13,
+    -47.87,
+    26.8,
+    45.2
+   ],
+   "capacity": 1
+  },
+  "aisle_n_w55": {
+   "bounds": [
+    -56.13,
+    -53.87,
+    26.8,
+    45.2
+   ],
+   "capacity": 1
+  },
+  "aisle_n_w61": {
+   "bounds": [
+    -62.13,
+    -59.87,
+    26.8,
+    45.2
+   ],
+   "capacity": 1
+  },
+  "aisle_s_e21": {
+   "bounds": [
+    19.87,
+    22.13,
+    -15.2,
+    18.2
+   ],
+   "capacity": 1
+  },
+  "aisle_s_e27": {
+   "bounds": [
+    25.87,
+    28.13,
+    -15.2,
+    18.2
+   ],
+   "capacity": 1
+  },
+  "aisle_s_e33": {
+   "bounds": [
+    31.87,
+    34.13,
+    -15.2,
+    18.2
+   ],
+   "capacity": 1
+  },
+  "aisle_s_e39": {
+   "bounds": [
+    37.87,
+    40.13,
+    -15.2,
+    18.2
+   ],
+   "capacity": 1
+  },
+  "aisle_s_e45": {
+   "bounds": [
+    43.87,
+    46.13,
+    -15.2,
+    18.2
+   ],
+   "capacity": 1
+  },
+  "aisle_s_e51": {
+   "bounds": [
+    49.87,
+    52.13,
+    -15.2,
+    18.2
+   ],
+   "capacity": 1
+  },
+  "aisle_s_e57": {
+   "bounds": [
+    55.87,
+    58.13,
+    -15.2,
+    18.2
+   ],
+   "capacity": 1
+  },
+  "aisle_s_w25": {
+   "bounds": [
+    -26.13,
+    -23.87,
+    -15.2,
+    18.2
+   ],
+   "capacity": 1
+  },
+  "aisle_s_w31": {
+   "bounds": [
+    -32.13,
+    -29.87,
+    -15.2,
+    18.2
+   ],
+   "capacity": 1
+  },
+  "aisle_s_w37": {
+   "bounds": [
+    -38.13,
+    -35.87,
+    -15.2,
+    18.2
+   ],
+   "capacity": 1
+  },
+  "aisle_s_w43": {
+   "bounds": [
+    -44.13,
+    -41.87,
+    -15.2,
+    18.2
+   ],
+   "capacity": 1
+  },
+  "aisle_s_w49": {
+   "bounds": [
+    -50.13,
+    -47.87,
+    -15.2,
+    18.2
+   ],
+   "capacity": 1
+  },
+  "aisle_s_w55": {
+   "bounds": [
+    -56.13,
+    -53.87,
+    -15.2,
+    18.2
+   ],
+   "capacity": 1
+  },
+  "aisle_s_w61": {
+   "bounds": [
+    -62.13,
+    -59.87,
+    -15.2,
+    18.2
+   ],
+   "capacity": 1
+  },
+  "charger_aisle": {
+   "bounds": [
+    61.8,
+    65.0,
+    22.0,
+    46.0
+   ],
+   "capacity": 1
+  },
+  "dock_aisle": {
+   "bounds": [
+    -68.0,
+    68.0,
+    -49.0,
+    -42.0
+   ],
+   "capacity": 3
+  },
+  "east_wall_aisle": {
+   "bounds": [
+    68.2,
+    72.60000000000001,
+    -47.0,
+    47.0
+   ],
+   "capacity": 1
+  },
+  "front_passage_c": {
+   "bounds": [
+    -15.5,
+    -10.5,
+    -42.0,
+    -25.0
+   ],
+   "capacity": 2
+  },
+  "front_passage_w": {
+   "bounds": [
+    -47.5,
+    -44.5,
+    -42.0,
+    -25.0
+   ],
+   "capacity": 1
+  },
+  "north_cross_aisle": {
+   "bounds": [
+    -69.0,
+    69.0,
+    19.0,
+    26.0
+   ],
+   "capacity": 3
+  },
+  "north_wall_aisle": {
+   "bounds": [
+    -69.0,
+    49.0,
+    45.8,
+    52.8
+   ],
+   "capacity": 2
+  },
+  "production_access": {
+   "bounds": [
+    -20.150000000000002,
+    -18.05,
+    25.0,
+    34.0
+   ],
+   "capacity": 1
+  },
+  "production_aisle": {
+   "bounds": [
+    -19.0,
+    11.0,
+    30.6,
+    35.4
+   ],
+   "capacity": 1
+  },
+  "south_cross_aisle": {
+   "bounds": [
+    -69.0,
+    69.0,
+    -24.5,
+    -16.5
+   ],
+   "capacity": 3
+  },
+  "spine_east": {
+   "bounds": [
+    3.0,
+    7.0,
+    -15.5,
+    18.5
+   ],
+   "capacity": 2
+  },
+  "spine_west": {
+   "bounds": [
+    -3.0,
+    1.0,
+    -15.5,
+    18.5
+   ],
+   "capacity": 2
+  },
+  "west_wall_aisle": {
+   "bounds": [
+    -72.60000000000001,
+    -68.2,
+    -47.0,
+    47.0
+   ],
+   "capacity": 1
+  }
+ },
+ "edges": [
+  {
+   "base_cost": 9.0,
+   "connection": "charger_01--charger_02",
+   "corridor_id": "charger_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "charger_01->charger_02",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "charger_01",
+   "status": "validated",
+   "target": "charger_02",
+   "width": 3.2,
+   "zones": []
+  },
+  {
+   "base_cost": 6.75,
+   "connection": "charger_01--n002",
+   "corridor_id": "charger_aisle",
+   "direction": "bidirectional",
+   "distance": 4.5,
+   "id": "charger_01->n002",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "charger_01",
+   "status": "validated",
+   "target": "n002",
+   "width": 3.2,
+   "zones": []
+  },
+  {
+   "base_cost": 9.0,
+   "connection": "charger_01--charger_02",
+   "corridor_id": "charger_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "charger_02->charger_01",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "charger_02",
+   "status": "validated",
+   "target": "charger_01",
+   "width": 3.2,
+   "zones": []
+  },
+  {
+   "base_cost": 9.0,
+   "connection": "charger_02--charger_03",
+   "corridor_id": "charger_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "charger_02->charger_03",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "charger_02",
+   "status": "validated",
+   "target": "charger_03",
+   "width": 3.2,
+   "zones": []
+  },
+  {
+   "base_cost": 9.0,
+   "connection": "charger_02--charger_03",
+   "corridor_id": "charger_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "charger_03->charger_02",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "charger_03",
+   "status": "validated",
+   "target": "charger_02",
+   "width": 3.2,
+   "zones": []
+  },
+  {
+   "base_cost": 9.0,
+   "connection": "charger_03--charger_04",
+   "corridor_id": "charger_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "charger_03->charger_04",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "charger_03",
+   "status": "validated",
+   "target": "charger_04",
+   "width": 3.2,
+   "zones": []
+  },
+  {
+   "base_cost": 9.0,
+   "connection": "charger_03--charger_04",
+   "corridor_id": "charger_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "charger_04->charger_03",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "charger_04",
+   "status": "validated",
+   "target": "charger_03",
+   "width": 3.2,
+   "zones": []
+  },
+  {
+   "base_cost": 1.5,
+   "connection": "charger_04--n074",
+   "corridor_id": "charger_aisle",
+   "direction": "bidirectional",
+   "distance": 1.0,
+   "id": "charger_04->n074",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "charger_04",
+   "status": "validated",
+   "target": "n074",
+   "width": 3.2,
+   "zones": []
+  },
+  {
+   "base_cost": 4.0,
+   "connection": "dock_01--n150",
+   "corridor_id": null,
+   "direction": "bidirectional",
+   "distance": 4.0,
+   "id": "dock_01->n150",
+   "kind": "station_access",
+   "reason": "known free footprint and clearance",
+   "source": "dock_01",
+   "status": "validated",
+   "target": "n150",
+   "width": 1.38,
+   "zones": []
+  },
+  {
+   "base_cost": 4.0,
+   "connection": "dock_03--n152",
+   "corridor_id": null,
+   "direction": "bidirectional",
+   "distance": 4.0,
+   "id": "dock_03->n152",
+   "kind": "station_access",
+   "reason": "known free footprint and clearance",
+   "source": "dock_03",
+   "status": "validated",
+   "target": "n152",
+   "width": 1.38,
+   "zones": []
+  },
+  {
+   "base_cost": 4.0,
+   "connection": "dock_05--n154",
+   "corridor_id": null,
+   "direction": "bidirectional",
+   "distance": 4.0,
+   "id": "dock_05->n154",
+   "kind": "station_access",
+   "reason": "known free footprint and clearance",
+   "source": "dock_05",
+   "status": "validated",
+   "target": "n154",
+   "width": 1.38,
+   "zones": []
+  },
+  {
+   "base_cost": 4.0,
+   "connection": "dock_07--n156",
+   "corridor_id": null,
+   "direction": "bidirectional",
+   "distance": 4.0,
+   "id": "dock_07->n156",
+   "kind": "station_access",
+   "reason": "known free footprint and clearance",
+   "source": "dock_07",
+   "status": "validated",
+   "target": "n156",
+   "width": 1.38,
+   "zones": []
+  },
+  {
+   "base_cost": 64.5,
+   "connection": "n000--n020",
+   "corridor_id": "west_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 43.0,
+   "id": "n000->n020",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n000",
+   "status": "validated",
+   "target": "n020",
+   "width": 4.4,
+   "zones": []
+  },
+  {
+   "base_cost": 1.4,
+   "connection": "n000--n058",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 1.4,
+   "id": "n000->n058",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n000",
+   "status": "validated",
+   "target": "n058",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 36.75,
+   "connection": "n000--n067",
+   "corridor_id": "west_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 24.5,
+   "id": "n000->n067",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n000",
+   "status": "validated",
+   "target": "n067",
+   "width": 4.4,
+   "zones": []
+  },
+  {
+   "base_cost": 64.5,
+   "connection": "n001--n021",
+   "corridor_id": "east_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 43.0,
+   "id": "n001->n021",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n001",
+   "status": "validated",
+   "target": "n021",
+   "width": 4.4,
+   "zones": []
+  },
+  {
+   "base_cost": 1.4,
+   "connection": "n001--n059",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 1.4,
+   "id": "n001->n059",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n001",
+   "status": "validated",
+   "target": "n059",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 36.75,
+   "connection": "n001--n069",
+   "corridor_id": "east_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 24.5,
+   "id": "n001->n069",
+   "kind": "corridor",
+   "reason": "unknown map cells on the robot-centre corridor (Nav2 allow_unknown: false)",
+   "source": "n001",
+   "status": "unmapped",
+   "target": "n069",
+   "width": 4.4,
+   "zones": []
+  },
+  {
+   "base_cost": 6.75,
+   "connection": "charger_01--n002",
+   "corridor_id": "charger_aisle",
+   "direction": "bidirectional",
+   "distance": 4.5,
+   "id": "n002->charger_01",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n002",
+   "status": "validated",
+   "target": "charger_01",
+   "width": 3.2,
+   "zones": []
+  },
+  {
+   "base_cost": 6.4,
+   "connection": "n002--n019",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.4,
+   "id": "n002->n019",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n002",
+   "status": "validated",
+   "target": "n019",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 5.6,
+   "connection": "n002--n059",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 5.6,
+   "id": "n002->n059",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n002",
+   "status": "validated",
+   "target": "n059",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 18.1,
+   "connection": "n003--n004",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 18.1,
+   "id": "n003->n004",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n003",
+   "status": "validated",
+   "target": "n004",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 5.9,
+   "connection": "n003--n012",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 5.9,
+   "id": "n003->n012",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n003",
+   "status": "validated",
+   "target": "n012",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 3.75,
+   "connection": "n003--n075",
+   "corridor_id": "production_access",
+   "direction": "bidirectional",
+   "distance": 2.5,
+   "id": "n003->n075",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n003",
+   "status": "validated",
+   "target": "n075",
+   "width": 2.1,
+   "zones": []
+  },
+  {
+   "base_cost": 18.1,
+   "connection": "n003--n004",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 18.1,
+   "id": "n004->n003",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n004",
+   "status": "validated",
+   "target": "n003",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n004--n005",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n004->n005",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n004",
+   "status": "validated",
+   "target": "n005",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 4.0,
+   "connection": "n004--n079",
+   "corridor_id": "spine_west",
+   "direction": "bidirectional",
+   "distance": 4.0,
+   "id": "n004->n079",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n004",
+   "status": "validated",
+   "target": "n079",
+   "width": 4.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n004--n005",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n005->n004",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n005",
+   "status": "validated",
+   "target": "n004",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 16.0,
+   "connection": "n005--n013",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 16.0,
+   "id": "n005->n013",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n005",
+   "status": "validated",
+   "target": "n013",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 4.0,
+   "connection": "n005--n081",
+   "corridor_id": "spine_east",
+   "direction": "bidirectional",
+   "distance": 4.0,
+   "id": "n005->n081",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n005",
+   "status": "validated",
+   "target": "n081",
+   "width": 4.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n006--n007",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n006->n007",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n006",
+   "status": "validated",
+   "target": "n007",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 8.0,
+   "connection": "n006--n058",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 8.0,
+   "id": "n006->n058",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n006",
+   "status": "validated",
+   "target": "n058",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n006--n082",
+   "corridor_id": "aisle_n_w61",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n006->n082",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n006",
+   "status": "validated",
+   "target": "n082",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n006--n085",
+   "corridor_id": "aisle_s_w61",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n006->n085",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n006",
+   "status": "validated",
+   "target": "n085",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n006--n007",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n007->n006",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n007",
+   "status": "validated",
+   "target": "n006",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n007--n008",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n007->n008",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n007",
+   "status": "validated",
+   "target": "n008",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n007--n086",
+   "corridor_id": "aisle_n_w55",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n007->n086",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n007",
+   "status": "validated",
+   "target": "n086",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n007--n089",
+   "corridor_id": "aisle_s_w55",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n007->n089",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n007",
+   "status": "validated",
+   "target": "n089",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n007--n008",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n008->n007",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n008",
+   "status": "validated",
+   "target": "n007",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n008--n009",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n008->n009",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n008",
+   "status": "validated",
+   "target": "n009",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n008--n090",
+   "corridor_id": "aisle_n_w49",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n008->n090",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n008",
+   "status": "validated",
+   "target": "n090",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n008--n093",
+   "corridor_id": "aisle_s_w49",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n008->n093",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n008",
+   "status": "validated",
+   "target": "n093",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n008--n009",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n009->n008",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n009",
+   "status": "validated",
+   "target": "n008",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n009--n010",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n009->n010",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n009",
+   "status": "validated",
+   "target": "n010",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n009--n094",
+   "corridor_id": "aisle_n_w43",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n009->n094",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n009",
+   "status": "validated",
+   "target": "n094",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n009--n097",
+   "corridor_id": "aisle_s_w43",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n009->n097",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n009",
+   "status": "validated",
+   "target": "n097",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n009--n010",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n010->n009",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n010",
+   "status": "validated",
+   "target": "n009",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n010--n011",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n010->n011",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n010",
+   "status": "validated",
+   "target": "n011",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n010--n098",
+   "corridor_id": "aisle_n_w37",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n010->n098",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n010",
+   "status": "validated",
+   "target": "n098",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n010--n101",
+   "corridor_id": "aisle_s_w37",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n010->n101",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n010",
+   "status": "validated",
+   "target": "n101",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n010--n011",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n011->n010",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n011",
+   "status": "validated",
+   "target": "n010",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n011--n012",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n011->n012",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n011",
+   "status": "validated",
+   "target": "n012",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n011--n102",
+   "corridor_id": "aisle_n_w31",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n011->n102",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n011",
+   "status": "validated",
+   "target": "n102",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n011--n105",
+   "corridor_id": "aisle_s_w31",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n011->n105",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n011",
+   "status": "validated",
+   "target": "n105",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 5.9,
+   "connection": "n003--n012",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 5.9,
+   "id": "n012->n003",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n012",
+   "status": "validated",
+   "target": "n003",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n011--n012",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n012->n011",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n012",
+   "status": "validated",
+   "target": "n011",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n012--n106",
+   "corridor_id": "aisle_n_w25",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n012->n106",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n012",
+   "status": "validated",
+   "target": "n106",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n012--n109",
+   "corridor_id": "aisle_s_w25",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n012->n109",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n012",
+   "status": "validated",
+   "target": "n109",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 16.0,
+   "connection": "n005--n013",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 16.0,
+   "id": "n013->n005",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n013",
+   "status": "validated",
+   "target": "n005",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n013--n014",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n013->n014",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n013",
+   "status": "validated",
+   "target": "n014",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n013--n110",
+   "corridor_id": "aisle_n_e21",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n013->n110",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n013",
+   "status": "validated",
+   "target": "n110",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n013--n113",
+   "corridor_id": "aisle_s_e21",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n013->n113",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n013",
+   "status": "validated",
+   "target": "n113",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n013--n014",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n014->n013",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n014",
+   "status": "validated",
+   "target": "n013",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n014--n015",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n014->n015",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n014",
+   "status": "validated",
+   "target": "n015",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n014--n114",
+   "corridor_id": "aisle_n_e27",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n014->n114",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n014",
+   "status": "validated",
+   "target": "n114",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n014--n117",
+   "corridor_id": "aisle_s_e27",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n014->n117",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n014",
+   "status": "validated",
+   "target": "n117",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n014--n015",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n015->n014",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n015",
+   "status": "validated",
+   "target": "n014",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n015--n016",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n015->n016",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n015",
+   "status": "validated",
+   "target": "n016",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n015--n118",
+   "corridor_id": "aisle_n_e33",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n015->n118",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n015",
+   "status": "validated",
+   "target": "n118",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n015--n121",
+   "corridor_id": "aisle_s_e33",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n015->n121",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n015",
+   "status": "validated",
+   "target": "n121",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n015--n016",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n016->n015",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n016",
+   "status": "validated",
+   "target": "n015",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n016--n017",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n016->n017",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n016",
+   "status": "validated",
+   "target": "n017",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n016--n122",
+   "corridor_id": "aisle_n_e39",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n016->n122",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n016",
+   "status": "validated",
+   "target": "n122",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n016--n125",
+   "corridor_id": "aisle_s_e39",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n016->n125",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n016",
+   "status": "validated",
+   "target": "n125",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n016--n017",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n017->n016",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n017",
+   "status": "validated",
+   "target": "n016",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n017--n018",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n017->n018",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n017",
+   "status": "validated",
+   "target": "n018",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n017--n126",
+   "corridor_id": "aisle_n_e45",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n017->n126",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n017",
+   "status": "validated",
+   "target": "n126",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n017--n129",
+   "corridor_id": "aisle_s_e45",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n017->n129",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n017",
+   "status": "validated",
+   "target": "n129",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n017--n018",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n018->n017",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n018",
+   "status": "validated",
+   "target": "n017",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n018--n019",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n018->n019",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n018",
+   "status": "validated",
+   "target": "n019",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n018--n130",
+   "corridor_id": "aisle_n_e51",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n018->n130",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n018",
+   "status": "validated",
+   "target": "n130",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n018--n133",
+   "corridor_id": "aisle_s_e51",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n018->n133",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n018",
+   "status": "validated",
+   "target": "n133",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.4,
+   "connection": "n002--n019",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.4,
+   "id": "n019->n002",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n019",
+   "status": "validated",
+   "target": "n002",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n018--n019",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n019->n018",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n019",
+   "status": "validated",
+   "target": "n018",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n019--n134",
+   "corridor_id": "aisle_n_e57",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n019->n134",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n019",
+   "status": "validated",
+   "target": "n134",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n019--n137",
+   "corridor_id": "aisle_s_e57",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n019->n137",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n019",
+   "status": "validated",
+   "target": "n137",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 64.5,
+   "connection": "n000--n020",
+   "corridor_id": "west_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 43.0,
+   "id": "n020->n000",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n020",
+   "status": "validated",
+   "target": "n000",
+   "width": 4.4,
+   "zones": []
+  },
+  {
+   "base_cost": 37.5,
+   "connection": "n020--n052",
+   "corridor_id": "west_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 25.0,
+   "id": "n020->n052",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n020",
+   "status": "validated",
+   "target": "n052",
+   "width": 4.4,
+   "zones": []
+  },
+  {
+   "base_cost": 1.4,
+   "connection": "n020--n060",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 1.4,
+   "id": "n020->n060",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n020",
+   "status": "validated",
+   "target": "n060",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 64.5,
+   "connection": "n001--n021",
+   "corridor_id": "east_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 43.0,
+   "id": "n021->n001",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n021",
+   "status": "validated",
+   "target": "n001",
+   "width": 4.4,
+   "zones": []
+  },
+  {
+   "base_cost": 37.5,
+   "connection": "n021--n053",
+   "corridor_id": "east_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 25.0,
+   "id": "n021->n053",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n021",
+   "status": "validated",
+   "target": "n053",
+   "width": 4.4,
+   "zones": []
+  },
+  {
+   "base_cost": 1.4,
+   "connection": "n021--n061",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 1.4,
+   "id": "n021->n061",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n021",
+   "status": "validated",
+   "target": "n061",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 3.0,
+   "connection": "n022--n028",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 3.0,
+   "id": "n022->n028",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n022",
+   "status": "validated",
+   "target": "n028",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 3.0,
+   "connection": "n022--n029",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 3.0,
+   "id": "n022->n029",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n022",
+   "status": "validated",
+   "target": "n029",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.75,
+   "connection": "n022--n071",
+   "corridor_id": "front_passage_w",
+   "direction": "bidirectional",
+   "distance": 4.5,
+   "id": "n022->n071",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n022",
+   "status": "validated",
+   "target": "n071",
+   "width": 3.0,
+   "zones": []
+  },
+  {
+   "base_cost": 12.0,
+   "connection": "n023--n024",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 12.0,
+   "id": "n023->n024",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n023",
+   "status": "validated",
+   "target": "n024",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 12.0,
+   "connection": "n023--n032",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 12.0,
+   "id": "n023->n032",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n023",
+   "status": "validated",
+   "target": "n032",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 4.5,
+   "connection": "n023--n073",
+   "corridor_id": "front_passage_c",
+   "direction": "bidirectional",
+   "distance": 4.5,
+   "id": "n023->n073",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n023",
+   "status": "validated",
+   "target": "n073",
+   "width": 5.0,
+   "zones": []
+  },
+  {
+   "base_cost": 12.0,
+   "connection": "n023--n024",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 12.0,
+   "id": "n024->n023",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n024",
+   "status": "validated",
+   "target": "n023",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n024--n025",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n024->n025",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n024",
+   "status": "validated",
+   "target": "n025",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 5.0,
+   "connection": "n024--n078",
+   "corridor_id": "spine_west",
+   "direction": "bidirectional",
+   "distance": 5.0,
+   "id": "n024->n078",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n024",
+   "status": "validated",
+   "target": "n078",
+   "width": 4.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n024--n025",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n025->n024",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n025",
+   "status": "validated",
+   "target": "n024",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 16.0,
+   "connection": "n025--n033",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 16.0,
+   "id": "n025->n033",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n025",
+   "status": "validated",
+   "target": "n033",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 5.0,
+   "connection": "n025--n080",
+   "corridor_id": "spine_east",
+   "direction": "bidirectional",
+   "distance": 5.0,
+   "id": "n025->n080",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n025",
+   "status": "validated",
+   "target": "n080",
+   "width": 4.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n026--n027",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n026->n027",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n026",
+   "status": "validated",
+   "target": "n027",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 8.0,
+   "connection": "n026--n060",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 8.0,
+   "id": "n026->n060",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n026",
+   "status": "validated",
+   "target": "n060",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n026--n084",
+   "corridor_id": "aisle_s_w61",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n026->n084",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n026",
+   "status": "validated",
+   "target": "n084",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n026--n027",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n027->n026",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n027",
+   "status": "validated",
+   "target": "n026",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n027--n028",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n027->n028",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n027",
+   "status": "validated",
+   "target": "n028",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n027--n088",
+   "corridor_id": "aisle_s_w55",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n027->n088",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n027",
+   "status": "validated",
+   "target": "n088",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 3.0,
+   "connection": "n022--n028",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 3.0,
+   "id": "n028->n022",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n028",
+   "status": "validated",
+   "target": "n022",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n027--n028",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n028->n027",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n028",
+   "status": "validated",
+   "target": "n027",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n028--n092",
+   "corridor_id": "aisle_s_w49",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n028->n092",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n028",
+   "status": "validated",
+   "target": "n092",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 3.0,
+   "connection": "n022--n029",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 3.0,
+   "id": "n029->n022",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n029",
+   "status": "validated",
+   "target": "n022",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n029--n030",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n029->n030",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n029",
+   "status": "validated",
+   "target": "n030",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n029--n096",
+   "corridor_id": "aisle_s_w43",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n029->n096",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n029",
+   "status": "validated",
+   "target": "n096",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n029--n030",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n030->n029",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n030",
+   "status": "validated",
+   "target": "n029",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n030--n031",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n030->n031",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n030",
+   "status": "validated",
+   "target": "n031",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n030--n100",
+   "corridor_id": "aisle_s_w37",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n030->n100",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n030",
+   "status": "validated",
+   "target": "n100",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n030--n031",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n031->n030",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n031",
+   "status": "validated",
+   "target": "n030",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n031--n032",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n031->n032",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n031",
+   "status": "validated",
+   "target": "n032",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n031--n104",
+   "corridor_id": "aisle_s_w31",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n031->n104",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n031",
+   "status": "validated",
+   "target": "n104",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 12.0,
+   "connection": "n023--n032",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 12.0,
+   "id": "n032->n023",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n032",
+   "status": "validated",
+   "target": "n023",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n031--n032",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n032->n031",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n032",
+   "status": "validated",
+   "target": "n031",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n032--n108",
+   "corridor_id": "aisle_s_w25",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n032->n108",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n032",
+   "status": "validated",
+   "target": "n108",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 16.0,
+   "connection": "n025--n033",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 16.0,
+   "id": "n033->n025",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n033",
+   "status": "validated",
+   "target": "n025",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n033--n034",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n033->n034",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n033",
+   "status": "validated",
+   "target": "n034",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n033--n112",
+   "corridor_id": "aisle_s_e21",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n033->n112",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n033",
+   "status": "validated",
+   "target": "n112",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n033--n034",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n034->n033",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n034",
+   "status": "validated",
+   "target": "n033",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n034--n035",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n034->n035",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n034",
+   "status": "validated",
+   "target": "n035",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n034--n116",
+   "corridor_id": "aisle_s_e27",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n034->n116",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n034",
+   "status": "validated",
+   "target": "n116",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n034--n035",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n035->n034",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n035",
+   "status": "validated",
+   "target": "n034",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n035--n036",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n035->n036",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n035",
+   "status": "validated",
+   "target": "n036",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n035--n120",
+   "corridor_id": "aisle_s_e33",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n035->n120",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n035",
+   "status": "validated",
+   "target": "n120",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n035--n036",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n036->n035",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n036",
+   "status": "validated",
+   "target": "n035",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n036--n037",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n036->n037",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n036",
+   "status": "validated",
+   "target": "n037",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n036--n124",
+   "corridor_id": "aisle_s_e39",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n036->n124",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n036",
+   "status": "validated",
+   "target": "n124",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n036--n037",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n037->n036",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n037",
+   "status": "validated",
+   "target": "n036",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n037--n038",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n037->n038",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n037",
+   "status": "validated",
+   "target": "n038",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n037--n128",
+   "corridor_id": "aisle_s_e45",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n037->n128",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n037",
+   "status": "validated",
+   "target": "n128",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n037--n038",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n038->n037",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n038",
+   "status": "validated",
+   "target": "n037",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n038--n039",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n038->n039",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n038",
+   "status": "validated",
+   "target": "n039",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n038--n132",
+   "corridor_id": "aisle_s_e51",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n038->n132",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n038",
+   "status": "validated",
+   "target": "n132",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n038--n039",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n039->n038",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n039",
+   "status": "validated",
+   "target": "n038",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 12.0,
+   "connection": "n039--n061",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 12.0,
+   "id": "n039->n061",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n039",
+   "status": "validated",
+   "target": "n061",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n039--n136",
+   "corridor_id": "aisle_s_e57",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n039->n136",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n039",
+   "status": "validated",
+   "target": "n136",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n040--n041",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n040->n041",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n040",
+   "status": "validated",
+   "target": "n041",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 8.0,
+   "connection": "n040--n062",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 8.0,
+   "id": "n040->n062",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n040",
+   "status": "validated",
+   "target": "n062",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n040--n083",
+   "corridor_id": "aisle_n_w61",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n040->n083",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n040",
+   "status": "validated",
+   "target": "n083",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n040--n041",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n041->n040",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n041",
+   "status": "validated",
+   "target": "n040",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n041--n042",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n041->n042",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n041",
+   "status": "validated",
+   "target": "n042",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n041--n087",
+   "corridor_id": "aisle_n_w55",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n041->n087",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n041",
+   "status": "validated",
+   "target": "n087",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n041--n042",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n042->n041",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n042",
+   "status": "validated",
+   "target": "n041",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n042--n043",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n042->n043",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n042",
+   "status": "validated",
+   "target": "n043",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n042--n091",
+   "corridor_id": "aisle_n_w49",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n042->n091",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n042",
+   "status": "validated",
+   "target": "n091",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n042--n043",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n043->n042",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n043",
+   "status": "validated",
+   "target": "n042",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n043--n044",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n043->n044",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n043",
+   "status": "validated",
+   "target": "n044",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n043--n095",
+   "corridor_id": "aisle_n_w43",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n043->n095",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n043",
+   "status": "validated",
+   "target": "n095",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n043--n044",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n044->n043",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n044",
+   "status": "validated",
+   "target": "n043",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n044--n045",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n044->n045",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n044",
+   "status": "validated",
+   "target": "n045",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n044--n099",
+   "corridor_id": "aisle_n_w37",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n044->n099",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n044",
+   "status": "validated",
+   "target": "n099",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n044--n045",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n045->n044",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n045",
+   "status": "validated",
+   "target": "n044",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n045--n046",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n045->n046",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n045",
+   "status": "validated",
+   "target": "n046",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n045--n103",
+   "corridor_id": "aisle_n_w31",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n045->n103",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n045",
+   "status": "validated",
+   "target": "n103",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n045--n046",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n046->n045",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n046",
+   "status": "validated",
+   "target": "n045",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 46.0,
+   "connection": "n046--n047",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 46.0,
+   "id": "n046->n047",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n046",
+   "status": "validated",
+   "target": "n047",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n046--n107",
+   "corridor_id": "aisle_n_w25",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n046->n107",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n046",
+   "status": "validated",
+   "target": "n107",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 46.0,
+   "connection": "n046--n047",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 46.0,
+   "id": "n047->n046",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n047",
+   "status": "validated",
+   "target": "n046",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n047--n048",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n047->n048",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n047",
+   "status": "validated",
+   "target": "n048",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n047--n111",
+   "corridor_id": "aisle_n_e21",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n047->n111",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n047",
+   "status": "validated",
+   "target": "n111",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n047--n048",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n048->n047",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n048",
+   "status": "validated",
+   "target": "n047",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n048--n049",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n048->n049",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n048",
+   "status": "validated",
+   "target": "n049",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n048--n115",
+   "corridor_id": "aisle_n_e27",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n048->n115",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n048",
+   "status": "validated",
+   "target": "n115",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n048--n049",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n049->n048",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n049",
+   "status": "validated",
+   "target": "n048",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n049--n050",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n049->n050",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n049",
+   "status": "validated",
+   "target": "n050",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n049--n119",
+   "corridor_id": "aisle_n_e33",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n049->n119",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n049",
+   "status": "validated",
+   "target": "n119",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n049--n050",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n050->n049",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n050",
+   "status": "validated",
+   "target": "n049",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n050--n051",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n050->n051",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n050",
+   "status": "validated",
+   "target": "n051",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n050--n123",
+   "corridor_id": "aisle_n_e39",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n050->n123",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n050",
+   "status": "validated",
+   "target": "n123",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.0,
+   "connection": "n050--n051",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 6.0,
+   "id": "n051->n050",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n051",
+   "status": "validated",
+   "target": "n050",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n051--n127",
+   "corridor_id": "aisle_n_e45",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n051->n127",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n051",
+   "status": "validated",
+   "target": "n127",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 37.5,
+   "connection": "n020--n052",
+   "corridor_id": "west_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 25.0,
+   "id": "n052->n020",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n052",
+   "status": "validated",
+   "target": "n020",
+   "width": 4.4,
+   "zones": []
+  },
+  {
+   "base_cost": 2.4,
+   "connection": "n052--n064",
+   "corridor_id": "dock_aisle",
+   "direction": "bidirectional",
+   "distance": 2.4,
+   "id": "n052->n064",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n052",
+   "status": "validated",
+   "target": "n064",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 2.25,
+   "connection": "n052--n066",
+   "corridor_id": "west_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 1.5,
+   "id": "n052->n066",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n052",
+   "status": "validated",
+   "target": "n066",
+   "width": 4.4,
+   "zones": []
+  },
+  {
+   "base_cost": 37.5,
+   "connection": "n021--n053",
+   "corridor_id": "east_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 25.0,
+   "id": "n053->n021",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n053",
+   "status": "validated",
+   "target": "n021",
+   "width": 4.4,
+   "zones": []
+  },
+  {
+   "base_cost": 2.4,
+   "connection": "n053--n065",
+   "corridor_id": "dock_aisle",
+   "direction": "bidirectional",
+   "distance": 2.4,
+   "id": "n053->n065",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n053",
+   "status": "validated",
+   "target": "n065",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 2.25,
+   "connection": "n053--n068",
+   "corridor_id": "east_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 1.5,
+   "id": "n053->n068",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n053",
+   "status": "validated",
+   "target": "n068",
+   "width": 4.4,
+   "zones": []
+  },
+  {
+   "base_cost": 5.25,
+   "connection": "n054--n070",
+   "corridor_id": "front_passage_w",
+   "direction": "bidirectional",
+   "distance": 3.5,
+   "id": "n054->n070",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n054",
+   "status": "validated",
+   "target": "n070",
+   "width": 3.0,
+   "zones": []
+  },
+  {
+   "base_cost": 10.0,
+   "connection": "n054--n150",
+   "corridor_id": "dock_aisle",
+   "direction": "bidirectional",
+   "distance": 10.0,
+   "id": "n054->n150",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n054",
+   "status": "validated",
+   "target": "n150",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 1.0,
+   "connection": "n054--receiving_01",
+   "corridor_id": "dock_aisle",
+   "direction": "bidirectional",
+   "distance": 1.0,
+   "id": "n054->receiving_01",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n054",
+   "status": "validated",
+   "target": "receiving_01",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 3.5,
+   "connection": "n055--n072",
+   "corridor_id": "front_passage_c",
+   "direction": "bidirectional",
+   "distance": 3.5,
+   "id": "n055->n072",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n055",
+   "status": "validated",
+   "target": "n072",
+   "width": 5.0,
+   "zones": []
+  },
+  {
+   "base_cost": 11.0,
+   "connection": "n055--n152",
+   "corridor_id": "dock_aisle",
+   "direction": "bidirectional",
+   "distance": 11.0,
+   "id": "n055->n152",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n055",
+   "status": "validated",
+   "target": "n152",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 21.0,
+   "connection": "n055--n154",
+   "corridor_id": "dock_aisle",
+   "direction": "bidirectional",
+   "distance": 21.0,
+   "id": "n055->n154",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n055",
+   "status": "validated",
+   "target": "n154",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 12.0,
+   "connection": "n056--n075",
+   "corridor_id": "production_access",
+   "direction": "bidirectional",
+   "distance": 8.0,
+   "id": "n056->n075",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n056",
+   "status": "validated",
+   "target": "n075",
+   "width": 2.1,
+   "zones": []
+  },
+  {
+   "base_cost": 1.5,
+   "connection": "n056--n076",
+   "corridor_id": "production_access",
+   "direction": "bidirectional",
+   "distance": 1.0,
+   "id": "n056->n076",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n056",
+   "status": "validated",
+   "target": "n076",
+   "width": 2.1,
+   "zones": []
+  },
+  {
+   "base_cost": 10.65,
+   "connection": "n056--production_w",
+   "corridor_id": "production_aisle",
+   "direction": "bidirectional",
+   "distance": 7.1,
+   "id": "n056->production_w",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n056",
+   "status": "validated",
+   "target": "production_w",
+   "width": 4.8,
+   "zones": []
+  },
+  {
+   "base_cost": 9.3,
+   "connection": "n057--n106",
+   "corridor_id": "aisle_n_w25",
+   "direction": "bidirectional",
+   "distance": 6.2,
+   "id": "n057->n106",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n057",
+   "status": "validated",
+   "target": "n106",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 18.3,
+   "connection": "n057--n107",
+   "corridor_id": "aisle_n_w25",
+   "direction": "bidirectional",
+   "distance": 12.2,
+   "id": "n057->n107",
+   "kind": "corridor",
+   "reason": "no occupied cell; 8 unknown cells off the robot-centre corridor",
+   "source": "n057",
+   "status": "validated",
+   "target": "n107",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 1.4,
+   "connection": "n000--n058",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 1.4,
+   "id": "n058->n000",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n058",
+   "status": "validated",
+   "target": "n000",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 8.0,
+   "connection": "n006--n058",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 8.0,
+   "id": "n058->n006",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n058",
+   "status": "validated",
+   "target": "n006",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 1.4,
+   "connection": "n001--n059",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 1.4,
+   "id": "n059->n001",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n059",
+   "status": "validated",
+   "target": "n001",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 5.6,
+   "connection": "n002--n059",
+   "corridor_id": "north_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 5.6,
+   "id": "n059->n002",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n059",
+   "status": "validated",
+   "target": "n002",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 1.4,
+   "connection": "n020--n060",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 1.4,
+   "id": "n060->n020",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n060",
+   "status": "validated",
+   "target": "n020",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 8.0,
+   "connection": "n026--n060",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 8.0,
+   "id": "n060->n026",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n060",
+   "status": "validated",
+   "target": "n026",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 1.4,
+   "connection": "n021--n061",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 1.4,
+   "id": "n061->n021",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n061",
+   "status": "validated",
+   "target": "n021",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 12.0,
+   "connection": "n039--n061",
+   "corridor_id": "south_cross_aisle",
+   "direction": "bidirectional",
+   "distance": 12.0,
+   "id": "n061->n039",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n061",
+   "status": "validated",
+   "target": "n039",
+   "width": 8.0,
+   "zones": []
+  },
+  {
+   "base_cost": 8.0,
+   "connection": "n040--n062",
+   "corridor_id": "north_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 8.0,
+   "id": "n062->n040",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n062",
+   "status": "validated",
+   "target": "n040",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 2.4,
+   "connection": "n052--n064",
+   "corridor_id": "dock_aisle",
+   "direction": "bidirectional",
+   "distance": 2.4,
+   "id": "n064->n052",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n064",
+   "status": "validated",
+   "target": "n052",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 12.0,
+   "connection": "n064--n150",
+   "corridor_id": "dock_aisle",
+   "direction": "bidirectional",
+   "distance": 12.0,
+   "id": "n064->n150",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n064",
+   "status": "validated",
+   "target": "n150",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 2.4,
+   "connection": "n053--n065",
+   "corridor_id": "dock_aisle",
+   "direction": "bidirectional",
+   "distance": 2.4,
+   "id": "n065->n053",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n065",
+   "status": "validated",
+   "target": "n053",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 28.0,
+   "connection": "n065--n156",
+   "corridor_id": "dock_aisle",
+   "direction": "bidirectional",
+   "distance": 28.0,
+   "id": "n065->n156",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n065",
+   "status": "validated",
+   "target": "n156",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 2.25,
+   "connection": "n052--n066",
+   "corridor_id": "west_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 1.5,
+   "id": "n066->n052",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n066",
+   "status": "validated",
+   "target": "n052",
+   "width": 4.4,
+   "zones": []
+  },
+  {
+   "base_cost": 36.75,
+   "connection": "n000--n067",
+   "corridor_id": "west_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 24.5,
+   "id": "n067->n000",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n067",
+   "status": "validated",
+   "target": "n000",
+   "width": 4.4,
+   "zones": []
+  },
+  {
+   "base_cost": 2.25,
+   "connection": "n053--n068",
+   "corridor_id": "east_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 1.5,
+   "id": "n068->n053",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n068",
+   "status": "validated",
+   "target": "n053",
+   "width": 4.4,
+   "zones": []
+  },
+  {
+   "base_cost": 36.75,
+   "connection": "n001--n069",
+   "corridor_id": "east_wall_aisle",
+   "direction": "bidirectional",
+   "distance": 24.5,
+   "id": "n069->n001",
+   "kind": "corridor",
+   "reason": "unknown map cells on the robot-centre corridor (Nav2 allow_unknown: false)",
+   "source": "n069",
+   "status": "unmapped",
+   "target": "n001",
+   "width": 4.4,
+   "zones": []
+  },
+  {
+   "base_cost": 5.25,
+   "connection": "n054--n070",
+   "corridor_id": "front_passage_w",
+   "direction": "bidirectional",
+   "distance": 3.5,
+   "id": "n070->n054",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n070",
+   "status": "validated",
+   "target": "n054",
+   "width": 3.0,
+   "zones": []
+  },
+  {
+   "base_cost": 25.5,
+   "connection": "n070--n071",
+   "corridor_id": "front_passage_w",
+   "direction": "bidirectional",
+   "distance": 17.0,
+   "id": "n070->n071",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n070",
+   "status": "validated",
+   "target": "n071",
+   "width": 3.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.75,
+   "connection": "n022--n071",
+   "corridor_id": "front_passage_w",
+   "direction": "bidirectional",
+   "distance": 4.5,
+   "id": "n071->n022",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n071",
+   "status": "validated",
+   "target": "n022",
+   "width": 3.0,
+   "zones": []
+  },
+  {
+   "base_cost": 25.5,
+   "connection": "n070--n071",
+   "corridor_id": "front_passage_w",
+   "direction": "bidirectional",
+   "distance": 17.0,
+   "id": "n071->n070",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n071",
+   "status": "validated",
+   "target": "n070",
+   "width": 3.0,
+   "zones": []
+  },
+  {
+   "base_cost": 3.5,
+   "connection": "n055--n072",
+   "corridor_id": "front_passage_c",
+   "direction": "bidirectional",
+   "distance": 3.5,
+   "id": "n072->n055",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n072",
+   "status": "validated",
+   "target": "n055",
+   "width": 5.0,
+   "zones": []
+  },
+  {
+   "base_cost": 17.0,
+   "connection": "n072--n073",
+   "corridor_id": "front_passage_c",
+   "direction": "bidirectional",
+   "distance": 17.0,
+   "id": "n072->n073",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n072",
+   "status": "validated",
+   "target": "n073",
+   "width": 5.0,
+   "zones": []
+  },
+  {
+   "base_cost": 4.5,
+   "connection": "n023--n073",
+   "corridor_id": "front_passage_c",
+   "direction": "bidirectional",
+   "distance": 4.5,
+   "id": "n073->n023",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n073",
+   "status": "validated",
+   "target": "n023",
+   "width": 5.0,
+   "zones": []
+  },
+  {
+   "base_cost": 17.0,
+   "connection": "n072--n073",
+   "corridor_id": "front_passage_c",
+   "direction": "bidirectional",
+   "distance": 17.0,
+   "id": "n073->n072",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n073",
+   "status": "validated",
+   "target": "n072",
+   "width": 5.0,
+   "zones": []
+  },
+  {
+   "base_cost": 1.5,
+   "connection": "charger_04--n074",
+   "corridor_id": "charger_aisle",
+   "direction": "bidirectional",
+   "distance": 1.0,
+   "id": "n074->charger_04",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n074",
+   "status": "validated",
+   "target": "charger_04",
+   "width": 3.2,
+   "zones": []
+  },
+  {
+   "base_cost": 3.75,
+   "connection": "n003--n075",
+   "corridor_id": "production_access",
+   "direction": "bidirectional",
+   "distance": 2.5,
+   "id": "n075->n003",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n075",
+   "status": "validated",
+   "target": "n003",
+   "width": 2.1,
+   "zones": []
+  },
+  {
+   "base_cost": 12.0,
+   "connection": "n056--n075",
+   "corridor_id": "production_access",
+   "direction": "bidirectional",
+   "distance": 8.0,
+   "id": "n075->n056",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n075",
+   "status": "validated",
+   "target": "n056",
+   "width": 2.1,
+   "zones": []
+  },
+  {
+   "base_cost": 1.5,
+   "connection": "n056--n076",
+   "corridor_id": "production_access",
+   "direction": "bidirectional",
+   "distance": 1.0,
+   "id": "n076->n056",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n076",
+   "status": "validated",
+   "target": "n056",
+   "width": 2.1,
+   "zones": []
+  },
+  {
+   "base_cost": 34.5,
+   "connection": "n077--production_w",
+   "corridor_id": "production_aisle",
+   "direction": "bidirectional",
+   "distance": 23.0,
+   "id": "n077->production_w",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n077",
+   "status": "validated",
+   "target": "production_w",
+   "width": 4.8,
+   "zones": []
+  },
+  {
+   "base_cost": 5.0,
+   "connection": "n024--n078",
+   "corridor_id": "spine_west",
+   "direction": "bidirectional",
+   "distance": 5.0,
+   "id": "n078->n024",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n078",
+   "status": "validated",
+   "target": "n024",
+   "width": 4.0,
+   "zones": []
+  },
+  {
+   "base_cost": 34.0,
+   "connection": "n078--n079",
+   "corridor_id": "spine_west",
+   "direction": "bidirectional",
+   "distance": 34.0,
+   "id": "n078->n079",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n078",
+   "status": "validated",
+   "target": "n079",
+   "width": 4.0,
+   "zones": []
+  },
+  {
+   "base_cost": 4.0,
+   "connection": "n004--n079",
+   "corridor_id": "spine_west",
+   "direction": "bidirectional",
+   "distance": 4.0,
+   "id": "n079->n004",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n079",
+   "status": "validated",
+   "target": "n004",
+   "width": 4.0,
+   "zones": []
+  },
+  {
+   "base_cost": 34.0,
+   "connection": "n078--n079",
+   "corridor_id": "spine_west",
+   "direction": "bidirectional",
+   "distance": 34.0,
+   "id": "n079->n078",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n079",
+   "status": "validated",
+   "target": "n078",
+   "width": 4.0,
+   "zones": []
+  },
+  {
+   "base_cost": 5.0,
+   "connection": "n025--n080",
+   "corridor_id": "spine_east",
+   "direction": "bidirectional",
+   "distance": 5.0,
+   "id": "n080->n025",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n080",
+   "status": "validated",
+   "target": "n025",
+   "width": 4.0,
+   "zones": []
+  },
+  {
+   "base_cost": 34.0,
+   "connection": "n080--n081",
+   "corridor_id": "spine_east",
+   "direction": "bidirectional",
+   "distance": 34.0,
+   "id": "n080->n081",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n080",
+   "status": "validated",
+   "target": "n081",
+   "width": 4.0,
+   "zones": []
+  },
+  {
+   "base_cost": 4.0,
+   "connection": "n005--n081",
+   "corridor_id": "spine_east",
+   "direction": "bidirectional",
+   "distance": 4.0,
+   "id": "n081->n005",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n081",
+   "status": "validated",
+   "target": "n005",
+   "width": 4.0,
+   "zones": []
+  },
+  {
+   "base_cost": 34.0,
+   "connection": "n080--n081",
+   "corridor_id": "spine_east",
+   "direction": "bidirectional",
+   "distance": 34.0,
+   "id": "n081->n080",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n081",
+   "status": "validated",
+   "target": "n080",
+   "width": 4.0,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n006--n082",
+   "corridor_id": "aisle_n_w61",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n082->n006",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n082",
+   "status": "validated",
+   "target": "n006",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.6,
+   "connection": "n082--n083",
+   "corridor_id": "aisle_n_w61",
+   "direction": "bidirectional",
+   "distance": 18.4,
+   "id": "n082->n083",
+   "kind": "corridor",
+   "reason": "no occupied cell; 50 unknown cells off the robot-centre corridor",
+   "source": "n082",
+   "status": "validated",
+   "target": "n083",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n040--n083",
+   "corridor_id": "aisle_n_w61",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n083->n040",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n083",
+   "status": "validated",
+   "target": "n040",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.6,
+   "connection": "n082--n083",
+   "corridor_id": "aisle_n_w61",
+   "direction": "bidirectional",
+   "distance": 18.4,
+   "id": "n083->n082",
+   "kind": "corridor",
+   "reason": "no occupied cell; 50 unknown cells off the robot-centre corridor",
+   "source": "n083",
+   "status": "validated",
+   "target": "n082",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n026--n084",
+   "corridor_id": "aisle_s_w61",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n084->n026",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n084",
+   "status": "validated",
+   "target": "n026",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 22.8,
+   "connection": "n084--pick_south_w1",
+   "corridor_id": "aisle_s_w61",
+   "direction": "bidirectional",
+   "distance": 15.2,
+   "id": "n084->pick_south_w1",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n084",
+   "status": "validated",
+   "target": "pick_south_w1",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n006--n085",
+   "corridor_id": "aisle_s_w61",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n085->n006",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n085",
+   "status": "validated",
+   "target": "n006",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.3,
+   "connection": "n085--pick_south_w1",
+   "corridor_id": "aisle_s_w61",
+   "direction": "bidirectional",
+   "distance": 18.2,
+   "id": "n085->pick_south_w1",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n085",
+   "status": "validated",
+   "target": "pick_south_w1",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n007--n086",
+   "corridor_id": "aisle_n_w55",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n086->n007",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n086",
+   "status": "validated",
+   "target": "n007",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 13.8,
+   "connection": "n086--pick_north_w1",
+   "corridor_id": "aisle_n_w55",
+   "direction": "bidirectional",
+   "distance": 9.2,
+   "id": "n086->pick_north_w1",
+   "kind": "corridor",
+   "reason": "no occupied cell; 16 unknown cells off the robot-centre corridor",
+   "source": "n086",
+   "status": "validated",
+   "target": "pick_north_w1",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n041--n087",
+   "corridor_id": "aisle_n_w55",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n087->n041",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n087",
+   "status": "validated",
+   "target": "n041",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 13.8,
+   "connection": "n087--pick_north_w1",
+   "corridor_id": "aisle_n_w55",
+   "direction": "bidirectional",
+   "distance": 9.2,
+   "id": "n087->pick_north_w1",
+   "kind": "corridor",
+   "reason": "no occupied cell; 20 unknown cells off the robot-centre corridor",
+   "source": "n087",
+   "status": "validated",
+   "target": "pick_north_w1",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n027--n088",
+   "corridor_id": "aisle_s_w55",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n088->n027",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n088",
+   "status": "validated",
+   "target": "n027",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n088--n089",
+   "corridor_id": "aisle_s_w55",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n088->n089",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n088",
+   "status": "validated",
+   "target": "n089",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n007--n089",
+   "corridor_id": "aisle_s_w55",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n089->n007",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n089",
+   "status": "validated",
+   "target": "n007",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n088--n089",
+   "corridor_id": "aisle_s_w55",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n089->n088",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n089",
+   "status": "validated",
+   "target": "n088",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n008--n090",
+   "corridor_id": "aisle_n_w49",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n090->n008",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n090",
+   "status": "validated",
+   "target": "n008",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.6,
+   "connection": "n090--n091",
+   "corridor_id": "aisle_n_w49",
+   "direction": "bidirectional",
+   "distance": 18.4,
+   "id": "n090->n091",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n090",
+   "status": "validated",
+   "target": "n091",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n042--n091",
+   "corridor_id": "aisle_n_w49",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n091->n042",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n091",
+   "status": "validated",
+   "target": "n042",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.6,
+   "connection": "n090--n091",
+   "corridor_id": "aisle_n_w49",
+   "direction": "bidirectional",
+   "distance": 18.4,
+   "id": "n091->n090",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n091",
+   "status": "validated",
+   "target": "n090",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n028--n092",
+   "corridor_id": "aisle_s_w49",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n092->n028",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n092",
+   "status": "validated",
+   "target": "n028",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n092--n093",
+   "corridor_id": "aisle_s_w49",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n092->n093",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n092",
+   "status": "validated",
+   "target": "n093",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n008--n093",
+   "corridor_id": "aisle_s_w49",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n093->n008",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n093",
+   "status": "validated",
+   "target": "n008",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n092--n093",
+   "corridor_id": "aisle_s_w49",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n093->n092",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n093",
+   "status": "validated",
+   "target": "n092",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n009--n094",
+   "corridor_id": "aisle_n_w43",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n094->n009",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n094",
+   "status": "validated",
+   "target": "n009",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.6,
+   "connection": "n094--n095",
+   "corridor_id": "aisle_n_w43",
+   "direction": "bidirectional",
+   "distance": 18.4,
+   "id": "n094->n095",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n094",
+   "status": "validated",
+   "target": "n095",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n043--n095",
+   "corridor_id": "aisle_n_w43",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n095->n043",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n095",
+   "status": "validated",
+   "target": "n043",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.6,
+   "connection": "n094--n095",
+   "corridor_id": "aisle_n_w43",
+   "direction": "bidirectional",
+   "distance": 18.4,
+   "id": "n095->n094",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n095",
+   "status": "validated",
+   "target": "n094",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n029--n096",
+   "corridor_id": "aisle_s_w43",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n096->n029",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n096",
+   "status": "validated",
+   "target": "n029",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n096--n097",
+   "corridor_id": "aisle_s_w43",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n096->n097",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n096",
+   "status": "validated",
+   "target": "n097",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n009--n097",
+   "corridor_id": "aisle_s_w43",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n097->n009",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n097",
+   "status": "validated",
+   "target": "n009",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n096--n097",
+   "corridor_id": "aisle_s_w43",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n097->n096",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n097",
+   "status": "validated",
+   "target": "n096",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n010--n098",
+   "corridor_id": "aisle_n_w37",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n098->n010",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n098",
+   "status": "validated",
+   "target": "n010",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 13.8,
+   "connection": "n098--pick_north_w2",
+   "corridor_id": "aisle_n_w37",
+   "direction": "bidirectional",
+   "distance": 9.2,
+   "id": "n098->pick_north_w2",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n098",
+   "status": "validated",
+   "target": "pick_north_w2",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n044--n099",
+   "corridor_id": "aisle_n_w37",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n099->n044",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n099",
+   "status": "validated",
+   "target": "n044",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 13.8,
+   "connection": "n099--pick_north_w2",
+   "corridor_id": "aisle_n_w37",
+   "direction": "bidirectional",
+   "distance": 9.2,
+   "id": "n099->pick_north_w2",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n099",
+   "status": "validated",
+   "target": "pick_north_w2",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n030--n100",
+   "corridor_id": "aisle_s_w37",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n100->n030",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n100",
+   "status": "validated",
+   "target": "n030",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n100--n101",
+   "corridor_id": "aisle_s_w37",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n100->n101",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n100",
+   "status": "validated",
+   "target": "n101",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n010--n101",
+   "corridor_id": "aisle_s_w37",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n101->n010",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n101",
+   "status": "validated",
+   "target": "n010",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n100--n101",
+   "corridor_id": "aisle_s_w37",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n101->n100",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n101",
+   "status": "validated",
+   "target": "n100",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n011--n102",
+   "corridor_id": "aisle_n_w31",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n102->n011",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n102",
+   "status": "validated",
+   "target": "n011",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.6,
+   "connection": "n102--n103",
+   "corridor_id": "aisle_n_w31",
+   "direction": "bidirectional",
+   "distance": 18.4,
+   "id": "n102->n103",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n102",
+   "status": "validated",
+   "target": "n103",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n045--n103",
+   "corridor_id": "aisle_n_w31",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n103->n045",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n103",
+   "status": "validated",
+   "target": "n045",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.6,
+   "connection": "n102--n103",
+   "corridor_id": "aisle_n_w31",
+   "direction": "bidirectional",
+   "distance": 18.4,
+   "id": "n103->n102",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n103",
+   "status": "validated",
+   "target": "n102",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n031--n104",
+   "corridor_id": "aisle_s_w31",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n104->n031",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n104",
+   "status": "validated",
+   "target": "n031",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n104--n105",
+   "corridor_id": "aisle_s_w31",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n104->n105",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n104",
+   "status": "validated",
+   "target": "n105",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n011--n105",
+   "corridor_id": "aisle_s_w31",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n105->n011",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n105",
+   "status": "validated",
+   "target": "n011",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n104--n105",
+   "corridor_id": "aisle_s_w31",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n105->n104",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n105",
+   "status": "validated",
+   "target": "n104",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n012--n106",
+   "corridor_id": "aisle_n_w25",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n106->n012",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n106",
+   "status": "validated",
+   "target": "n012",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 9.3,
+   "connection": "n057--n106",
+   "corridor_id": "aisle_n_w25",
+   "direction": "bidirectional",
+   "distance": 6.2,
+   "id": "n106->n057",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n106",
+   "status": "validated",
+   "target": "n057",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n046--n107",
+   "corridor_id": "aisle_n_w25",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n107->n046",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n107",
+   "status": "validated",
+   "target": "n046",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 18.3,
+   "connection": "n057--n107",
+   "corridor_id": "aisle_n_w25",
+   "direction": "bidirectional",
+   "distance": 12.2,
+   "id": "n107->n057",
+   "kind": "corridor",
+   "reason": "no occupied cell; 8 unknown cells off the robot-centre corridor",
+   "source": "n107",
+   "status": "validated",
+   "target": "n057",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n032--n108",
+   "corridor_id": "aisle_s_w25",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n108->n032",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n108",
+   "status": "validated",
+   "target": "n032",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 22.8,
+   "connection": "n108--pick_south_w2",
+   "corridor_id": "aisle_s_w25",
+   "direction": "bidirectional",
+   "distance": 15.2,
+   "id": "n108->pick_south_w2",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n108",
+   "status": "validated",
+   "target": "pick_south_w2",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n012--n109",
+   "corridor_id": "aisle_s_w25",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n109->n012",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n109",
+   "status": "validated",
+   "target": "n012",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.3,
+   "connection": "n109--pick_south_w2",
+   "corridor_id": "aisle_s_w25",
+   "direction": "bidirectional",
+   "distance": 18.2,
+   "id": "n109->pick_south_w2",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n109",
+   "status": "validated",
+   "target": "pick_south_w2",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n013--n110",
+   "corridor_id": "aisle_n_e21",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n110->n013",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n110",
+   "status": "validated",
+   "target": "n013",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.6,
+   "connection": "n110--n111",
+   "corridor_id": "aisle_n_e21",
+   "direction": "bidirectional",
+   "distance": 18.4,
+   "id": "n110->n111",
+   "kind": "corridor",
+   "reason": "no occupied cell; 35 unknown cells off the robot-centre corridor",
+   "source": "n110",
+   "status": "validated",
+   "target": "n111",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n047--n111",
+   "corridor_id": "aisle_n_e21",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n111->n047",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n111",
+   "status": "validated",
+   "target": "n047",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.6,
+   "connection": "n110--n111",
+   "corridor_id": "aisle_n_e21",
+   "direction": "bidirectional",
+   "distance": 18.4,
+   "id": "n111->n110",
+   "kind": "corridor",
+   "reason": "no occupied cell; 35 unknown cells off the robot-centre corridor",
+   "source": "n111",
+   "status": "validated",
+   "target": "n110",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n033--n112",
+   "corridor_id": "aisle_s_e21",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n112->n033",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n112",
+   "status": "validated",
+   "target": "n033",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n112--n113",
+   "corridor_id": "aisle_s_e21",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n112->n113",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n112",
+   "status": "validated",
+   "target": "n113",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n013--n113",
+   "corridor_id": "aisle_s_e21",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n113->n013",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n113",
+   "status": "validated",
+   "target": "n013",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n112--n113",
+   "corridor_id": "aisle_s_e21",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n113->n112",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n113",
+   "status": "validated",
+   "target": "n112",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n014--n114",
+   "corridor_id": "aisle_n_e27",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n114->n014",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n114",
+   "status": "validated",
+   "target": "n014",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.6,
+   "connection": "n114--n115",
+   "corridor_id": "aisle_n_e27",
+   "direction": "bidirectional",
+   "distance": 18.4,
+   "id": "n114->n115",
+   "kind": "corridor",
+   "reason": "no occupied cell; 954 unknown cells off the robot-centre corridor",
+   "source": "n114",
+   "status": "validated",
+   "target": "n115",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n048--n115",
+   "corridor_id": "aisle_n_e27",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n115->n048",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n115",
+   "status": "validated",
+   "target": "n048",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.6,
+   "connection": "n114--n115",
+   "corridor_id": "aisle_n_e27",
+   "direction": "bidirectional",
+   "distance": 18.4,
+   "id": "n115->n114",
+   "kind": "corridor",
+   "reason": "no occupied cell; 954 unknown cells off the robot-centre corridor",
+   "source": "n115",
+   "status": "validated",
+   "target": "n114",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n034--n116",
+   "corridor_id": "aisle_s_e27",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n116->n034",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n116",
+   "status": "validated",
+   "target": "n034",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 22.8,
+   "connection": "n116--pick_south_e1",
+   "corridor_id": "aisle_s_e27",
+   "direction": "bidirectional",
+   "distance": 15.2,
+   "id": "n116->pick_south_e1",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n116",
+   "status": "validated",
+   "target": "pick_south_e1",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n014--n117",
+   "corridor_id": "aisle_s_e27",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n117->n014",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n117",
+   "status": "validated",
+   "target": "n014",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.3,
+   "connection": "n117--pick_south_e1",
+   "corridor_id": "aisle_s_e27",
+   "direction": "bidirectional",
+   "distance": 18.2,
+   "id": "n117->pick_south_e1",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n117",
+   "status": "validated",
+   "target": "pick_south_e1",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n015--n118",
+   "corridor_id": "aisle_n_e33",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n118->n015",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n118",
+   "status": "validated",
+   "target": "n015",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.6,
+   "connection": "n118--n119",
+   "corridor_id": "aisle_n_e33",
+   "direction": "bidirectional",
+   "distance": 18.4,
+   "id": "n118->n119",
+   "kind": "corridor",
+   "reason": "no occupied cell; 32 unknown cells off the robot-centre corridor",
+   "source": "n118",
+   "status": "validated",
+   "target": "n119",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n049--n119",
+   "corridor_id": "aisle_n_e33",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n119->n049",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n119",
+   "status": "validated",
+   "target": "n049",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.6,
+   "connection": "n118--n119",
+   "corridor_id": "aisle_n_e33",
+   "direction": "bidirectional",
+   "distance": 18.4,
+   "id": "n119->n118",
+   "kind": "corridor",
+   "reason": "no occupied cell; 32 unknown cells off the robot-centre corridor",
+   "source": "n119",
+   "status": "validated",
+   "target": "n118",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n035--n120",
+   "corridor_id": "aisle_s_e33",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n120->n035",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n120",
+   "status": "validated",
+   "target": "n035",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n120--n121",
+   "corridor_id": "aisle_s_e33",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n120->n121",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n120",
+   "status": "validated",
+   "target": "n121",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n015--n121",
+   "corridor_id": "aisle_s_e33",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n121->n015",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n121",
+   "status": "validated",
+   "target": "n015",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n120--n121",
+   "corridor_id": "aisle_s_e33",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n121->n120",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n121",
+   "status": "validated",
+   "target": "n120",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n016--n122",
+   "corridor_id": "aisle_n_e39",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n122->n016",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n122",
+   "status": "validated",
+   "target": "n016",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 13.8,
+   "connection": "n122--pick_north_e1",
+   "corridor_id": "aisle_n_e39",
+   "direction": "bidirectional",
+   "distance": 9.2,
+   "id": "n122->pick_north_e1",
+   "kind": "corridor",
+   "reason": "no occupied cell; 73 unknown cells off the robot-centre corridor",
+   "source": "n122",
+   "status": "validated",
+   "target": "pick_north_e1",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n050--n123",
+   "corridor_id": "aisle_n_e39",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n123->n050",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n123",
+   "status": "validated",
+   "target": "n050",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 13.8,
+   "connection": "n123--pick_north_e1",
+   "corridor_id": "aisle_n_e39",
+   "direction": "bidirectional",
+   "distance": 9.2,
+   "id": "n123->pick_north_e1",
+   "kind": "corridor",
+   "reason": "no occupied cell; 75 unknown cells off the robot-centre corridor",
+   "source": "n123",
+   "status": "validated",
+   "target": "pick_north_e1",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n036--n124",
+   "corridor_id": "aisle_s_e39",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n124->n036",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n124",
+   "status": "validated",
+   "target": "n036",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n124--n125",
+   "corridor_id": "aisle_s_e39",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n124->n125",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n124",
+   "status": "validated",
+   "target": "n125",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n016--n125",
+   "corridor_id": "aisle_s_e39",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n125->n016",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n125",
+   "status": "validated",
+   "target": "n016",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n124--n125",
+   "corridor_id": "aisle_s_e39",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n125->n124",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n125",
+   "status": "validated",
+   "target": "n124",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n017--n126",
+   "corridor_id": "aisle_n_e45",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n126->n017",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n126",
+   "status": "validated",
+   "target": "n017",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.6,
+   "connection": "n126--n127",
+   "corridor_id": "aisle_n_e45",
+   "direction": "bidirectional",
+   "distance": 18.4,
+   "id": "n126->n127",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n126",
+   "status": "validated",
+   "target": "n127",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.15,
+   "connection": "n051--n127",
+   "corridor_id": "aisle_n_e45",
+   "direction": "bidirectional",
+   "distance": 4.1,
+   "id": "n127->n051",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n127",
+   "status": "validated",
+   "target": "n051",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.6,
+   "connection": "n126--n127",
+   "corridor_id": "aisle_n_e45",
+   "direction": "bidirectional",
+   "distance": 18.4,
+   "id": "n127->n126",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n127",
+   "status": "validated",
+   "target": "n126",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n037--n128",
+   "corridor_id": "aisle_s_e45",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n128->n037",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n128",
+   "status": "validated",
+   "target": "n037",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n128--n129",
+   "corridor_id": "aisle_s_e45",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n128->n129",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n128",
+   "status": "validated",
+   "target": "n129",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n017--n129",
+   "corridor_id": "aisle_s_e45",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n129->n017",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n129",
+   "status": "validated",
+   "target": "n017",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n128--n129",
+   "corridor_id": "aisle_s_e45",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n129->n128",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n129",
+   "status": "validated",
+   "target": "n128",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n018--n130",
+   "corridor_id": "aisle_n_e51",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n130->n018",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n130",
+   "status": "validated",
+   "target": "n018",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n038--n132",
+   "corridor_id": "aisle_s_e51",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n132->n038",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n132",
+   "status": "validated",
+   "target": "n038",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n132--n133",
+   "corridor_id": "aisle_s_e51",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n132->n133",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n132",
+   "status": "validated",
+   "target": "n133",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n018--n133",
+   "corridor_id": "aisle_s_e51",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n133->n018",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n133",
+   "status": "validated",
+   "target": "n018",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n132--n133",
+   "corridor_id": "aisle_s_e51",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n133->n132",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n133",
+   "status": "validated",
+   "target": "n132",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n019--n134",
+   "corridor_id": "aisle_n_e57",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n134->n019",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n134",
+   "status": "validated",
+   "target": "n019",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.6,
+   "connection": "n134--n135",
+   "corridor_id": "aisle_n_e57",
+   "direction": "bidirectional",
+   "distance": 18.4,
+   "id": "n134->n135",
+   "kind": "corridor",
+   "reason": "unknown map cells on the robot-centre corridor (Nav2 allow_unknown: false)",
+   "source": "n134",
+   "status": "unmapped",
+   "target": "n135",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.6,
+   "connection": "n134--n135",
+   "corridor_id": "aisle_n_e57",
+   "direction": "bidirectional",
+   "distance": 18.4,
+   "id": "n135->n134",
+   "kind": "corridor",
+   "reason": "unknown map cells on the robot-centre corridor (Nav2 allow_unknown: false)",
+   "source": "n135",
+   "status": "unmapped",
+   "target": "n134",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 7.95,
+   "connection": "n039--n136",
+   "corridor_id": "aisle_s_e57",
+   "direction": "bidirectional",
+   "distance": 5.3,
+   "id": "n136->n039",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n136",
+   "status": "validated",
+   "target": "n039",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n136--n137",
+   "corridor_id": "aisle_s_e57",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n136->n137",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n136",
+   "status": "validated",
+   "target": "n137",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 6.45,
+   "connection": "n019--n137",
+   "corridor_id": "aisle_s_e57",
+   "direction": "bidirectional",
+   "distance": 4.3,
+   "id": "n137->n019",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n137",
+   "status": "validated",
+   "target": "n019",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 50.1,
+   "connection": "n136--n137",
+   "corridor_id": "aisle_s_e57",
+   "direction": "bidirectional",
+   "distance": 33.4,
+   "id": "n137->n136",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n137",
+   "status": "validated",
+   "target": "n136",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 4.0,
+   "connection": "dock_01--n150",
+   "corridor_id": null,
+   "direction": "bidirectional",
+   "distance": 4.0,
+   "id": "n150->dock_01",
+   "kind": "station_access",
+   "reason": "known free footprint and clearance",
+   "source": "n150",
+   "status": "validated",
+   "target": "dock_01",
+   "width": 1.38,
+   "zones": []
+  },
+  {
+   "base_cost": 10.0,
+   "connection": "n054--n150",
+   "corridor_id": "dock_aisle",
+   "direction": "bidirectional",
+   "distance": 10.0,
+   "id": "n150->n054",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n150",
+   "status": "validated",
+   "target": "n054",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 12.0,
+   "connection": "n064--n150",
+   "corridor_id": "dock_aisle",
+   "direction": "bidirectional",
+   "distance": 12.0,
+   "id": "n150->n064",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n150",
+   "status": "validated",
+   "target": "n064",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 4.0,
+   "connection": "dock_03--n152",
+   "corridor_id": null,
+   "direction": "bidirectional",
+   "distance": 4.0,
+   "id": "n152->dock_03",
+   "kind": "station_access",
+   "reason": "known free footprint and clearance",
+   "source": "n152",
+   "status": "validated",
+   "target": "dock_03",
+   "width": 1.38,
+   "zones": []
+  },
+  {
+   "base_cost": 11.0,
+   "connection": "n055--n152",
+   "corridor_id": "dock_aisle",
+   "direction": "bidirectional",
+   "distance": 11.0,
+   "id": "n152->n055",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n152",
+   "status": "validated",
+   "target": "n055",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 21.0,
+   "connection": "n152--receiving_01",
+   "corridor_id": "dock_aisle",
+   "direction": "bidirectional",
+   "distance": 21.0,
+   "id": "n152->receiving_01",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n152",
+   "status": "validated",
+   "target": "receiving_01",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 4.0,
+   "connection": "dock_05--n154",
+   "corridor_id": null,
+   "direction": "bidirectional",
+   "distance": 4.0,
+   "id": "n154->dock_05",
+   "kind": "station_access",
+   "reason": "known free footprint and clearance",
+   "source": "n154",
+   "status": "validated",
+   "target": "dock_05",
+   "width": 1.38,
+   "zones": []
+  },
+  {
+   "base_cost": 21.0,
+   "connection": "n055--n154",
+   "corridor_id": "dock_aisle",
+   "direction": "bidirectional",
+   "distance": 21.0,
+   "id": "n154->n055",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n154",
+   "status": "validated",
+   "target": "n055",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 32.0,
+   "connection": "n154--n156",
+   "corridor_id": "dock_aisle",
+   "direction": "bidirectional",
+   "distance": 32.0,
+   "id": "n154->n156",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n154",
+   "status": "validated",
+   "target": "n156",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 4.0,
+   "connection": "dock_07--n156",
+   "corridor_id": null,
+   "direction": "bidirectional",
+   "distance": 4.0,
+   "id": "n156->dock_07",
+   "kind": "station_access",
+   "reason": "known free footprint and clearance",
+   "source": "n156",
+   "status": "validated",
+   "target": "dock_07",
+   "width": 1.38,
+   "zones": []
+  },
+  {
+   "base_cost": 28.0,
+   "connection": "n065--n156",
+   "corridor_id": "dock_aisle",
+   "direction": "bidirectional",
+   "distance": 28.0,
+   "id": "n156->n065",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n156",
+   "status": "validated",
+   "target": "n065",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 32.0,
+   "connection": "n154--n156",
+   "corridor_id": "dock_aisle",
+   "direction": "bidirectional",
+   "distance": 32.0,
+   "id": "n156->n154",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "n156",
+   "status": "validated",
+   "target": "n154",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 13.8,
+   "connection": "n122--pick_north_e1",
+   "corridor_id": "aisle_n_e39",
+   "direction": "bidirectional",
+   "distance": 9.2,
+   "id": "pick_north_e1->n122",
+   "kind": "corridor",
+   "reason": "no occupied cell; 73 unknown cells off the robot-centre corridor",
+   "source": "pick_north_e1",
+   "status": "validated",
+   "target": "n122",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 13.8,
+   "connection": "n123--pick_north_e1",
+   "corridor_id": "aisle_n_e39",
+   "direction": "bidirectional",
+   "distance": 9.2,
+   "id": "pick_north_e1->n123",
+   "kind": "corridor",
+   "reason": "no occupied cell; 75 unknown cells off the robot-centre corridor",
+   "source": "pick_north_e1",
+   "status": "validated",
+   "target": "n123",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 13.8,
+   "connection": "n086--pick_north_w1",
+   "corridor_id": "aisle_n_w55",
+   "direction": "bidirectional",
+   "distance": 9.2,
+   "id": "pick_north_w1->n086",
+   "kind": "corridor",
+   "reason": "no occupied cell; 16 unknown cells off the robot-centre corridor",
+   "source": "pick_north_w1",
+   "status": "validated",
+   "target": "n086",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 13.8,
+   "connection": "n087--pick_north_w1",
+   "corridor_id": "aisle_n_w55",
+   "direction": "bidirectional",
+   "distance": 9.2,
+   "id": "pick_north_w1->n087",
+   "kind": "corridor",
+   "reason": "no occupied cell; 20 unknown cells off the robot-centre corridor",
+   "source": "pick_north_w1",
+   "status": "validated",
+   "target": "n087",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 13.8,
+   "connection": "n098--pick_north_w2",
+   "corridor_id": "aisle_n_w37",
+   "direction": "bidirectional",
+   "distance": 9.2,
+   "id": "pick_north_w2->n098",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "pick_north_w2",
+   "status": "validated",
+   "target": "n098",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 13.8,
+   "connection": "n099--pick_north_w2",
+   "corridor_id": "aisle_n_w37",
+   "direction": "bidirectional",
+   "distance": 9.2,
+   "id": "pick_north_w2->n099",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "pick_north_w2",
+   "status": "validated",
+   "target": "n099",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 22.8,
+   "connection": "n116--pick_south_e1",
+   "corridor_id": "aisle_s_e27",
+   "direction": "bidirectional",
+   "distance": 15.2,
+   "id": "pick_south_e1->n116",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "pick_south_e1",
+   "status": "validated",
+   "target": "n116",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.3,
+   "connection": "n117--pick_south_e1",
+   "corridor_id": "aisle_s_e27",
+   "direction": "bidirectional",
+   "distance": 18.2,
+   "id": "pick_south_e1->n117",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "pick_south_e1",
+   "status": "validated",
+   "target": "n117",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 22.8,
+   "connection": "n084--pick_south_w1",
+   "corridor_id": "aisle_s_w61",
+   "direction": "bidirectional",
+   "distance": 15.2,
+   "id": "pick_south_w1->n084",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "pick_south_w1",
+   "status": "validated",
+   "target": "n084",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.3,
+   "connection": "n085--pick_south_w1",
+   "corridor_id": "aisle_s_w61",
+   "direction": "bidirectional",
+   "distance": 18.2,
+   "id": "pick_south_w1->n085",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "pick_south_w1",
+   "status": "validated",
+   "target": "n085",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 22.8,
+   "connection": "n108--pick_south_w2",
+   "corridor_id": "aisle_s_w25",
+   "direction": "bidirectional",
+   "distance": 15.2,
+   "id": "pick_south_w2->n108",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "pick_south_w2",
+   "status": "validated",
+   "target": "n108",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 27.3,
+   "connection": "n109--pick_south_w2",
+   "corridor_id": "aisle_s_w25",
+   "direction": "bidirectional",
+   "distance": 18.2,
+   "id": "pick_south_w2->n109",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "pick_south_w2",
+   "status": "validated",
+   "target": "n109",
+   "width": 2.26,
+   "zones": []
+  },
+  {
+   "base_cost": 10.65,
+   "connection": "n056--production_w",
+   "corridor_id": "production_aisle",
+   "direction": "bidirectional",
+   "distance": 7.1,
+   "id": "production_w->n056",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "production_w",
+   "status": "validated",
+   "target": "n056",
+   "width": 4.8,
+   "zones": []
+  },
+  {
+   "base_cost": 34.5,
+   "connection": "n077--production_w",
+   "corridor_id": "production_aisle",
+   "direction": "bidirectional",
+   "distance": 23.0,
+   "id": "production_w->n077",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "production_w",
+   "status": "validated",
+   "target": "n077",
+   "width": 4.8,
+   "zones": []
+  },
+  {
+   "base_cost": 1.0,
+   "connection": "n054--receiving_01",
+   "corridor_id": "dock_aisle",
+   "direction": "bidirectional",
+   "distance": 1.0,
+   "id": "receiving_01->n054",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "receiving_01",
+   "status": "validated",
+   "target": "n054",
+   "width": 7.0,
+   "zones": []
+  },
+  {
+   "base_cost": 21.0,
+   "connection": "n152--receiving_01",
+   "corridor_id": "dock_aisle",
+   "direction": "bidirectional",
+   "distance": 21.0,
+   "id": "receiving_01->n152",
+   "kind": "corridor",
+   "reason": "known free footprint and clearance",
+   "source": "receiving_01",
+   "status": "validated",
+   "target": "n152",
+   "width": 7.0,
+   "zones": []
+  }
+ ],
+ "frame_id": "world",
+ "graph_version": "67e6a81c836f187c",
+ "map": {
+  "version": "82653d4b56b55f2cb7a745525c375493b787a595bc15787e76a0844cf2dd6ac8",
+  "yaml": "campus.yaml"
+ },
+ "nodes": [
+  {
+   "corridors": [
+    "charger_aisle"
+   ],
+   "entity": "charger_01",
+   "frame_id": "world",
+   "id": "charger_01",
+   "position": [
+    63.4,
+    27.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "STATION",
+   "yaw": 0.0
+  },
+  {
+   "corridors": [
+    "charger_aisle"
+   ],
+   "entity": "charger_02",
+   "frame_id": "world",
+   "id": "charger_02",
+   "position": [
+    63.4,
+    33.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "STATION",
+   "yaw": 0.0
+  },
+  {
+   "corridors": [
+    "charger_aisle"
+   ],
+   "entity": "charger_03",
+   "frame_id": "world",
+   "id": "charger_03",
+   "position": [
+    63.4,
+    39.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "STATION",
+   "yaw": 0.0
+  },
+  {
+   "corridors": [
+    "charger_aisle"
+   ],
+   "entity": "charger_04",
+   "frame_id": "world",
+   "id": "charger_04",
+   "position": [
+    63.4,
+    45.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "STATION",
+   "yaw": 0.0
+  },
+  {
+   "corridors": [],
+   "entity": "dock_01",
+   "frame_id": "world",
+   "id": "dock_01",
+   "position": [
+    -56.0,
+    -49.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "STATION",
+   "yaw": -1.570796327
+  },
+  {
+   "corridors": [],
+   "entity": "dock_03",
+   "frame_id": "world",
+   "id": "dock_03",
+   "position": [
+    -24.0,
+    -49.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "STATION",
+   "yaw": -1.570796327
+  },
+  {
+   "corridors": [],
+   "entity": "dock_05",
+   "frame_id": "world",
+   "id": "dock_05",
+   "position": [
+    8.0,
+    -49.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "STATION",
+   "yaw": -1.570796327
+  },
+  {
+   "corridors": [],
+   "entity": "dock_07",
+   "frame_id": "world",
+   "id": "dock_07",
+   "position": [
+    40.0,
+    -49.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "STATION",
+   "yaw": -1.570796327
+  },
+  {
+   "corridors": [
+    "north_cross_aisle",
+    "west_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n000",
+   "position": [
+    -70.4,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "east_wall_aisle",
+    "north_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n001",
+   "position": [
+    70.4,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "charger_aisle",
+    "north_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n002",
+   "position": [
+    63.4,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "north_cross_aisle",
+    "production_access"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n003",
+   "position": [
+    -19.1,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "north_cross_aisle",
+    "spine_west"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n004",
+   "position": [
+    -1.0,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "north_cross_aisle",
+    "spine_east"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n005",
+   "position": [
+    5.0,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w61",
+    "aisle_s_w61",
+    "north_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n006",
+   "position": [
+    -61.0,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w55",
+    "aisle_s_w55",
+    "north_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n007",
+   "position": [
+    -55.0,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w49",
+    "aisle_s_w49",
+    "north_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n008",
+   "position": [
+    -49.0,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w43",
+    "aisle_s_w43",
+    "north_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n009",
+   "position": [
+    -43.0,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w37",
+    "aisle_s_w37",
+    "north_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n010",
+   "position": [
+    -37.0,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w31",
+    "aisle_s_w31",
+    "north_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n011",
+   "position": [
+    -31.0,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w25",
+    "aisle_s_w25",
+    "north_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n012",
+   "position": [
+    -25.0,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e21",
+    "aisle_s_e21",
+    "north_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n013",
+   "position": [
+    21.0,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e27",
+    "aisle_s_e27",
+    "north_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n014",
+   "position": [
+    27.0,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e33",
+    "aisle_s_e33",
+    "north_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n015",
+   "position": [
+    33.0,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e39",
+    "aisle_s_e39",
+    "north_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n016",
+   "position": [
+    39.0,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e45",
+    "aisle_s_e45",
+    "north_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n017",
+   "position": [
+    45.0,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e51",
+    "aisle_s_e51",
+    "north_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n018",
+   "position": [
+    51.0,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e57",
+    "aisle_s_e57",
+    "north_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n019",
+   "position": [
+    57.0,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "south_cross_aisle",
+    "west_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n020",
+   "position": [
+    -70.4,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "east_wall_aisle",
+    "south_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n021",
+   "position": [
+    70.4,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "front_passage_w",
+    "south_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n022",
+   "position": [
+    -46.0,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "front_passage_c",
+    "south_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n023",
+   "position": [
+    -13.0,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "south_cross_aisle",
+    "spine_west"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n024",
+   "position": [
+    -1.0,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "south_cross_aisle",
+    "spine_east"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n025",
+   "position": [
+    5.0,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w61",
+    "south_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n026",
+   "position": [
+    -61.0,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w55",
+    "south_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n027",
+   "position": [
+    -55.0,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w49",
+    "south_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n028",
+   "position": [
+    -49.0,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w43",
+    "south_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n029",
+   "position": [
+    -43.0,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w37",
+    "south_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n030",
+   "position": [
+    -37.0,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w31",
+    "south_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n031",
+   "position": [
+    -31.0,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w25",
+    "south_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n032",
+   "position": [
+    -25.0,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e21",
+    "south_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n033",
+   "position": [
+    21.0,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e27",
+    "south_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n034",
+   "position": [
+    27.0,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e33",
+    "south_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n035",
+   "position": [
+    33.0,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e39",
+    "south_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n036",
+   "position": [
+    39.0,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e45",
+    "south_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n037",
+   "position": [
+    45.0,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e51",
+    "south_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n038",
+   "position": [
+    51.0,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e57",
+    "south_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n039",
+   "position": [
+    57.0,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w61",
+    "north_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n040",
+   "position": [
+    -61.0,
+    49.3
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w55",
+    "north_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n041",
+   "position": [
+    -55.0,
+    49.3
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w49",
+    "north_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n042",
+   "position": [
+    -49.0,
+    49.3
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w43",
+    "north_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n043",
+   "position": [
+    -43.0,
+    49.3
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w37",
+    "north_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n044",
+   "position": [
+    -37.0,
+    49.3
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w31",
+    "north_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n045",
+   "position": [
+    -31.0,
+    49.3
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w25",
+    "north_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n046",
+   "position": [
+    -25.0,
+    49.3
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e21",
+    "north_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n047",
+   "position": [
+    21.0,
+    49.3
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e27",
+    "north_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n048",
+   "position": [
+    27.0,
+    49.3
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e33",
+    "north_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n049",
+   "position": [
+    33.0,
+    49.3
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e39",
+    "north_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n050",
+   "position": [
+    39.0,
+    49.3
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e45",
+    "north_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n051",
+   "position": [
+    45.0,
+    49.3
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "dock_aisle",
+    "west_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n052",
+   "position": [
+    -70.4,
+    -45.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "dock_aisle",
+    "east_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n053",
+   "position": [
+    70.4,
+    -45.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "dock_aisle",
+    "front_passage_w"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n054",
+   "position": [
+    -46.0,
+    -45.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "dock_aisle",
+    "front_passage_c"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n055",
+   "position": [
+    -13.0,
+    -45.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "production_access",
+    "production_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n056",
+   "position": [
+    -19.1,
+    33.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w25"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n057",
+   "position": [
+    -25.0,
+    33.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "INTERSECTION",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "north_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n058",
+   "position": [
+    -69.0,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "north_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n059",
+   "position": [
+    69.0,
+    22.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "south_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n060",
+   "position": [
+    -69.0,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "south_cross_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n061",
+   "position": [
+    69.0,
+    -20.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "north_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n062",
+   "position": [
+    -69.0,
+    49.3
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n063",
+   "position": [
+    49.0,
+    49.3
+   ],
+   "reason": "occupied map cells under the robot footprint",
+   "status": "blocked",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "dock_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n064",
+   "position": [
+    -68.0,
+    -45.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "dock_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n065",
+   "position": [
+    68.0,
+    -45.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "west_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n066",
+   "position": [
+    -70.4,
+    -47.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "west_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n067",
+   "position": [
+    -70.4,
+    47.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "east_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n068",
+   "position": [
+    70.4,
+    -47.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "east_wall_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n069",
+   "position": [
+    70.4,
+    47.0
+   ],
+   "reason": "unknown map cells on the robot-centre corridor (Nav2 allow_unknown: false)",
+   "status": "unmapped",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "front_passage_w"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n070",
+   "position": [
+    -46.0,
+    -42.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "front_passage_w"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n071",
+   "position": [
+    -46.0,
+    -25.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "front_passage_c"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n072",
+   "position": [
+    -13.0,
+    -42.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "front_passage_c"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n073",
+   "position": [
+    -13.0,
+    -25.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "charger_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n074",
+   "position": [
+    63.4,
+    46.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "production_access"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n075",
+   "position": [
+    -19.1,
+    25.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "production_access"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n076",
+   "position": [
+    -19.1,
+    34.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "production_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n077",
+   "position": [
+    11.0,
+    33.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "spine_west"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n078",
+   "position": [
+    -1.0,
+    -15.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "spine_west"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n079",
+   "position": [
+    -1.0,
+    18.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "spine_east"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n080",
+   "position": [
+    5.0,
+    -15.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "spine_east"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n081",
+   "position": [
+    5.0,
+    18.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w61"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n082",
+   "position": [
+    -61.0,
+    26.8
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w61"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n083",
+   "position": [
+    -61.0,
+    45.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w61"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n084",
+   "position": [
+    -61.0,
+    -15.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w61"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n085",
+   "position": [
+    -61.0,
+    18.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w55"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n086",
+   "position": [
+    -55.0,
+    26.8
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w55"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n087",
+   "position": [
+    -55.0,
+    45.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w55"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n088",
+   "position": [
+    -55.0,
+    -15.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w55"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n089",
+   "position": [
+    -55.0,
+    18.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w49"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n090",
+   "position": [
+    -49.0,
+    26.8
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w49"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n091",
+   "position": [
+    -49.0,
+    45.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w49"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n092",
+   "position": [
+    -49.0,
+    -15.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w49"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n093",
+   "position": [
+    -49.0,
+    18.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w43"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n094",
+   "position": [
+    -43.0,
+    26.8
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w43"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n095",
+   "position": [
+    -43.0,
+    45.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w43"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n096",
+   "position": [
+    -43.0,
+    -15.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w43"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n097",
+   "position": [
+    -43.0,
+    18.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w37"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n098",
+   "position": [
+    -37.0,
+    26.8
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w37"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n099",
+   "position": [
+    -37.0,
+    45.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w37"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n100",
+   "position": [
+    -37.0,
+    -15.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w37"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n101",
+   "position": [
+    -37.0,
+    18.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w31"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n102",
+   "position": [
+    -31.0,
+    26.8
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w31"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n103",
+   "position": [
+    -31.0,
+    45.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w31"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n104",
+   "position": [
+    -31.0,
+    -15.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w31"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n105",
+   "position": [
+    -31.0,
+    18.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w25"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n106",
+   "position": [
+    -25.0,
+    26.8
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_w25"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n107",
+   "position": [
+    -25.0,
+    45.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w25"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n108",
+   "position": [
+    -25.0,
+    -15.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_w25"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n109",
+   "position": [
+    -25.0,
+    18.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e21"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n110",
+   "position": [
+    21.0,
+    26.8
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e21"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n111",
+   "position": [
+    21.0,
+    45.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e21"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n112",
+   "position": [
+    21.0,
+    -15.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e21"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n113",
+   "position": [
+    21.0,
+    18.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e27"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n114",
+   "position": [
+    27.0,
+    26.8
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e27"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n115",
+   "position": [
+    27.0,
+    45.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e27"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n116",
+   "position": [
+    27.0,
+    -15.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e27"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n117",
+   "position": [
+    27.0,
+    18.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e33"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n118",
+   "position": [
+    33.0,
+    26.8
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e33"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n119",
+   "position": [
+    33.0,
+    45.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e33"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n120",
+   "position": [
+    33.0,
+    -15.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e33"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n121",
+   "position": [
+    33.0,
+    18.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e39"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n122",
+   "position": [
+    39.0,
+    26.8
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e39"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n123",
+   "position": [
+    39.0,
+    45.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e39"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n124",
+   "position": [
+    39.0,
+    -15.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e39"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n125",
+   "position": [
+    39.0,
+    18.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e45"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n126",
+   "position": [
+    45.0,
+    26.8
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e45"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n127",
+   "position": [
+    45.0,
+    45.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e45"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n128",
+   "position": [
+    45.0,
+    -15.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e45"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n129",
+   "position": [
+    45.0,
+    18.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e51"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n130",
+   "position": [
+    51.0,
+    26.8
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n131",
+   "position": [
+    51.0,
+    45.2
+   ],
+   "reason": "unknown map cells on the robot-centre corridor (Nav2 allow_unknown: false)",
+   "status": "unmapped",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e51"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n132",
+   "position": [
+    51.0,
+    -15.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e51"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n133",
+   "position": [
+    51.0,
+    18.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e57"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n134",
+   "position": [
+    57.0,
+    26.8
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e57"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n135",
+   "position": [
+    57.0,
+    45.2
+   ],
+   "reason": "unknown map cells on the robot-centre corridor (Nav2 allow_unknown: false)",
+   "status": "unmapped",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e57"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n136",
+   "position": [
+    57.0,
+    -15.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_s_e57"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n137",
+   "position": [
+    57.0,
+    18.2
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "dock_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n150",
+   "position": [
+    -56.0,
+    -45.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "dock_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n152",
+   "position": [
+    -24.0,
+    -45.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "dock_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n154",
+   "position": [
+    8.0,
+    -45.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "dock_aisle"
+   ],
+   "entity": null,
+   "frame_id": "world",
+   "id": "n156",
+   "position": [
+    40.0,
+    -45.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "CORRIDOR_POINT",
+   "yaw": null
+  },
+  {
+   "corridors": [
+    "aisle_n_e39"
+   ],
+   "entity": "pick_north_e1",
+   "frame_id": "world",
+   "id": "pick_north_e1",
+   "position": [
+    39.0,
+    36.0
+   ],
+   "reason": "no occupied cell; 73 unknown cells off the robot-centre corridor",
+   "status": "validated",
+   "type": "STATION",
+   "yaw": 1.570796327
+  },
+  {
+   "corridors": [
+    "aisle_n_w55"
+   ],
+   "entity": "pick_north_w1",
+   "frame_id": "world",
+   "id": "pick_north_w1",
+   "position": [
+    -55.0,
+    36.0
+   ],
+   "reason": "no occupied cell; 16 unknown cells off the robot-centre corridor",
+   "status": "validated",
+   "type": "STATION",
+   "yaw": 1.570796327
+  },
+  {
+   "corridors": [
+    "aisle_n_w37"
+   ],
+   "entity": "pick_north_w2",
+   "frame_id": "world",
+   "id": "pick_north_w2",
+   "position": [
+    -37.0,
+    36.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "STATION",
+   "yaw": 1.570796327
+  },
+  {
+   "corridors": [
+    "aisle_s_e27"
+   ],
+   "entity": "pick_south_e1",
+   "frame_id": "world",
+   "id": "pick_south_e1",
+   "position": [
+    27.0,
+    0.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "STATION",
+   "yaw": -1.570796327
+  },
+  {
+   "corridors": [
+    "aisle_s_w61"
+   ],
+   "entity": "pick_south_w1",
+   "frame_id": "world",
+   "id": "pick_south_w1",
+   "position": [
+    -61.0,
+    0.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "STATION",
+   "yaw": -1.570796327
+  },
+  {
+   "corridors": [
+    "aisle_s_w25"
+   ],
+   "entity": "pick_south_w2",
+   "frame_id": "world",
+   "id": "pick_south_w2",
+   "position": [
+    -25.0,
+    0.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "STATION",
+   "yaw": -1.570796327
+  },
+  {
+   "corridors": [
+    "production_aisle"
+   ],
+   "entity": "production_w",
+   "frame_id": "world",
+   "id": "production_w",
+   "position": [
+    -12.0,
+    33.0
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "STATION",
+   "yaw": 0.0
+  },
+  {
+   "corridors": [
+    "dock_aisle"
+   ],
+   "entity": "receiving_01",
+   "frame_id": "world",
+   "id": "receiving_01",
+   "position": [
+    -45.0,
+    -45.5
+   ],
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "type": "STATION",
+   "yaw": 3.141592654
+  }
+ ],
+ "registration": {
+  "id": "89768ddd2c7518fe",
+  "transform": {
+   "x": -1.2246467991473532e-16,
+   "y": 2.0,
+   "yaw": -1.5707963267948966
+  }
+ },
+ "rejected_connections": [
+  {
+   "corridor": "north_wall_aisle",
+   "source": "n051",
+   "target": "n063"
+  },
+  {
+   "corridor": "production_aisle",
+   "source": "n057",
+   "target": "n056"
+  },
+  {
+   "corridor": "aisle_n_e51",
+   "source": "n130",
+   "target": "n131"
+  }
+ ],
+ "schema_version": "campus-graph.v1",
+ "sources": {
+  "centre_tolerance_m": 0.2,
+  "clearance_m": 0.3,
+  "footprint": {
+   "back": 0.52,
+   "front": 0.54,
+   "half_width": 0.38999999999999996
+  },
+  "map_version": "82653d4b56b55f2cb7a745525c375493b787a595bc15787e76a0844cf2dd6ac8",
+  "narrow_penalty": 1.5,
+  "registration_id": "89768ddd2c7518fe",
+  "scene_sha256": "2429fd944ac55769c24ac2662b3ac8912e2f076bbd999c2dd6255a671c747e12"
+ },
+ "stations": [
+  {
+   "dock_node": "charger_01",
+   "id": "charger_01",
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "yaw": 0.0
+  },
+  {
+   "dock_node": "charger_02",
+   "id": "charger_02",
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "yaw": 0.0
+  },
+  {
+   "dock_node": "charger_03",
+   "id": "charger_03",
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "yaw": 0.0
+  },
+  {
+   "dock_node": "charger_04",
+   "id": "charger_04",
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "yaw": 0.0
+  },
+  {
+   "dock_node": "dock_01",
+   "id": "dock_01",
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "yaw": -1.570796327
+  },
+  {
+   "dock_node": "dock_03",
+   "id": "dock_03",
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "yaw": -1.570796327
+  },
+  {
+   "dock_node": "dock_05",
+   "id": "dock_05",
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "yaw": -1.570796327
+  },
+  {
+   "dock_node": "dock_07",
+   "id": "dock_07",
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "yaw": -1.570796327
+  },
+  {
+   "dock_node": "pick_north_e1",
+   "id": "pick_north_e1",
+   "reason": "no occupied cell; 73 unknown cells off the robot-centre corridor",
+   "status": "validated",
+   "yaw": 1.570796327
+  },
+  {
+   "dock_node": "pick_north_w1",
+   "id": "pick_north_w1",
+   "reason": "no occupied cell; 16 unknown cells off the robot-centre corridor",
+   "status": "validated",
+   "yaw": 1.570796327
+  },
+  {
+   "dock_node": "pick_north_w2",
+   "id": "pick_north_w2",
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "yaw": 1.570796327
+  },
+  {
+   "dock_node": "pick_south_e1",
+   "id": "pick_south_e1",
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "yaw": -1.570796327
+  },
+  {
+   "dock_node": "pick_south_w1",
+   "id": "pick_south_w1",
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "yaw": -1.570796327
+  },
+  {
+   "dock_node": "pick_south_w2",
+   "id": "pick_south_w2",
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "yaw": -1.570796327
+  },
+  {
+   "dock_node": "production_w",
+   "id": "production_w",
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "yaw": 0.0
+  },
+  {
+   "dock_node": "receiving_01",
+   "id": "receiving_01",
+   "reason": "known free footprint and clearance",
+   "status": "validated",
+   "yaw": 3.141592654
+  }
+ ],
+ "validation": {
+  "errors": [],
+  "stations": 16,
+  "stations_validated": 16,
+  "status_counts": {
+   "edges": {
+    "unmapped": 4,
+    "validated": 368
+   },
+   "nodes": {
+    "blocked": 1,
+    "unmapped": 3,
+    "validated": 154
+   }
+  },
+  "validated_components": 5,
+  "warnings": [
+   "Disconnected topology components: n063; n131",
+   "n063: isolated node",
+   "n131: isolated node"
+  ]
+ },
+ "zones": []
+}

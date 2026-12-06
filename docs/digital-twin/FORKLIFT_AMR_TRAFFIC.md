@@ -246,13 +246,16 @@ transitions, restarts near robots and the minimum robot–forklift gap in every 
   forklift). The fail-safe was not relaxed; a no-motion AMCL update or route preferences would be the
   options.
 * **Routing.** Missions use direct `NavigateToPose` (shortest path, through capacity-1 rack aisles);
-  the campus route graph is not used by missions.
+  the campus route graph is not used by missions. *Superseded in Phase 8.2* (PHASE_8_2_GRAPH_MISSIONS.md):
+  graph routes by default, `strategy: direct` still available.
 * **Person–AMR standoffs** (pre-existing, FLEET_COORDINATION.md §6) still cause recoveries and can keep
-  a robot at `pick_north_e1`.
+  a robot at `pick_north_e1`. *Resolved in Phase 8.1* (PHASE_8_1_NAVIGATION_STABILITY.md; the same
+  `reassign` sequence now runs with 0 recoveries).
 * **Following at runtime.** Following an AMR was validated in the engine harness and observed before
   the fix at runtime (`setup1`); a dedicated runtime following run after the fix was interrupted
   (the robot was held at `pick_north_e1` by the person standoff above, then testing was stopped).
-* The runner scenario `forklift_parked_reassign` was added but not yet executed end to end.
+* The runner scenario `forklift_parked_reassign` was added but not yet executed end to end. *Executed in
+  Phase 8.1*: passed at RTF 1.0 (twice) and 0.5 (PHASE_8_1_NAVIGATION_STABILITY.md §4.2).
 
 ## 7. Commands
 

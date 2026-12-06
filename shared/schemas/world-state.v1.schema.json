@@ -110,7 +110,7 @@
     },
     "Mission": {
       "additionalProperties": false,
-      "description": "One robot's mission. ``waiting``: accepted but held by fleet coordination (no Nav2 goal running):\nqueued for its station, before a narrow corridor another AMR is using, or yielding to another AMR\n(``waiting_for`` / ``waiting_on`` / ``blocking_robot`` / ``queue_position`` say which).\n``recovering``: Nav2 recovery behaviours under way. ``blocked``: stopped by the coordinator after a\npersistent conflict it could not resolve safely (intervention needed; the robot did not arrive).",
+      "description": "One robot's mission. ``waiting``: accepted but held by fleet coordination (no Nav2 goal running):\nqueued for its station, before a narrow corridor another AMR is using, yielding to another AMR or\nforklift, or held while a person stops it and makes room (``waiting_for`` / ``waiting_on`` /\n``blocking_robot`` / ``queue_position`` say which).\n``recovering``: Nav2 recovery behaviours under way. ``blocked``: stopped by the coordinator after a\npersistent conflict it could not resolve safely (intervention needed; the robot did not arrive), or\nno safe operational route exists (``detail`` says why). ``strategy``: ``graph`` (default) routes\nthrough the campus graph (``route``); ``direct`` sends the destination to Nav2 NavigateToPose.",
       "properties": {
         "id": {
           "maxLength": 64,
@@ -128,7 +128,10 @@
           "type": "string"
         },
         "strategy": {
-          "const": "direct",
+          "enum": [
+            "direct",
+            "graph"
+          ],
           "title": "Strategy",
           "type": "string"
         },
@@ -208,7 +211,8 @@
               "enum": [
                 "station",
                 "corridor",
-                "robot"
+                "robot",
+                "person"
               ],
               "type": "string"
             },
@@ -263,6 +267,17 @@
           "minimum": 0,
           "title": "Yields",
           "type": "integer"
+        },
+        "route": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MissionRoute"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -279,6 +294,166 @@
         "updated_at"
       ],
       "title": "Mission",
+      "type": "object"
+    },
+    "MissionRoute": {
+      "additionalProperties": false,
+      "description": "Operational route of a graph mission (world frame), chosen on the campus graph and executed by\nNav2 NavigateThroughPoses. ``revision`` grows with every different route of the mission;\n``reason`` says why the current one was planned (initial dispatch, resume after a hold, a known\nobstacle closing a lane, a Nav2 failure); ``closed_connections`` / ``blocking_obstacles`` are the\nlanes excluded because known obstacles leave them too narrow.",
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "title": "Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "algorithm": {
+          "enum": [
+            "astar",
+            "dijkstra"
+          ],
+          "title": "Algorithm",
+          "type": "string"
+        },
+        "graph_version": {
+          "maxLength": 64,
+          "title": "Graph Version",
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "initial",
+            "resume",
+            "obstacle",
+            "navigation_failed"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "corridors": {
+          "items": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Corridors",
+          "type": "array"
+        },
+        "narrow_corridors": {
+          "items": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Narrow Corridors",
+          "type": "array"
+        },
+        "path": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 256,
+          "title": "Path",
+          "type": "array"
+        },
+        "waypoints": {
+          "items": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 64,
+          "title": "Waypoints",
+          "type": "array"
+        },
+        "distance_m": {
+          "minimum": 0,
+          "title": "Distance M",
+          "type": "number"
+        },
+        "planning_ms": {
+          "minimum": 0,
+          "title": "Planning Ms",
+          "type": "number"
+        },
+        "waypoints_remaining": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Waypoints Remaining"
+        },
+        "replans": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Replans",
+          "type": "integer"
+        },
+        "closed_connections": {
+          "default": [],
+          "items": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Closed Connections",
+          "type": "array"
+        },
+        "blocking_obstacles": {
+          "default": [],
+          "items": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Blocking Obstacles",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "algorithm",
+        "graph_version",
+        "reason",
+        "corridors",
+        "narrow_corridors",
+        "path",
+        "waypoints",
+        "distance_m",
+        "planning_ms"
+      ],
+      "title": "MissionRoute",
       "type": "object"
     },
     "RobotNavigation": {

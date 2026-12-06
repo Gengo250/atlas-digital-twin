@@ -230,6 +230,9 @@ function describe(e: WorldEvent): string | null {
       ? `${e.entity}: giro bloqueado, ${e.other} na área de varredura`
       : `${e.entity}: parada de segurança, ${e.other} no campo de proteção`;
     case 'turned_back': return `${e.entity} esperou um veículo e voltou pela rota`;
+    case 'yield_start': return `${e.entity} abrindo passagem para ${e.other.split(',').map(robotName).join(', ')}`;
+    case 'yield_end': return `${e.entity} retomou a atividade após a passagem de ${e.other.split(',').map(robotName).join(', ')}`;
+    case 'yield_no_space': return `${e.entity} sem espaço livre para abrir passagem a ${e.other.split(',').map(robotName).join(', ')}`;
     case 'vehicle_wait': return `${e.entity} aguardando ${e.other ? robotName(e.other) : 'outro veículo'}: sem passagem segura`;
     case 'vehicle_resumed': return `${e.entity}: passagem livre, retomou a rota`;
     case 'obstacle_added': return `${e.detail === 'box' ? 'Caixa' : e.detail === 'pallet' ? 'Palete' : 'Cone'} inserido no piso (${e.entity})`;
@@ -252,7 +255,14 @@ function missionText(m: MissionState): string {
     case 'canceled': return 'Missão cancelada';
     case 'rejected': return 'Missão recusada';
     case 'failed': return 'Falha na navegação: destino não alcançado';
-    case 'blocked': return `Bloqueio persistente${m.blocking_robot ? ` com o ${robotName(m.blocking_robot)}` : ''}. Intervenção necessária.`;
+    case 'blocked':
+      if (m.waiting_for === 'person') return `Bloqueio persistente: ${m.waiting_on} sem espaço para abrir passagem. Intervenção necessária.`;
+      if (m.detail?.startsWith('no operational route')) {
+        const by = m.detail.split('lanes closed by ')[1];
+        return `Sem rota operacional segura até ${m.destination}${by ? ` (corredores fechados por ${by})` : ''}. Intervenção necessária.`;
+      }
+      if (m.detail?.startsWith('replan budget')) return 'Limite de replanejamentos atingido sem rota livre. Intervenção necessária.';
+      return `Bloqueio persistente${m.blocking_robot ? ` com o ${robotName(m.blocking_robot)}` : ''}. Intervenção necessária.`;
     case 'waiting':
       if (m.waiting_for === 'station') {
         // Reserved (its owner is on the way) or occupied (a robot is physically on it).
@@ -261,13 +271,28 @@ function missionText(m: MissionState): string {
         return `Aguardando liberação da estação ${m.waiting_on}${holder}${m.queue_position ? ` · posição ${m.queue_position} na fila` : ''}`;
       }
       if (m.waiting_for === 'corridor') return `Aguardando passagem do ${robotName(m.blocking_robot)} no corredor ${m.waiting_on}`;
+      if (m.waiting_for === 'person') return `Aguardando ${m.waiting_on} abrir passagem (pessoa no caminho)`;
       return `Aguardando passagem do ${robotName(m.blocking_robot ?? m.waiting_on)}`;
     default: return m.status;
   }
 }
 /** Engine reason of an entity state, in Portuguese where it names a contact. */
 function reasonText(reason: string) {
+  if (reason === 'yield') return 'abrindo passagem para um AMR';
+  if (reason === 'no_space') return 'sem espaço para abrir passagem';
   return reason.startsWith('contact:') ? `contato com ${reason.slice(8).startsWith('amr_') ? robotName(reason.slice(8)) : reason.slice(8)}` : reason;
+}
+const ROUTE_REASON: Record<string, string> = { initial: 'rota inicial', resume: 'retomada após espera',
+  obstacle: 'nova rota: obstáculo fechou o corredor', navigation_failed: 'nova rota após falha do Nav2' };
+/** Operational route of a graph mission, as selected by the backend (corridors, length, revision, why). */
+function routeText(m: MissionState): string {
+  const r = m.route;
+  if (!r) return m.strategy === 'direct' ? 'Rota direta (Nav2 NavigateToPose)' : '';
+  const corridors = r.corridors.length ? ` · ${r.corridors.join(' → ')}` : '';
+  const narrow = r.narrow_corridors.length ? ` · corredores exclusivos: ${r.narrow_corridors.join(', ')}` : '';
+  const left = r.waypoints_remaining !== null && r.waypoints_remaining !== undefined ? ` · ${r.waypoints_remaining}/${r.waypoints.length} pontos restantes` : '';
+  const closed = r.blocking_obstacles?.length ? ` · evitando ${r.blocking_obstacles.join(', ')}` : '';
+  return `Rota operacional ${r.algorithm === 'astar' ? 'A*' : 'Dijkstra'} rev. ${r.revision} (${ROUTE_REASON[r.reason] ?? r.reason}): ${fmt(r.distance_m)} m${corridors}${narrow}${left}${closed}`;
 }
 /** Station of the selected robot's mission as a shared resource (owner and queue). */
 function stationText(id: string): string {
@@ -284,7 +309,11 @@ function robotRoutes(): Map<string, RobotRoute> {
   const out = new Map<string, RobotRoute>();
   for (const r of live?.latest?.robots ?? []) {
     const goal = r.mission && ['pending', 'active'].includes(r.mission.status) ? r.mission.goal : null;
-    out.set(r.id, { path: r.path as [number, number][], goal });
+    // Only the route the backend selected (graph missions still open); nothing is invented here.
+    const route = r.mission?.route && ['pending', 'active', 'recovering', 'waiting'].includes(r.mission.status) ? r.mission.route : null;
+    out.set(r.id, { path: r.path as [number, number][], goal, operational: route ? {
+      path: route.path as [number, number][], waypoints: route.waypoints as [number, number, number][],
+      remaining: route.waypoints_remaining ?? null, selected: r.id === missionRobot() } : null });
   }
   return out;
 }
@@ -330,12 +359,18 @@ function liveStatus() {
     $('#modeBadge').textContent = `LIVE ROS · RTF ${sim.real_time_factor === null ? '—' : fmt(sim.real_time_factor, 2)}`;
     const nav = s.robots.find(r => r.id === missionRobot()), m = nav?.mission;
     const driving = m && ['active', 'recovering'].includes(m.status);
-    const status = !nav ? `${missionRobot()} ausente do estado do backend.` : m ? `<b>${m.destination}</b> · ${missionText(m)}${driving && m.distance_remaining_m !== null ? ` · faltam ${fmt(m.distance_remaining_m)} m` : ''}${m.recoveries ? ` · ${m.recoveries} ${m.recoveries === 1 ? 'recuperação' : 'recuperações'}` : ''}${stationText(m.destination) ? `<br>${stationText(m.destination)}` : ''}` : 'Nenhuma missão ativa.';
+    const status = !nav ? `${missionRobot()} ausente do estado do backend.` : m ? `<b>${m.destination}</b> · ${missionText(m)}${driving && m.distance_remaining_m !== null ? ` · faltam ${fmt(m.distance_remaining_m)} m` : ''}${m.recoveries ? ` · ${m.recoveries} ${m.recoveries === 1 ? 'recuperação' : 'recuperações'}` : ''}${stationText(m.destination) ? `<br>${stationText(m.destination)}` : ''}${routeText(m) ? `<br>${routeText(m)}` : ''}` : 'Nenhuma missão ativa.';
     $('#missionStatus').innerHTML = `${status}<br>Interlock: ${nav?.interlock ?? 'sem diagnóstico do Nav2'}`;
     // Mission changes of every AMR go to the event log, each with its robot.
     for (const r of s.robots) {
-      const key = r.mission ? `${r.mission.id}:${r.mission.status}:${r.mission.waiting_for ?? ''}:${r.mission.blocking_robot ?? ''}` : '';
-      if (r.mission && key !== missionLog.get(r.id)) { missionLog.set(r.id, key); logEvent(`${robotName(r.id)} · ${r.mission.destination}: ${missionText(r.mission)}`); }
+      const key = r.mission ? `${r.mission.id}:${r.mission.status}:${r.mission.waiting_for ?? ''}:${r.mission.blocking_robot ?? ''}:${r.mission.route?.revision ?? ''}` : '';
+      if (r.mission && key !== missionLog.get(r.id)) {
+        const previous = missionLog.get(r.id);
+        missionLog.set(r.id, key);
+        const route = r.mission.route;
+        const revised = route && route.revision > 1 && previous?.startsWith(`${r.mission.id}:`) && !previous.endsWith(`:${route.revision}`);
+        logEvent(`${robotName(r.id)} · ${r.mission.destination}: ${revised ? `${ROUTE_REASON[route.reason] ?? route.reason} (rev. ${route.revision}, ${fmt(route.distance_m)} m)` : missionText(r.mission)}`);
+      }
     }
     $('#robotCount').textContent = String(s.entities.filter(e => e.type === 'amr').length).padStart(2, '0');
     $('#livePerf').innerHTML = `Fator de tempo real: <b>${sim.real_time_factor === null ? '—' : fmt(sim.real_time_factor, 3)}</b> · tempo simulado <b>${fmt(sim.sim_time ?? 0, 1)} s</b>`;

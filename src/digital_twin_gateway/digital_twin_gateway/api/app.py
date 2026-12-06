@@ -47,6 +47,17 @@ def scene_vehicles(path):
     return {f['id']: (float(f['length']), float(f['width']), float(f['centre_offset'])) for f in agents.get('forklifts', ())}
 
 
+def mission_routing(scene_path, registration):
+    """Graph routing for missions (campus graph verified against scene, map and registration), or
+    (None, reason): graph missions are then refused with that reason; direct missions still work."""
+    from ..world.routing import MissionRouting, RoutingUnavailable
+    try:
+        return MissionRouting(scene_path, registration), None
+    except RoutingUnavailable as error:
+        logging.warning(f'Graph mission routing unavailable: {error}')
+        return None, str(error)
+
+
 def create_app(settings=None, runtime_factory=None, manager=None, world=None):
     settings = settings or Settings.from_env()
     manager = manager or StateManager(settings)
@@ -59,6 +70,7 @@ def create_app(settings=None, runtime_factory=None, manager=None, world=None):
     world.stations = scene_stations(scene_path)
     world.corridors = scene_corridors(scene_path)
     world.vehicles = scene_vehicles(scene_path)
+    world.routing, world.routing_error = mission_routing(scene_path, world.registration)
     if runtime_factory is None:
         from ..ros.node import RosRuntime
         runtime_factory = RosRuntime

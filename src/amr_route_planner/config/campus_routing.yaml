@@ -1,0 +1,16 @@
+# Campus operational routing for missions (Phase 8.2). Units: metres, seconds.
+campus:
+  # Search algorithm for missions. A* and Dijkstra return routes of equal cost (same cost model;
+  # A*'s heuristic is admissible); A* expands fewer states (PHASE_8_2_GRAPH_MISSIONS.md, benchmark).
+  algorithm: astar
+  # Graph replans per mission (obstacle closures and Nav2 failures share this budget).
+  max_replans: 3
+  # Free width a lane must keep beside known obstacles to stay open: padded footprint width 0.78 m
+  # (0.70 + 2 × 0.04 padding) plus 0.15 m on each side for Nav2's controller tolerance.
+  lane_min_free_width_m: 1.08
+overrides:
+  executor:
+    # Robots park off the corridor centrelines (spawn row, open floor around stations): attach with a
+    # straight connector to the nearest validated node up to this distance, only when the Gateway's
+    # swept-footprint check against the scene geometry accepts it.
+    max_connector_m: 12.0

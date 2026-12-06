@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 import math
 from datetime import datetime, timezone
 import pytest
@@ -8,6 +10,8 @@ from digital_twin_gateway.world.models import CommandResult, WorldObstacle
 from digital_twin_gateway.world.registration import Registration
 from digital_twin_gateway.world.store import WorldStore
 from conftest import Runtime, Timer
+
+ROOT = Path(__file__).resolve().parents[3]
 from test_state import assert_schema
 
 REG = Registration('reg', 0., 2., -math.pi/2, 'sha')  # campus: map origin at the spawn (2, 0, pi/2)
@@ -198,11 +202,82 @@ def test_missions_go_to_the_robots_own_nav2(store):
     from digital_twin_gateway.world.traffic import Traffic
     commands.traffic, commands.tokens, commands.intent, commands.recovery_mark = Traffic({'dock_01': (2., 4., 0.)}), {}, {}, {}
     commands.navigate = {r.id: Client(r.id) for r in Settings().fleet}
+    commands.routing, commands.routes, commands.replan_requests = None, {}, {}
 
     async def run(robot):
-        return await commands.start_mission(MissionRequest(robot_id=robot, destination='dock_01'))
+        return await commands.start_mission(MissionRequest(robot_id=robot, destination='dock_01', strategy='direct'))
     result = asyncio.run(run('amr_02'))
     assert sent == [('amr_02', pytest.approx(4.), pytest.approx(0.))]   # world (2, 4) → map (4, 0)
     assert not result.accepted and s.mission('amr_02').status == 'rejected' and s.mission('amr_01') is None
     unknown = asyncio.run(run('amr_09'))
     assert not unknown.accepted and 'unknown robot' in unknown.reason and len(sent) == 1
+
+
+def test_graph_missions_send_route_objectives_to_the_robots_own_navigate_through_poses(store):
+    """A graph mission (the default strategy) plans the operational route from the robot's engine pose
+    and sends its objectives (map frame) to that robot's NavigateThroughPoses client only; without a
+    usable graph it is refused with the reason, and direct missions are unaffected."""
+    import asyncio
+    from types import SimpleNamespace
+    pytest.importorskip('nav2_msgs')
+    pytest.importorskip('amr_route_planner')
+    from nav2_msgs.action import NavigateThroughPoses, NavigateToPose
+    from digital_twin_gateway.ros.world import Commands
+    from digital_twin_gateway.world.models import MissionRequest
+    from digital_twin_gateway.world.routing import RoutingUnavailable, MissionRouting
+    from digital_twin_gateway.world.registration import load as load_registration
+    from digital_twin_gateway.world.traffic import Traffic
+    s, _ = store
+    registration = load_registration(ROOT/'src/amr_navigation/maps/campus_registration.json')
+    try:
+        routing = MissionRouting(ROOT/'src/atlas_scene/config/atlas_campus.scene.json', registration)
+    except RoutingUnavailable as error:
+        pytest.skip(f'campus routing unavailable here: {error}')
+    s.registration = registration
+    sent = []
+
+    class Client:
+        def __init__(self, robot, kind):
+            self.robot, self.kind = robot, kind
+
+        def server_is_ready(self):
+            return True
+
+        def send_goal_async(self, goal, feedback_callback=None):
+            poses = goal.poses if self.kind == 'through' else [goal.pose]
+            sent.append((self.kind, self.robot, [(p.pose.position.x, p.pose.position.y) for p in poses]))
+            future = SimpleNamespace(add_done_callback=lambda cb: cb(future), exception=lambda: None,
+                                     result=lambda: SimpleNamespace(accepted=False))
+            return future
+
+    commands = object.__new__(Commands)
+    from builtin_interfaces.msg import Time
+    commands.node = SimpleNamespace(get_clock=lambda: SimpleNamespace(now=lambda: SimpleNamespace(to_msg=Time)))
+    commands.store, commands.settings, commands.goals = s, Settings(), {}
+    commands.NavigateToPose, commands.NavigateThroughPoses = NavigateToPose, NavigateThroughPoses
+    stations = json.loads((ROOT/'src/atlas_scene/config/atlas_campus.scene.json').read_text())['stations']
+    commands.stations = {st['id']: st for st in stations}
+    commands.traffic = Traffic({st['id']: tuple(st['pose'][:2])+(st['pose'][5],) for st in stations})
+    commands.tokens, commands.intent, commands.recovery_mark = {}, {}, {}
+    commands.routes, commands.replan_requests, commands.closed = {}, {}, {}
+    commands.navigate = {r.id: Client(r.id, 'to_pose') for r in Settings().fleet}
+    commands.through = {r.id: Client(r.id, 'through') for r in Settings().fleet}
+    commands.routing, commands.routing_error = routing, None
+    poses = {'amr_01': (2., 0., 1.5708), 'amr_02': (-5., 0., 1.5708), 'amr_03': (9., 0., 1.5708)}
+    entities = [SimpleNamespace(id=r, type='amr', x=p[0], y=p[1], yaw=p[2], reason=None) for r, p in poses.items()]
+    commands._amrs = lambda: {e.id: e for e in entities}
+
+    async def run(robot, destination, strategy='graph'):
+        return await commands.start_mission(MissionRequest(robot_id=robot, destination=destination, strategy=strategy))
+    asyncio.run(run('amr_03', 'pick_north_e1'))
+    assert [(k, r) for k, r, _ in sent] == [('through', 'amr_03')]
+    mission = s.mission('amr_03')
+    assert mission.strategy == 'graph' and mission.route is not None and mission.route.revision == 1
+    assert mission.route.waypoints[-1][:2] == pytest.approx((39., 36.)) and 'aisle_n_e39' in mission.route.narrow_corridors
+    last = sent[0][2][-1]
+    assert last == pytest.approx(registration.world_to_map(39., 36.), abs=1e-3)      # objectives in the map frame
+    asyncio.run(run('amr_01', 'dock_05', 'direct'))
+    assert [(k, r) for k, r, _ in sent][1:] == [('to_pose', 'amr_01')]
+    commands.routing, commands.routing_error = None, 'campus graph is stale'
+    refused = asyncio.run(run('amr_02', 'dock_03'))
+    assert not refused.accepted and 'graph routing unavailable: campus graph is stale' in refused.reason and len(sent) == 2

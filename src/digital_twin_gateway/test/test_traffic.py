@@ -238,3 +238,114 @@ def test_passing_forklift_is_temporary_and_a_forklift_that_cannot_leave_ends_in_
 def test_forklift_box_gap_uses_its_own_dimensions():
     robot, f = amr('amr_01', 60.5, 22.9, -1.57), forklift(62.3, 21.0)
     assert abs(footprint_gap(robot, f, dims_b=FORK['EMP-1']) - footprint_gap(robot, f)) > .5
+
+
+# ---------------------------------------------------------------------------------- people (Phase 8.1)
+def person(pid, x, y, z=0.03, state='waiting', reason=None):
+    return SimpleNamespace(id=pid, type='human', x=x, y=y, z=z, yaw=0., speed=0., state=state, reason=reason)
+
+
+def test_robot_stopped_by_a_person_is_held_after_the_stall_time_and_resumes_when_clear():
+    t = Traffic(STATIONS)
+    missions = {'amr_01': mission('amr_01', 'dock_03')}
+    robot = amr('amr_01', 39.0, 36.0, 1.57, reason='rotation_stop:COL-07')
+    beside = person('COL-07', 38.2, 36.0)
+    assert t.step(0., [robot, beside], missions, {})[0] == []
+    assert t.step(11., [robot, beside], missions, {})[0] == []            # a brief stop is not a conflict
+    actions, _ = t.step(12.5, [robot, beside], missions, {})
+    assert actions == [('hold', 'amr_01', t.holds['amr_01'] and actions[0][2])]
+    info = actions[0][2]
+    assert (info.kind, info.on, info.blocker) == ('person', 'COL-07', 'COL-07')
+    missions['amr_01'] = mission('amr_01', 'dock_03', 'waiting')
+    # Still beside the robot: stays held (no cancel/resend loop).
+    assert t.step(15., [amr('amr_01', 39.0, 36.0, 1.57), beside], missions, {})[0] == []
+    # The person stepped aside: resumed.
+    aside = person('COL-07', 39.0, 38.0, reason='yield')
+    actions, _ = t.step(16., [amr('amr_01', 39.0, 36.0, 1.57), aside], missions, {})
+    assert actions == [('resume', 'amr_01')]
+
+
+def test_person_that_cannot_make_room_ends_in_an_explicit_block():
+    t = Traffic(STATIONS, person_block_seconds=60.)
+    missions = {'amr_01': mission('amr_01', 'dock_03')}
+    robot = amr('amr_01', 39.0, 36.0, 1.57, reason='rotation_stop:COL-07')
+    stuck = person('COL-07', 38.2, 36.0, reason='no_space')
+    t.step(0., [robot, stuck], missions, {})
+    actions, _ = t.step(12.5, [robot, stuck], missions, {})
+    assert actions[0][0] == 'hold'
+    missions['amr_01'] = mission('amr_01', 'dock_03', 'waiting')
+    assert t.step(60., [robot, stuck], missions, {})[0] == []
+    actions, _ = t.step(72.6, [robot, stuck], missions, {})
+    assert [(a[0], a[1], a[2].kind, a[2].on) for a in actions] == [('block', 'amr_01', 'person', 'COL-07')]
+
+
+def test_person_holds_are_bounded_per_mission():
+    t = Traffic(STATIONS, max_person_holds=1)
+    missions = {'amr_01': mission('amr_01', 'dock_03')}
+    robot = amr('amr_01', 39.0, 36.0, 1.57, reason='protective_stop:COL-07')
+    near = person('COL-07', 39.0, 34.9)
+    t.step(0., [robot, near], missions, {})
+    assert t.step(12.5, [robot, near], missions, {})[0][0][0] == 'hold'
+    missions['amr_01'] = mission('amr_01', 'dock_03', 'waiting')
+    t.step(15., [robot, person('COL-07', 39.0, 31.0)], missions, {})      # resumed
+    missions['amr_01'] = mission('amr_01', 'dock_03', 'active')
+    t.step(16., [robot, near], missions, {})
+    actions, _ = t.step(29., [robot, near], missions, {})
+    assert [(a[0], a[2].kind) for a in actions] == [('block', 'person')]
+
+
+def test_vehicle_conflicts_take_precedence_over_people_and_office_people_are_ignored():
+    t = Traffic(STATIONS)
+    missions = {'amr_01': mission('amr_01', 'charger_01', order=0), 'amr_02': mission('amr_02', 'dock_03', order=1)}
+    a, b = amr('amr_01', 63.4, 30.0, 1.57), amr('amr_02', 63.4, 31.4, -1.57)
+    office = person('COL-15', 63.4, 30.5, z=5.13)                       # on the mezzanine, not in the way
+    floor = person('COL-07', 62.3, 30.7)
+    t.step(0., [a, b, office, floor], missions, {})
+    actions, _ = t.step(12.5, [a, b, office, floor], missions, {})
+    assert [(x[0], x[1], x[2].kind) for x in actions] == [('hold', 'amr_02', 'robot')]
+    t2 = Traffic(STATIONS)
+    lone = {'amr_01': mission('amr_01', 'charger_01')}
+    t2.step(0., [a, office], lone, {})
+    assert t2.step(12.5, [a, office], lone, {})[0] == []
+
+
+# ---------------------------------------------------------------------------------- operational routes (Phase 8.2)
+def test_corridor_claims_follow_the_operational_route_without_a_nav2_plan():
+    """A graph mission claims (or is held before) the capacity-1 corridor its route enters, even
+    before Nav2 has published a plan or when the plan is stale."""
+    t = Traffic(STATIONS, [AISLE])
+    missions = {'amr_01': mission('amr_01', 'charger_01', order=0), 'amr_02': mission('amr_02', 'charger_01', order=1)}
+    inside = amr('amr_01', 63.4, 30.0, 1.57)                      # driving through the charger aisle
+    approaching = amr('amr_02', 63.4, 17.0, 1.57)
+    route = [(63.4, 17.0+0.5*k) for k in range(20)]               # densified route, enters the aisle at y = 22
+    actions, _ = t.step(0., [inside, approaching], missions, {}, {'amr_02': route})
+    assert [(a[0], a[1], a[2].kind, a[2].on) for a in actions] == [('hold', 'amr_02', 'corridor', 'charger_aisle')]
+    # The same robot with only a stale plan and no route is not held (no current intent known).
+    t2 = Traffic(STATIONS, [AISLE])
+    assert t2.step(0., [inside, approaching], missions, {'amr_02': (10., route)})[0] == []
+
+
+def test_nav2_failure_next_to_a_person_becomes_a_bounded_person_hold():
+    t = Traffic(STATIONS, max_person_holds=2)
+    robot = amr('amr_01', 39.6, 27.4, 1.47)
+    people = [robot, person('COL-07', 38.95, 27.36), person('COL-15', 39.6, 27.9, z=5.13)]
+    assert t.person_blocker('amr_01', people) == 'COL-07'                    # mezzanine person ignored
+    assert t.hold_for_person('amr_01', 'COL-07', 10., 'm1')[0] == 'hold'
+    assert t.person_holds_now() == {'amr_01': 'COL-07'}
+    t.holds.clear()
+    assert t.hold_for_person('amr_01', 'COL-07', 20., 'm1')[0] == 'hold'
+    kind, robot_id, info = t.hold_for_person('amr_01', 'COL-07', 30., 'm1')
+    assert (kind, info.kind, info.on) == ('block', 'person', 'COL-07') and t.person_holds_now() == {}
+
+
+def test_person_hold_resumes_when_the_person_reports_having_made_room():
+    """A person standing at a yield spot beside the robot (0.4 m, out of its disc and lane) has made
+    room: the hold ends without waiting for 1 m of distance (the p82_d_rtf1 worker_aisle block)."""
+    t = Traffic(STATIONS)
+    missions = {'amr_01': mission('amr_01', 'pick_north_e1', 'waiting')}
+    robot = amr('amr_01', 38.35, 27.03, 1.57)
+    t.hold_for_person('amr_01', 'COL-07', 0., missions['amr_01'].id)
+    beside_working = person('COL-07', 37.55, 27.0, state='working')
+    assert t.step(5., [robot, beside_working], missions, {})[0] == []
+    beside_yielding = person('COL-07', 37.55, 27.0, state='waiting', reason='yield')
+    assert t.step(6., [robot, beside_yielding], missions, {})[0] == [('resume', 'amr_01')]

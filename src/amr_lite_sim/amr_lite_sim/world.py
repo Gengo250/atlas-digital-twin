@@ -21,6 +21,17 @@ AMR_SAFETY_BRAKING = 1.5     # m/s², safe stop, above the 0.5 m/s² motion prof
 AMR_WARNING_SPEED = 0.3      # m/s with a person in the warning field
 ROTATION_SAFETY_MARGIN = 0.15  # m beyond the circumscribed radius
 FORKLIFT_WAIT_REPORT = 30.     # s of simulation: a forklift held this long reports a persistent conflict
+# Room an AMR asks of a person (Phase 8.1): the person's disc must stay this far outside the robot's
+# rotation disc (circumscribed radius + ROTATION_SAFETY_MARGIN) and outside its path lane.
+YIELD_MARGIN = 0.2
+YIELD_LANE = 3.0               # m of path lane ahead of the robot's front (more inside a narrow aisle)
+YIELD_LANE_SIDE = 0.3          # m on each side of the robot's width
+YIELD_NEAR_MOVING = 2.0        # m: a moving robot this close to the person still needs the room
+ROBOT_IDLE_RELEASE = 8.0       # s stationary with a zero command: the robot no longer needs any room
+ANTICIPATE_RANGE = 8.0         # m: a person in a narrow aisle yields to an AMR approaching this close
+ANTICIPATE_SPEED = 0.25        # m/s: the AMR counts as approaching above this speed
+ROOM_REQUEST_TTL = 3.0         # s of simulation a fleet coordinator's room request stays valid
+ROOM_REQUEST_GRACE = 10.0      # s after the last fleet request the robot still needs the room (Nav2 restart)
 
 
 @dataclass
@@ -57,6 +68,7 @@ class Robot:
     contact_with: str = ''
     safety_stop: str = ''
     odom: list = field(default_factory=lambda: [0., 0., 0.])
+    idle_t: float = 0.            # s stationary with a zero (or stale) command
 
     def view(self, model):
         d = self.drive
@@ -138,6 +150,9 @@ class World:
         narrow = [(c['id'], oriented_box(c['centre'][0], c['centre'][1], 0., c['size'][0], c['size'][1]))
                   for c in scene.section('navigation').get('corridors', []) if int(c.get('capacity', 1)) == 1]
         self.traffic = Traffic(self.forklifts, StaticIndex(scene.band_polygons(0.05, 2.0)), narrow)
+        self.narrow_boxes = [tuple(map(float, (c['centre'][0]-c['size'][0]/2, c['centre'][0]+c['size'][0]/2,
+                                               c['centre'][1]-c['size'][1]/2, c['centre'][1]+c['size'][1]/2)))
+                             for c in scene.section('navigation').get('corridors', []) if int(c.get('capacity', 1)) == 1]
         self.obstacles = {}
         self.obstacle_seq = 0
         self.catalogue = scene.section('obstacle_catalogue')
@@ -145,6 +160,8 @@ class World:
         self.event_seq = 0
         self.agent_accumulator = 0.
         self.agent_period = 0.02
+        self.room_requests = {}       # person id → {robot id: expiry time} (fleet coordinator requests)
+        self.room_last = {}           # (person id, robot id) → time of the last fleet request
 
     # ------------------------------------------------------------------ events
     def emit(self, kind, entity='', other='', detail='', x=0., y=0.):
@@ -185,6 +202,19 @@ class World:
         self.obstacles[candidate.id] = candidate
         self.emit('obstacle_added', candidate.id, '', kind, x, y)
         return candidate, ''
+
+    def request_room(self, robot_id, person_id):
+        """The fleet coordinator asks ``person_id`` for room for ``robot_id`` (its mission is held because
+        of that person). Treated like the robot's own path request for ROOM_REQUEST_TTL seconds; ''
+        when accepted, else the reason."""
+        if robot_id not in self.robots:
+            return f'unknown robot {robot_id!r}'
+        person = next((k for k in self.workers if k.id == person_id), None)
+        if person is None or not person.on_floor:
+            return f'no floor person {person_id!r}'
+        self.room_requests.setdefault(person_id, {})[robot_id] = self.time+ROOM_REQUEST_TTL
+        self.room_last[(person_id, robot_id)] = self.time
+        return ''
 
     def remove_obstacle(self, identifier=''):
         ids = [identifier] if identifier else list(self.obstacles)
@@ -231,6 +261,7 @@ class World:
         v, w = self._personnel_safety(r, v, w, dt)
         person = self._rotation_unsafe(r, w) if abs(v) < .05 and abs(w) > 1e-3 else ''
         if person:
+            r.idle_t = 0.
             if r.reason != f'rotation_stop:{person}':
                 self.emit('protective_stop', r.id, person, 'in-place rotation refused: person inside the swept area', d.x, d.y)
             d.v = d.w = 0.
@@ -273,6 +304,8 @@ class World:
             if r.safety_stop:
                 r.reason = f'protective_stop:{r.safety_stop}'
         d.accel = (d.v-previous_v)/dt
+        cv, cw = self.drive.target(d, self.time)
+        r.idle_t = r.idle_t+dt if abs(d.v) < .01 and abs(d.w) < .02 and abs(cv) < 1e-3 and abs(cw) < 1e-3 else 0.
         self._evaluate_field(r)
 
     def _field_zone(self, r, length):
@@ -347,8 +380,9 @@ class World:
             dynamic = [(o.polygon, box_of(o.polygon)) for o in obstacles]
             dynamic += [(v.obb, box_of(v.obb)) for v in views]
             blocked = self._worker_blocked(dynamic)
+            context = YieldContext(self, self._yield_requests(), dynamic, blocked)
             for w in self.workers:
-                w.update(h, views, self.workers, obstacles, lambda x, y, w=w: blocked(x, y, w.x, w.y))
+                w.update(h, views, self.workers, obstacles, lambda x, y, w=w: blocked(x, y, w.x, w.y), context)
                 if w.turned_back:
                     w.turned_back = False
                     self.emit('turned_back', w.id, '', 'waited for a vehicle and turned back', w.x, w.y)
@@ -369,6 +403,39 @@ class World:
             elif f.hold is None and f.wait_reported:
                 f.wait_reported = False
                 self.emit('vehicle_resumed', f.id, '', 'way clear: resumed', f.pose[0], f.pose[1])
+
+    def _yield_requests(self):
+        """Who is asked for room by which robot: worker id → {robot id: 'rotation' | 'path'}.
+
+        The simulated safety scanner asks for the people that actually stop the robot: every person
+        inside its swept disc while an in-place turn is refused ('rotation'), every person in its
+        standstill warning field while a protective stop holds it ('path'). The fleet coordinator asks
+        (request_room, 'path') for a person its mission is held for, e.g. when Nav2 refuses to move
+        with that person against the robot's body (no motion is commanded, so the scanner never asks)."""
+        requests = {}
+        reach = rotation_radius(self.model)+ROTATION_SAFETY_MARGIN+Worker.RADIUS
+        for rid in sorted(self.robots):
+            r = self.robots[rid]
+            d = r.drive
+            if r.reason.startswith('rotation_stop:'):
+                for k in self.workers:
+                    if k.on_floor and math.hypot(k.x-d.x, k.y-d.y) < reach:
+                        requests.setdefault(k.id, {})[rid] = 'rotation'
+            if r.safety_stop:
+                zone = self._field_zone(r, AMR_FIELD_GAP+AMR_WARNING_EXTRA)
+                box = box_of(zone)
+                for k in self.workers:
+                    if k.on_floor and (k.id == r.safety_stop or circle_overlaps_polygon(k.x, k.y, Worker.RADIUS, zone, box)):
+                        requests.setdefault(k.id, {})[rid] = 'path'
+        for pid in sorted(self.room_requests):
+            live = {rid: t for rid, t in self.room_requests[pid].items() if t > self.time}
+            if live:
+                self.room_requests[pid] = live
+                for rid in sorted(live):
+                    requests.setdefault(pid, {})[rid] = 'path'
+            else:
+                del self.room_requests[pid]
+        return requests
 
     def _worker_blocked(self, dynamic):
         """Disc test against structure and the dynamic bodies prepared for this agent step."""
@@ -403,7 +470,7 @@ class World:
             yield dict(id=k.id, type='human', x=k.x, y=k.y, z=k.level_z, yaw=k.yaw, vx=k.v*math.cos(k.yaw),
                        vy=k.v*math.sin(k.yaw), wz=getattr(k, 'yaw_rate', 0.), speed=k.v, state=k.state(),
                        activity=activity, activity_progress=float(progress), carrying=k.carry,
-                       look=float(k.look), reason=k.reason)
+                       look=float(k.look), reason=k.shown_reason)
         for f in self.forklifts:
             state, reason = Traffic.state(f)
             yaw = f.pose[2]
@@ -444,3 +511,169 @@ class World:
         dx, dy = r.drive.x-sx, r.drive.y-sy
         c, s = math.cos(-syaw), math.sin(-syaw)
         return c*dx-s*dy, s*dx+c*dy, math.atan2(math.sin(r.drive.yaw-syaw), math.cos(r.drive.yaw-syaw))
+
+
+class YieldContext:
+    """Geometry a person uses to give an AMR room (one agent step; Phase 8.1).
+
+    Need zone of a robot: its rotation disc (circumscribed radius + rotation safety margin +
+    YIELD_MARGIN) and, once it asked for its path, the lane ahead of it (YIELD_LANE, or up to the far
+    end of the capacity-1 corridor it is driving along). A spot is valid when the person's disc is
+    outside every asking robot's need zone, free of structure (human band) and away from vehicle
+    bodies, and reachable without touching anything; the nearest valid spot wins (ties by position).
+    Candidates: rings around the person (0.3–6 m), the person's own walking line, and the exits of the
+    narrow corridor the person is in (reached along its axis first)."""
+
+    def __init__(self, world, requests, dynamic, probe):
+        self.world, self.requests, self.dynamic, self.probe = world, requests, dynamic, probe
+        self.time = world.time
+        self.narrow = world.narrow_boxes
+
+    def emit(self, *args):
+        self.world.emit(*args)
+
+    def anticipate(self, person, vehicles):
+        """Head-on in a narrow aisle: a person inside a capacity-1 corridor who has an AMR driving
+        towards them, with them inside its path lane, makes room before the robot's protective field
+        has to stop it (the same request the safety scanner would make, a few seconds earlier)."""
+        if person.yielding is not None or not any(x0 <= person.x <= x1 and y0 <= person.y <= y1
+                                                   for x0, x1, y0, y1 in self.narrow):
+            return
+        for vh in vehicles:
+            if vh.is_forklift or vh.v < ANTICIPATE_SPEED:
+                continue
+            dx, dy = person.x-vh.x, person.y-vh.y
+            dist = math.hypot(dx, dy)
+            if dist > ANTICIPATE_RANGE or dx*math.cos(vh.yaw)+dy*math.sin(vh.yaw) <= 0:
+                continue
+            if self.in_zone(vh.id, 'path', person.x, person.y):
+                self.requests.setdefault(person.id, {}).setdefault(vh.id, 'path')
+
+    def _robot(self, rid):
+        return self.world.robots.get(rid)
+
+    def nearest(self, robots, person):
+        best = None
+        for rid in robots:
+            r = self._robot(rid)
+            if r is not None:
+                d = math.hypot(r.drive.x-person.x, r.drive.y-person.y)
+                if best is None or d < best[0]:
+                    best = (d, r.drive.x, r.drive.y)
+        return None if best is None else best[1:]
+
+    def lane(self, r):
+        m, d = self.world.model, r.drive
+        length = YIELD_LANE
+        c, s = math.cos(d.yaw), math.sin(d.yaw)
+        for x0, x1, y0, y1 in self.narrow:
+            if x0 <= d.x <= x1 and y0 <= d.y <= y1:
+                # Driving along the aisle: the robot will need the rest of it ahead.
+                if abs(c) > .7:
+                    length = max(length, (x1-d.x if c > 0 else d.x-x0)+.5)
+                elif abs(s) > .7:
+                    length = max(length, (y1-d.y if s > 0 else d.y-y0)+.5)
+        front = m.footprint_offset+m.length/2
+        return oriented_box(d.x+c*(front+length/2), d.y+s*(front+length/2), d.yaw, length, m.width+2*YIELD_LANE_SIDE)
+
+    def in_zone(self, rid, kind, x, y, radius=Worker.RADIUS):
+        r = self._robot(rid)
+        if r is None:
+            return False
+        d = r.drive
+        if math.hypot(x-d.x, y-d.y) < rotation_radius(self.world.model)+ROTATION_SAFETY_MARGIN+YIELD_MARGIN+radius:
+            return True
+        return kind == 'path' and circle_overlaps_polygon(x, y, radius+YIELD_MARGIN, self.lane(r))
+
+    def needs(self, rid, kind, person):
+        """Does the robot still need the room the person gave? (asked again, person in its zone, or
+        moving close by; a robot stationary with a zero command for ROBOT_IDLE_RELEASE needs nothing)."""
+        r = self._robot(rid)
+        if r is None:
+            return False
+        # Held by its fleet coordinator for this person: stationary meanwhile, but about to drive again.
+        if self.time-self.world.room_last.get((person.id, rid), -math.inf) < ROOM_REQUEST_GRACE:
+            return True
+        if r.idle_t >= ROBOT_IDLE_RELEASE:
+            return False
+        if self.in_zone(rid, kind, person.x, person.y):
+            return True
+        d = r.drive
+        moving = abs(d.v) > .03 or abs(d.w) > .05
+        if not moving:
+            return False
+        body = footprint(self.world.model, d.x, d.y, d.yaw)
+        return circle_overlaps_polygon(person.x, person.y, Worker.RADIUS+YIELD_NEAR_MOVING, body)
+
+    def _free(self, x, y):
+        w = self.world
+        if w.human_static.circle_collides(x, y, Worker.RADIUS+.05):
+            return False
+        return not any(circle_overlaps_polygon(x, y, Worker.RADIUS+.35, poly, box) for poly, box in self.dynamic)
+
+    def _reachable(self, x0, y0, x1, y1):
+        n = max(1, int(math.ceil(math.hypot(x1-x0, y1-y0)/.1)))
+        px, py = x0, y0
+        for i in range(1, n+1):
+            x, y = x0+(x1-x0)*i/n, y0+(y1-y0)*i/n
+            if self.probe(x, y, px, py):
+                return False
+            px, py = x, y
+        return True
+
+    def candidates(self, person):
+        x, y = person.x, person.y
+        out = []
+        for k in range(1, 21):
+            radius = .3*k
+            for j in range(24):
+                a = (j+.5*(k % 2))*math.pi/12
+                out.append((radius, round(x+radius*math.cos(a), 3), round(y+radius*math.sin(a), 3), None))
+        path = person.path
+        for a, b in zip(path, path[1:]):
+            length = math.hypot(b[0]-a[0], b[1]-a[1])
+            for i in range(int(length/.5)+1):
+                px, py = a[0]+(b[0]-a[0])*i*.5/max(length, 1e-6), a[1]+(b[1]-a[1])*i*.5/max(length, 1e-6)
+                out.append((math.hypot(px-x, py-y), round(px, 3), round(py, 3), None))
+        for x0, x1, y0, y1 in self.narrow:
+            if not (x0 <= x <= x1 and y0 <= y <= y1):
+                continue
+            along_x = x1-x0 > y1-y0
+            for end in ((x0-1., y), (x1+1., y)) if along_x else ((x, y0-1.), (x, y1+1.)):
+                for off in (0., -1.2, 1.2, -2., 2.):
+                    sx, sy = (end[0], end[1]+off) if along_x else (end[0]+off, end[1])
+                    out.append((math.hypot(end[0]-x, end[1]-y)+abs(off), round(sx, 3), round(sy, 3), end if off else None))
+        out.sort(key=lambda c: (round(c[0], 3), c[1], c[2]))
+        return out
+
+    def find_spot(self, person, robots):
+        """Nearest valid spot (x, y, via) for ``person`` outside the zones of ``robots``, or None."""
+        for dist, x, y, via in self.candidates(person):
+            if dist > 40.:                              # the longest rack aisle is 33.4 m
+                break
+            if any(self.in_zone(rid, kind, x, y) for rid, kind in robots.items()):
+                continue
+            if not self._free(x, y):
+                continue
+            if via is not None:
+                if not (self._reachable(person.x, person.y, *via) and self._reachable(*via, x, y)):
+                    continue
+            elif not self._reachable(person.x, person.y, x, y):
+                continue
+            return x, y, via
+        return None
+
+    def lateral_room(self, ax, ay, bx, by, px, py, x, y, want):
+        """Largest side-step (≤ want) from the person's projection on the walked line that keeps the
+        person's disc free of structure."""
+        sx, sy = bx-ax, by-ay
+        l2 = sx*sx+sy*sy or 1e-9
+        t = max(0., min(1., ((x-ax)*sx+(y-ay)*sy)/l2))
+        cx, cy = ax+sx*t, ay+sy*t
+        o, best = 0., 0.
+        while o <= want+1e-9:
+            if self.world.human_static.circle_collides(cx+px*o, cy+py*o, Worker.RADIUS+.05):
+                break
+            best = o
+            o += .1
+        return min(want, best)

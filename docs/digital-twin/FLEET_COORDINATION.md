@@ -183,6 +183,9 @@ amr_lite_sim + amr_navigation 65, frontend 30; schema and type drift checks clea
   rotation stop (person inside the swept disc) can wait for each other; Nav2 then fails the
   mission after its recoveries (observed twice at RTF 0.5, `rtf05_head_on_aborted_person_amr_standoff.json`).
   The coordinator only handles conflicts between AMRs; this needs a rule in the worker simulation.
+  *Resolved in Phase 8.1* (PHASE_8_1_NAVIGATION_STABILITY.md): people now give room when a robot's
+  safety scanner stops it for them, and the coordinator holds a robot stopped by a person (`waiting_for:
+  person`) with a bounded block.
 * Waiting robots wait where they are when the mission is requested; there are no staging poses.
   A robot asked to wait in the middle of a narrow aisle stays there (other robots route around it
   or are held by the corridor rule).

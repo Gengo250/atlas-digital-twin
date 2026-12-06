@@ -107,6 +107,7 @@ LENGTH, WIDTH, OFFSET = 0.975, 0.70, 0.0125          # AMR collision box (amr_di
 DRIVING = ('pending', 'active', 'recovering')
 ENDED = ('succeeded', 'failed', 'canceled', 'rejected', 'blocked')
 CHARGER_AISLE_ENTRANCE = (63.4, 22.0)
+STRATEGY = {'name': None}                             # --strategy: sent with every mission; None = Gateway default
 
 
 FORKLIFT_BOX = {}                                     # id → (length, width, centre offset), from the scene
@@ -135,6 +136,15 @@ def _seg(p, a, b):
     return math.hypot(p[0]-a[0]-t*dx, p[1]-a[1]-t*dy)
 
 
+def person_gap(robot, person, radius=.25):
+    """Distance between an AMR footprint and a person's disc (0 when touching)."""
+    pb = box(robot)
+    p = (person['x'], person['y'])
+    if _inside(p, pb):
+        return 0.
+    return max(0., min(_seg(p, pb[i], pb[(i+1) % 4]) for i in range(4))-radius)
+
+
 def footprint_gap(a, b):
     pa, pb = box(a), box(b)
     if any(_inside(p, pb) for p in pa) or any(_inside(p, pa) for p in pb):
@@ -156,6 +166,9 @@ class Recorder:
         self.blocked_s, self.rtfs, self.trajectories, self.steps = {}, [], {}, []
         self.expected = {}       # robot → id of the mission this scenario sent last
         self.forklift = {'min_gap': {'m': math.inf}, 'transitions': [], 'restarts_near_robot': {}, 'last': {}, 'moving': {}}
+        self.people = {'min_gap': {'m': math.inf}, 'transitions': {}, 'last': {}, 'near': {}}
+        self.routes = []         # operational route revisions seen (graph missions)
+        self.route_keys = {}
 
     def poll(self):
         _, w = call(self.api, 'GET', '/api/v1/world')
@@ -193,11 +206,21 @@ class Recorder:
                                              'status': m['status'], 'waiting_for': m.get('waiting_for'), 'waiting_on': m.get('waiting_on'),
                                              'blocking_robot': m.get('blocking_robot'), 'queue_position': m.get('queue_position'),
                                              'recoveries': m['recoveries'], 'pose': [round(e['x'], 2), round(e['y'], 2)]})
+            route = (m or {}).get('route')
+            if route and self.route_keys.get(r) != (m['id'], route['revision'], route['id']):
+                self.route_keys[r] = (m['id'], route['revision'], route['id'])
+                self.routes.append({'sim': round(sim-self.t0_sim, 2), 'robot': r, 'mission': m['id'], 'destination': m['destination'],
+                                    'route_id': route['id'], 'revision': route['revision'], 'reason': route['reason'],
+                                    'algorithm': route['algorithm'], 'distance_m': route['distance_m'], 'planning_ms': route['planning_ms'],
+                                    'corridors': route['corridors'], 'narrow': route['narrow_corridors'], 'waypoints': route['waypoints'],
+                                    'path': route['path'], 'closed': route.get('closed_connections', []),
+                                    'obstacles': route.get('blocking_obstacles', [])})
             path = robots[r]['path']
             if path and (r not in self.plans or self.plans[r][-1]['path'][-1] != [round(v, 2) for v in path[-1]] or
                          sim-self.t0_sim-self.plans[r][-1]['sim'] >= 10.):
                 self.plans.setdefault(r, []).append({'sim': round(sim-self.t0_sim, 2), 'path': [[round(v, 2) for v in p] for p in path[::8]+[path[-1]]]})
         self._forklifts(w, amrs, sim)
+        self._people(w, amrs, sim)
         stations = {'stations': w.get('stations', []), 'corridors': w.get('corridors', [])}
         if stations != self.last_stations:
             self.last_stations = stations
@@ -225,6 +248,26 @@ class Recorder:
             if moving and fk['moving'].get(f['id']) is False and nearest[1] < 6.:
                 fk['restarts_near_robot'][f['id']] = fk['restarts_near_robot'].get(f['id'], 0)+1
             fk['moving'][f['id']] = moving
+
+    def _people(self, w, amrs, sim):
+        """Floor workers: minimum gap between a person (0.25 m disc) and any AMR footprint, and the
+        person's state/reason transitions while within 4 m of an AMR (oscillation count)."""
+        pp = self.people
+        for k in (e for e in w['entities'] if e['type'] == 'human' and e['z'] < 1.):
+            gaps = {r: person_gap(a, k) for r, a in amrs.items()}
+            r, g = min(gaps.items(), key=lambda kv: kv[1]) if gaps else (None, math.inf)
+            if g < pp['min_gap']['m']:
+                pp['min_gap'] = {'m': g, 'pair': f"{r}-{k['id']}", 'sim': round(sim-self.t0_sim, 2),
+                                 'person': [round(k['x'], 2), round(k['y'], 2)]}
+            key = (k['state'], k.get('reason'))
+            if key != pp['last'].get(k['id']):
+                pp['last'][k['id']] = key
+                if g < 4.:
+                    pp['transitions'].setdefault(k['id'], []).append([round(sim-self.t0_sim, 2), key[0], key[1], r, round(g, 2)])
+            pp['near'][k['id']] = round(g, 2)
+
+    def person(self, wid):
+        return next(e for e in self.world['entities'] if e['id'] == wid)
 
     def forklift_entity(self, fid):
         return next(e for e in self.world['entities'] if e['id'] == fid)
@@ -262,7 +305,10 @@ class Recorder:
             if m and m['status'] in DRIVING:
                 out[robot+':cancel'] = call(self.api, 'DELETE', f'/api/v1/missions/{robot}')[1].get('accepted')
                 self.wait(lambda s, r=robot: (s.mission(r) or {}).get('status') not in DRIVING, 30, f'{robot} previous goal cancelled')
-            status, reply = call(self.api, 'POST', '/api/v1/missions', {'robot_id': robot, 'destination': destination})
+            body = {'robot_id': robot, 'destination': destination}
+            if STRATEGY['name']:
+                body['strategy'] = STRATEGY['name']
+            status, reply = call(self.api, 'POST', '/api/v1/missions', body)
             if reply.get('mission'):
                 self.expected[robot] = reply['mission']['id']
             out[robot] = {'destination': destination, 'http': status, 'accepted': reply.get('accepted'), 'reason': reply.get('reason'),
@@ -287,7 +333,8 @@ class Recorder:
         checks = dict(checks)
         checks['no_robot_robot_contact'] = not robot_contacts
         checks['footprints_never_overlap'] = self.min_gap['m'] > 0.
-        return {'scenario': self.scenario, 'passed': all(checks.values()), 'checks': checks,
+        return {'scenario': self.scenario, 'strategy': STRATEGY['name'], 'passed': all(checks.values()), 'checks': checks,
+                'routes': self.routes,
                 'min_footprint_gap': {**self.min_gap, 'm': round(self.min_gap['m'], 3)},
                 'contacts': contacts, 'robot_robot_contacts': robot_contacts,
                 'blocked_seconds': {r: round(v, 1) for r, v in self.blocked_s.items()},
@@ -297,6 +344,9 @@ class Recorder:
                 'sim_seconds': round(self.sim(), 1), 'steps': self.steps, 'transitions': self.transitions,
                 'status_sequences': statuses, 'reservations': self.reservations, 'events': self.events,
                 'trajectories': self.trajectories, 'plans': self.plans, 'gap_samples': self.samples[::4],
+                'people': {'min_robot_gap': {**self.people['min_gap'], 'm': round(self.people['min_gap']['m'], 3)},
+                           'transitions_near_robots': self.people['transitions'],
+                           'transition_counts': {k: len(v) for k, v in self.people['transitions'].items()}},
                 'forklifts': {'min_robot_gap': {**self.forklift['min_gap'], 'm': round(self.forklift['min_gap']['m'], 3)},
                               'restarts_near_robot': self.forklift['restarts_near_robot'],
                               'transitions': self.forklift['transitions']}}
@@ -486,10 +536,188 @@ def scenario_forklift_parked_reassign(rec, stations, timeout):
         {'vehicle_wait_events': [e for e in rec.events if e['kind'] in ('vehicle_wait', 'vehicle_resumed')]}
 
 
+# ------------------------------------------------------------------ people (Phase 8.1)
+def person_checks(rec, robots, people=None, max_transitions=40):
+    """Common people checks: no contact with a person, footprint never touches a person's disc,
+    no oscillating person near a robot (state transitions within 4 m of an AMR, per person)."""
+    contacts = [e for e in rec.events if e['kind'] == 'contact' and e['entity'] in robots and e['other'].startswith('COL')]
+    counts = {k: len(v) for k, v in rec.people['transitions'].items() if people is None or k in people}
+    return {'no_person_contact': not contacts, 'person_gap_positive': rec.people['min_gap']['m'] > 0.,
+            'no_person_oscillation': all(c <= max_transitions for c in counts.values())}, counts
+
+
+def person_stops(rec, robot):
+    return [e for e in rec.events if e['kind'] == 'protective_stop' and e['entity'] == robot]
+
+
+def scenario_worker_aisle(rec, stations, timeout):
+    """Phase 8.1 B: the known pick_north_e1 standoff. amr_01 parks at pick_north_e1 (on COL-07's
+    walking line in the 2.26 m rack aisle x = 39); when COL-07 is passing beside it (person disc
+    within 0.9 m of the footprint) the robot is sent to dock_07, which needs a half turn in the aisle."""
+    setup = rec.send({'amr_01': 'pick_north_e1'})
+    rec.wait(ended(('amr_01',)), timeout, 'setup: amr_01 at pick_north_e1')
+    setup_ok = (rec.mission('amr_01') or {}).get('status') == 'succeeded'
+    beside = rec.wait(lambda s: person_gap(s.amr('amr_01'), s.person('COL-07')) < .9, 300, 'COL-07 passing beside amr_01')
+    rec.people['transitions'].clear()
+    t_send = rec.sim()
+    rec.send({'amr_01': 'dock_07'})
+    done = rec.wait(ended(('amr_01',)), timeout, 'dock_07 ended')
+    m = rec.mission('amr_01') or {}
+    checks, counts = person_checks(rec, ('amr_01',), ('COL-07',))
+    stops = [e for e in person_stops(rec, 'amr_01') if e['sim_time']-rec.t0_sim >= t_send]
+    checks.update(setup_succeeded=setup_ok, person_beside_at_dispatch=beside,
+                  dock_07_succeeded=done and m.get('status') == 'succeeded', recoveries_bounded=m.get('recoveries', 99) <= 3)
+    return checks, {'mission': m, 'person_transition_counts': counts, 'protective_stops_after_dispatch': len(stops),
+                    'turned_back': [e for e in rec.events if e['kind'] == 'turned_back' and e['entity'] == 'COL-07'],
+                    'setup': setup}
+
+
+def scenario_worker_crossing(rec, stations, timeout):
+    """Phase 8.1 A: amr_03 drives to dock_05 through the front area, across the walking lines of
+    COL-08 (x = 15) and COL-10 (y = -31.8)."""
+    rec.send({'amr_03': 'dock_05'})
+    done = rec.wait(ended(('amr_03',)), timeout, 'dock_05 ended')
+    m = rec.mission('amr_03') or {}
+    checks, counts = person_checks(rec, ('amr_03',))
+    checks.update(succeeded=done and m.get('status') == 'succeeded')
+    return checks, {'mission': m, 'person_transition_counts': counts, 'protective_stops': len(person_stops(rec, 'amr_03'))}
+
+
+def scenario_worker_task(rec, stations, timeout):
+    """Phase 8.1 C: amr_02 to production_w (2 m from COL-14's kneeling spots at the machines), then
+    out to pick_north_w2: navigation respects working people."""
+    rec.send({'amr_02': 'production_w'})
+    first = rec.wait(ended(('amr_02',)), timeout, 'production_w ended')
+    first_ok = (rec.mission('amr_02') or {}).get('status') == 'succeeded'
+    rec.send({'amr_02': 'pick_north_w2'})
+    done = rec.wait(ended(('amr_02',)), timeout, 'pick_north_w2 ended')
+    m = rec.mission('amr_02') or {}
+    checks, counts = person_checks(rec, ('amr_02',))
+    checks.update(production_w_succeeded=first and first_ok, pick_north_w2_succeeded=done and m.get('status') == 'succeeded')
+    return checks, {'mission': m, 'person_transition_counts': counts, 'protective_stops': len(person_stops(rec, 'amr_02'))}
+
+
+def scenario_multiple_workers(rec, stations, timeout):
+    """Phase 8.1 D: amr_01 to receiving_01 through the dock area (COL-09 at x = -46, COL-11 on the
+    dock line y = -48, the front passage), then to dock_03."""
+    rec.send({'amr_01': 'receiving_01'})
+    first = rec.wait(ended(('amr_01',)), timeout, 'receiving_01 ended')
+    first_ok = (rec.mission('amr_01') or {}).get('status') == 'succeeded'
+    rec.send({'amr_01': 'dock_03'})
+    done = rec.wait(ended(('amr_01',)), timeout, 'dock_03 ended')
+    m = rec.mission('amr_01') or {}
+    checks, counts = person_checks(rec, ('amr_01',))
+    checks.update(receiving_01_succeeded=first and first_ok, dock_03_succeeded=done and m.get('status') == 'succeeded')
+    return checks, {'mission': m, 'person_transition_counts': counts, 'protective_stops': len(person_stops(rec, 'amr_01'))}
+
+
+# ------------------------------------------------------------------ graph missions (Phase 8.2)
+def route_checks(rec, robot, destination):
+    """The mission ran with an operational route ending at the destination station."""
+    m = rec.mission(robot) or {}
+    revs = [r for r in rec.routes if r['robot'] == robot and r['mission'] == m.get('id')]
+    if m.get('strategy') != 'graph':
+        return {f'{robot}_{destination}_direct_strategy': STRATEGY['name'] == 'direct' and not m.get('route')}
+    ok = bool(revs) and revs[-1]['waypoints'] and math.hypot(revs[-1]['waypoints'][-1][0]-rec.stations[destination]['pose'][0],
+                                                             revs[-1]['waypoints'][-1][1]-rec.stations[destination]['pose'][1]) < .05
+    return {f'{robot}_{destination}_graph_route': m.get('strategy') == 'graph' and ok}
+
+
+def scenario_graph_single(rec, stations, timeout):
+    """Phase 8.2 A: amr_01 to several stations in turn (charger, rack aisle, dock, production)."""
+    checks = {}
+    for destination in ('charger_02', 'pick_north_e1', 'dock_05', 'production_w'):
+        rec.send({'amr_01': destination})
+        done = rec.wait(ended(('amr_01',)), timeout, f'{destination} ended')
+        checks[f'{destination}_succeeded'] = done and (rec.mission('amr_01') or {}).get('status') == 'succeeded'
+        checks[f'{destination}_reached'] = at_station(rec, 'amr_01', destination, stations, .6)
+        checks.update(route_checks(rec, 'amr_01', destination))
+    return checks, {}
+
+
+def obstacle_on_route(rec, robot, ahead_min=7., ahead_max=60.):
+    """A point of the robot's current operational route inside a capacity-1 corridor, ahead of it."""
+    m = rec.mission(robot) or {}
+    route = m.get('route') or {}
+    e = rec.amr(robot)
+    pts = route.get('path') or []
+    travelled, last = 0., (e['x'], e['y'])
+    start = min(range(len(pts)), key=lambda i: math.hypot(pts[i][0]-e['x'], pts[i][1]-e['y'])) if pts else 0
+    for a, b in zip(pts[start:], pts[start+1:]):
+        n = max(1, int(math.dist(a, b)/.5))
+        for k in range(n):
+            x, y = a[0]+(b[0]-a[0])*k/n, a[1]+(b[1]-a[1])*k/n
+            travelled += math.hypot(x-last[0], y-last[1])
+            last = (x, y)
+            # A narrow corridor the robot is not in (closing the one it stands in can leave no way out).
+            if ahead_min <= travelled <= ahead_max and any(c['id'] in route.get('narrow_corridors', []) and
+                                                          c['x0'] <= x <= c['x1'] and c['y0'] <= y <= c['y1'] and
+                                                          not (c['x0'] <= e['x'] <= c['x1'] and c['y0'] <= e['y'] <= c['y1'])
+                                                          for c in rec.corridor_boxes):
+                yield x, y, 0. if abs(b[0]-a[0]) < abs(b[1]-a[1]) else math.pi/2
+
+
+def scenario_graph_obstacle(rec, stations, timeout):
+    """Phase 8.2 E: a pallet is placed on the selected route inside a rack aisle ahead of the robot;
+    the lane is closed, the route is replanned once around it (revision 2, reason obstacle) and the
+    mission completes; the pallet is removed afterwards."""
+    if not at_station(rec, 'amr_01', 'charger_02', stations, .6):
+        rec.send({'amr_01': 'charger_02'})
+        rec.wait(ended(('amr_01',)), timeout, 'setup: amr_01 at charger_02')
+    rec.send({'amr_01': 'pick_south_e1'})
+    rec.wait(lambda s: (s.mission('amr_01') or {}).get('route') is not None, 30, 'route selected')
+    placed = None
+    for _ in range(120):
+        for x, y, yaw in obstacle_on_route(rec, 'amr_01'):
+            status, reply = call(rec.api, 'POST', '/api/v1/obstacles', {'kind': 'pallet', 'x': round(x, 2), 'y': round(y, 2), 'yaw': yaw})
+            if reply.get('accepted'):
+                placed = reply['obstacle']
+                break
+        if placed:
+            break
+        rec.wait(lambda s: False, 1, 'retry obstacle placement')
+    rec.steps.append({'step': 'pallet placed', 'sim': round(rec.sim(), 2), 'obstacle': placed})
+    replanned = rec.wait(lambda s: ((s.mission('amr_01') or {}).get('route') or {}).get('revision', 1) >= 2, 60, 'route replanned')
+    done = rec.wait(ended(('amr_01',)), timeout, 'pick_south_e1 ended')
+    m = rec.mission('amr_01') or {}
+    final = m.get('route') or {}
+    if placed:
+        call(rec.api, 'DELETE', f"/api/v1/obstacles/{placed['id']}")
+    contacts = [e for e in rec.events if e['kind'] == 'contact' and e['entity'] == 'amr_01']
+    return {'pallet_placed_on_route': placed is not None, 'route_replanned': replanned,
+            'replan_reason_obstacle': final.get('reason') == 'obstacle', 'new_route_avoids_the_pallet': bool(placed) and placed['id'] in final.get('blocking_obstacles', []),
+            'replans_bounded': final.get('replans', 99) <= 3, 'no_contact': not contacts,
+            'succeeded': done and m.get('status') == 'succeeded'}, {'obstacle': placed, 'final_route': final}
+
+
+def scenario_benchmark_loop(rec, stations, timeout):
+    """Phase 8.2 comparison: the same station sequence for amr_01 (run once per strategy on a fresh
+    stack): per leg duration, travelled distance, recoveries, route length and planning time."""
+    legs = []
+    for destination in ('pick_north_e1', 'dock_07', 'receiving_01', 'pick_south_w2', 'charger_03'):
+        start = (rec.amr('amr_01')['x'], rec.amr('amr_01')['y'])
+        rec.send({'amr_01': destination})
+        t0, traj = rec.sim(), []
+        n0 = len(rec.trajectories.get('amr_01', []))
+        done = rec.wait(ended(('amr_01',)), timeout, f'{destination} ended')
+        m = rec.mission('amr_01') or {}
+        pts = rec.trajectories['amr_01'][n0:]
+        dist = sum(math.hypot(b[1]-a[1], b[2]-a[2]) for a, b in zip(pts, pts[1:]))
+        route = m.get('route') or {}
+        legs.append({'destination': destination, 'status': m.get('status'), 'sim_s': round(rec.sim()-t0, 1),
+                     'travelled_m': round(dist, 1), 'recoveries': m.get('recoveries'), 'route_m': route.get('distance_m'),
+                     'planning_ms': route.get('planning_ms'), 'replans': route.get('replans'), 'revision': route.get('revision'),
+                     'corridors': route.get('corridors'), 'start': [round(v, 2) for v in start]})
+    return {'all_succeeded': all(l['status'] == 'succeeded' for l in legs)}, {'legs': legs}
+
+
 SCENARIOS = {'shared_destination': scenario_shared_destination, 'reassign': scenario_reassign, 'head_on': scenario_head_on,
              'three_missions': scenario_three_missions, 'occupied_station': scenario_occupied_station,
              'cancellation': scenario_cancellation, 'single_mission': scenario_single_mission,
-             'forklift_parked_reassign': scenario_forklift_parked_reassign}
+             'forklift_parked_reassign': scenario_forklift_parked_reassign, 'worker_aisle': scenario_worker_aisle,
+             'worker_crossing': scenario_worker_crossing, 'worker_task': scenario_worker_task,
+             'multiple_workers': scenario_multiple_workers, 'graph_single': scenario_graph_single,
+             'graph_obstacle': scenario_graph_obstacle, 'benchmark_loop': scenario_benchmark_loop}
 
 
 def run_scenario(api, name, timeout, checkpoint):
@@ -497,6 +725,10 @@ def run_scenario(api, name, timeout, checkpoint):
     stations = {s['id']: s for s in scene['stations']}
     FORKLIFT_BOX.update({f['id']: (f['length'], f['width'], f['centre_offset']) for f in scene.get('agents', {}).get('forklifts', ())})
     rec = Recorder(api, name)
+    rec.stations = stations
+    rec.corridor_boxes = [{'id': c['id'], 'x0': c['centre'][0]-c['size'][0]/2, 'x1': c['centre'][0]+c['size'][0]/2,
+                           'y0': c['centre'][1]-c['size'][1]/2, 'y1': c['centre'][1]+c['size'][1]/2}
+                          for c in scene.get('navigation', {}).get('corridors', [])]
     checks, extra = SCENARIOS[name](rec, stations, timeout)
     if checkpoint:
         import subprocess
@@ -514,7 +746,9 @@ def main():
     p.add_argument('--timeout', type=float, default=900)
     p.add_argument('--checkpoint', default='', help="shell command run at the end of each scenario ({name} = scenario)")
     p.add_argument('--output', required=True)
+    p.add_argument('--strategy', choices=('graph', 'direct'), default=None, help='mission strategy (default: the Gateway default, graph)')
     a = p.parse_args()
+    STRATEGY['name'] = a.strategy
     if not a.round and not a.scenario:
         p.error('give --round and/or --scenario')
     rounds, scenarios = [], []
@@ -529,7 +763,8 @@ def main():
         report = run_scenario(a.api, name, a.timeout, a.checkpoint)
         print(json.dumps({'scenario': name, 'passed': report['passed'], 'checks': report['checks'],
                           'min_footprint_gap_m': report['min_footprint_gap']['m'], 'robot_contacts': len(report['robot_robot_contacts']),
-                          'rtf_mean': report['rtf_mean'], 'sim_s': report['sim_seconds']}), flush=True)
+                          'rtf_mean': report['rtf_mean'], 'sim_s': report['sim_seconds'],
+                          'min_person_gap_m': report['people']['min_robot_gap']['m']}), flush=True)
         scenarios.append(report)
         with open(a.output, 'w') as out:
             json.dump({'rounds': rounds, 'scenarios': scenarios}, out, indent=1)

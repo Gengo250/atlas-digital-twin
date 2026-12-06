@@ -24,6 +24,19 @@ VEHICLE_REASONS = ('veh', 'yield', 'follow')
 # The keep-clear check sweeps the body finely: in a tight turn the clearance to a body beside the
 # lane changes by tens of centimetres within one look-ahead sample.
 ZONE_STEP = .1
+# People yielding to AMRs (Phase 8.1). An AMR whose simulated safety scanner stops it because of a
+# person (protective field, or the in-place rotation stop) asks that person for room; the person walks
+# to the nearest reachable free spot outside the robot's need zone and stays there until the robot no
+# longer needs the space (YieldContext in world.py holds the geometry).
+YIELD_SPEED = .9          # m/s, a brisk step aside (every worker's top speed is 1.0–1.37 m/s)
+YIELD_RELEASE_DWELL = 2.  # s the space must stay unneeded before the person resumes (hysteresis)
+YIELD_RETRY = 3.          # s between spot searches while no free spot exists
+YIELD_BLOCKED = 1.        # s blocked on the way to the spot before searching again
+YIELD_MAX_SEARCHES = 6    # searches per episode before only retrying every YIELD_RETRY
+YIELD_RETURN_GIVE_UP = .5  # s blocked on the way back (by a body: the legs are structure-free) before walking on from here
+WAIT_DWELL = .6           # s a person blocked on the way stands before trying again (no flicker)
+THREAT_DWELL = .5         # s a passing-vehicle wait persists after the vehicle no longer qualifies
+STATE_DWELL = .3          # s a reported state must persist before it is published
 
 
 def clamp(value, low, high):
@@ -73,17 +86,168 @@ class Worker:
         self.act_face = self.yaw
         self.act_goal = (self.x, self.y)
         self.reason = ''
+        self.yielding = None     # yield episode: robots, phase, target, saved activity (Phase 8.1)
+        self.hold_t = 0.         # standing after a blocked step (WAIT_DWELL)
+        self.threat_t = 0.       # passing-vehicle wait hysteresis (THREAT_DWELL)
+        self.threat = None
+        self.shown = (self._raw_state(), '')
+        self.pending, self.pending_t = self.shown[0], 0.
 
     @property
     def on_floor(self):
         return self.level_z < 1
 
-    def state(self):
+    def _raw_state(self):
+        if self.yielding is not None:
+            moving = self.yielding['phase'] in ('moving', 'returning') and not self.waiting
+            return 'walking' if moving else 'waiting'
         if self.act:
             return 'working' if self.act['ready'] else 'walking'
         if self.waiting:
             return 'waiting'
         return 'walking' if self.v > .1 else 'idle'
+
+    def state(self):
+        """Published state: a change must persist STATE_DWELL (no frame-to-frame flicker)."""
+        return self.shown[0]
+
+    @property
+    def shown_reason(self):
+        return self.shown[1]
+
+    def _publish_state(self, dt):
+        raw = self._raw_state()
+        if raw != self.pending:
+            self.pending, self.pending_t = raw, 0.
+        else:
+            self.pending_t += dt
+        if raw == self.shown[0] or self.pending_t >= STATE_DWELL or raw == 'working' or self.shown[0] == 'working':
+            self.shown = (raw, self.reason)
+
+    # ------------------------------------------------------------------ yielding to AMRs
+    def _return_step(self, dt, ctx, y):
+        """One step back along the yield trail; True once back (or after YIELD_RETURN_GIVE_UP blocked)."""
+        self.waiting, self.reason = False, 'yield'
+        gx, gy = y['back'][0]
+        dx, dy = gx-self.x, gy-self.y
+        d = math.hypot(dx, dy)
+        if d < .05:
+            y['back'].pop(0)
+            return not y['back']
+        self._turn_toward(math.atan2(dy, dx), dt, 4.)
+        self.v = min(self.vmax, self.v+1.5*dt, d*3, YIELD_SPEED)
+        step = min(self.v*dt, d)
+        nx, ny = self.x+dx/d*step, self.y+dy/d*step
+        if step <= 0 or ctx.probe(nx, ny, self.x, self.y):
+            self.v = 0.
+            self.waiting, self.reason = True, 'blocked'
+            y['blocked'] += dt
+            return y['blocked'] > YIELD_RETURN_GIVE_UP
+        self.x, self.y = nx, ny
+        y['blocked'] = 0.
+        return False
+
+    def _yield_step(self, dt, ctx):
+        """Handle one step of a yield episode; True when the person yielded this step."""
+        asked = ctx.requests.get(self.id, {})
+        y = self.yielding
+        if asked:
+            if y is None:
+                y = self.yielding = {'robots': {}, 'phase': 'search', 'target': None, 'via': None, 'clear': 0.,
+                                     'blocked': 0., 'retry': 0., 'searches': 0, 'act': self.act, 'since': ctx.time,
+                                     'trail': [(self.x, self.y)]}
+                self.act = None
+                ctx.emit('yield_start', self.id, ','.join(sorted(asked)), 'asked for room by an AMR', self.x, self.y)
+            new = False
+            for robot, kind in asked.items():
+                before = y['robots'].get(robot)
+                y['robots'][robot] = 'path' if 'path' in (kind, before) else kind
+                new |= before != y['robots'][robot]
+            # Asked again while standing at the spot (the robot moved or turned, the spot is no longer
+            # clear) or while walking back: search again from here.
+            if new or y['phase'] in ('holding', 'returning'):
+                y['phase'] = 'search'
+            y['clear'] = 0.
+        if y is None:
+            return False
+        if not asked:
+            needed = any(ctx.needs(robot, kind, self) for robot, kind in y['robots'].items())
+            y['clear'] = 0. if needed else y['clear']+dt
+            if y['clear'] >= YIELD_RELEASE_DWELL and y['phase'] != 'returning':
+                # Walk back the way the person came (each leg was checked reachable), so a spot beyond
+                # an aisle end does not leave them off their walking line behind a rack corner.
+                back = [p for p in reversed(y['trail']) if math.hypot(p[0]-self.x, p[1]-self.y) > .05]
+                if back:
+                    y['phase'], y['back'], y['blocked'] = 'returning', back, 0.
+            if y['phase'] == 'returning':
+                if needed:                                # the robot came back near: stand aside again
+                    self.v, self.waiting, self.reason = 0., True, 'yield'
+                    return True
+                done = self._return_step(dt, ctx, y)
+            else:
+                done = y['clear'] >= YIELD_RELEASE_DWELL
+            if done:
+                self.yielding = None
+                self.act = y['act']
+                if self.act is not None:
+                    self.act['ready'] = False           # walk back to the task spot, then continue it
+                ctx.emit('yield_end', self.id, ','.join(sorted(y['robots'])), 'room no longer needed: resumed', self.x, self.y)
+                return False
+            if y['phase'] == 'returning':
+                return True
+        self.waiting = True
+        if y['phase'] == 'search':
+            if y['searches'] >= YIELD_MAX_SEARCHES and y['retry'] > 0:
+                y['phase'] = 'no_space'
+            else:
+                y['searches'] += 1
+                spot = ctx.find_spot(self, y['robots'])
+                if spot is None:
+                    if not y.get('reported'):
+                        y['reported'] = True
+                        ctx.emit('yield_no_space', self.id, ','.join(sorted(y['robots'])), 'no free spot to step aside', self.x, self.y)
+                    y['phase'], y['retry'], y['target'] = 'no_space', YIELD_RETRY, None
+                else:
+                    y['phase'], y['target'], y['via'], y['blocked'] = 'moving', spot[:2], spot[2], 0.
+        if y['phase'] == 'no_space':
+            self.v = max(0., self.v-3.6*dt)
+            self.reason = 'no_space'
+            y['retry'] -= dt
+            if y['retry'] <= 0:
+                y['phase'] = 'search'
+            return True
+        if y['phase'] == 'moving':
+            self.reason = 'yield'
+            gx, gy = y['via'] if y['via'] is not None else y['target']
+            dx, dy = gx-self.x, gy-self.y
+            d = math.hypot(dx, dy)
+            if d < .05:
+                y['trail'].append((self.x, self.y))
+                if y['via'] is not None:
+                    y['via'] = None
+                else:
+                    y['phase'] = 'holding'
+                return True
+            self._turn_toward(math.atan2(dy, dx), dt, 4.)
+            self.v = min(YIELD_SPEED, self.vmax, self.v+1.5*dt, d*3)     # never above the person's top speed
+            step = min(self.v*dt, d)
+            nx, ny = self.x+dx/d*step, self.y+dy/d*step
+            if step <= 0 or ctx.probe(nx, ny, self.x, self.y):
+                self.v = 0.
+                y['blocked'] += dt
+                if y['blocked'] > YIELD_BLOCKED:
+                    y['phase'] = 'search'
+            else:
+                self.x, self.y = nx, ny
+                y['blocked'] = 0.
+            return True
+        # holding: stand at the spot, facing the robot nearest to the person
+        self.v = max(0., self.v-3.6*dt)
+        self.reason = 'yield'
+        robot = ctx.nearest(y['robots'], self)
+        if robot is not None:
+            self._turn_toward(math.atan2(robot[1]-self.y, robot[0]-self.x), dt, 2.)
+        return True
 
     def activity(self):
         if not self.act:
@@ -114,14 +278,25 @@ class Worker:
         self.queue = queue or ['idle']
         self._start_act()
 
-    def update(self, dt, vehicles, workers, obstacles, blocked):
-        """``blocked(x, y)`` tells whether a disc at (x, y) would touch structure or a vehicle."""
+    def update(self, dt, vehicles, workers, obstacles, blocked, context=None):
+        """``blocked(x, y)`` tells whether a disc at (x, y) would touch structure or a vehicle;
+        ``context`` (YieldContext) carries the AMRs' requests for room (None: no yielding)."""
         if dt <= 0:
             return
         prev_yaw = self.yaw
         self.waiting = False
         self.reason = ''
         look_target = 0.
+        if context is not None and self.on_floor:
+            context.anticipate(self, vehicles)
+        if context is not None and self.on_floor and self._yield_step(dt, context):
+            self.stuck_t = self.wait_t = 0.
+            self.side = 0.
+            self.ignore -= dt
+            self.yaw_rate = wrap(self.yaw-prev_yaw)/dt
+            self.look += (0.-self.look)*(1-math.exp(-dt*4))
+            self._publish_state(dt)
+            return
         if self.act:
             act = self.act
             if not act['ready']:
@@ -175,8 +350,29 @@ class Worker:
             vt = self.vmax*(.85 if self.carry else 1.)*clamp(math.cos(err)*1.25, .08, 1.)
             vt = min(vt, .2+dist*.8) if end else min(vt, self.vmax*.62+dist*.35)
             side_t, threat = 0., None
-            if self.ignore <= 0 and self.on_floor:
+            if self.hold_t > 0:
+                # Blocked on the way a moment ago: stand for WAIT_DWELL before trying again, so a
+                # person squeezed by a body does not toggle waiting/walking every step.
+                self.hold_t -= dt
+                self.v = 0.
+                self.waiting, self.reason = True, 'blocked'
+                self.stuck_t += dt
+                if self.stuck_t > self.STUCK_LIMIT and len(self.path) > 1:
+                    self.wp, self.dir = self.wp-self.dir, -self.dir
+                    self.stuck_t = self.side = self.wait_t = self.hold_t = 0.
+                    self.turned_back, self.reason = True, 'turned back'
+                self.ignore -= dt
+                self.yaw_rate = wrap(self.yaw-prev_yaw)/dt
+                self.look += (clamp(err*.75, -.9, .9)-self.look)*(1-math.exp(-dt*4))
+                self._publish_state(dt)
+                return
+            if self.on_floor:
                 for vh in vehicles:
+                    # The ATLAS escape hatch (ignore vehicles for 3 s after waiting 6 s) is kept for
+                    # forklifts only: walking into a moving AMR's path is never an option, and a
+                    # person-AMR standoff is resolved by yielding (Phase 8.1).
+                    if self.ignore > 0 and vh.is_forklift:
+                        continue
                     rx, ry = vh.x-self.x, vh.y-self.y
                     d = math.hypot(rx, ry)
                     if d > 8:
@@ -210,6 +406,18 @@ class Worker:
                     al, lat = rx*fx+ry*fy, abs(-rx*fy+ry*fx)
                     if -.2 < al < 1.8 and lat < ob.radius+.45:
                         side_t = max(side_t, ob.radius+.8)
+            # Passing-vehicle wait with hysteresis: it lasts THREAT_DWELL after the vehicle stops qualifying.
+            if self.waiting:
+                self.threat_t, self.threat = THREAT_DWELL, threat
+            elif self.threat_t > 0 and (self.ignore <= 0 or not self.threat.is_forklift):
+                self.threat_t -= dt
+                self.waiting, threat = True, self.threat
+            else:
+                self.threat_t, self.threat = 0., None
+            # Step aside only as far as the structure allows (a narrow aisle has no 1.5 m of room): a
+            # side target inside a rack made the person steer into it and stand there.
+            if side_t > 0 and context is not None and self.on_floor:
+                side_t = context.lateral_room(px0, py0, tx0, ty0, perp_x, perp_y, self.x, self.y, side_t)
             if self.waiting:
                 vt = 0.
                 self.wait_t += dt
@@ -244,6 +452,7 @@ class Worker:
                 if blocked(mx, my):
                     self.v, self.side = 0., self.side*.5
                     self.waiting, self.reason = True, 'blocked'
+                    self.hold_t = WAIT_DWELL
                 else:
                     self.x, self.y = mx, my
             else:
@@ -268,6 +477,7 @@ class Worker:
         self.ignore -= dt
         self.yaw_rate = wrap(self.yaw-prev_yaw)/dt
         self.look += (look_target-self.look)*(1-math.exp(-dt*4))
+        self._publish_state(dt)
 
 
 @dataclass

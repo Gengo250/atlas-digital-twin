@@ -15,7 +15,8 @@ Stations (scene ``stations``) are single-capacity resources:
     highest-priority robot of the cycle; it leaves, which frees the next one's station.
 
 Narrow corridors (scene ``navigation.corridors`` with capacity 1, e.g. rack aisles, charger aisle):
-a robot whose Nav2 plan enters one within ``lookahead`` metres of path claims it if no *driving*
+a robot whose operational route (graph missions) or Nav2 plan enters one within ``lookahead`` metres
+of path claims it if no *driving*
 robot is inside or has claimed it; otherwise its goal is held (cancelled) before the entrance and
 sent again once the corridor is clear. Parked robots do not hold anyone (waiting for them would
 never end; the planner routes around them with the fleet costmap layer).
@@ -34,6 +35,20 @@ standing robot is no crossing for the forklift, which then passes if its lane is
 once the forklift has moved ``clear_gap`` away; if the forklift does not get away within
 ``block_seconds`` (its lane is closed by this robot) or the robot already yielded ``max_yields`` times
 in the mission, the robot is stopped and reported blocked. A moving forklift is a passing one.
+
+People (engine-simulated workers, never commanded here; Phase 8.1): the engine's safety scanner
+stops a robot for a person and asks that person for room (the person steps aside when a free spot
+exists, see amr_lite_sim YieldContext). A robot still stalled for ``stall_seconds`` with a person as
+the cause (its engine reason names the person, or a floor person within ``person_gap`` of its
+footprint) and no vehicle conflict is held (``waiting_for: person``): its Nav2 goal is cancelled, so
+recoveries are not spent against a person, and it is sent again once that person is ``person_clear``
+away from the footprint or reports standing at a yield spot (state ``waiting``, reason ``yield``). At most ``max_person_holds`` holds per mission; a hold that lasts
+``person_block_seconds`` (no room was made) or one hold too many ends as ``blocked`` with the person
+named. Vehicle conflicts (AMR, forklift, contact) take precedence over people. While a person hold
+lasts the Gateway asks that person for room through the engine (``/lite_sim/request_room``): Nav2
+refuses to move with a person against the robot's body, so the robot's own safety scanner (which reacts
+to commanded motion) would never ask. A Nav2 failure of a graph route with a person at the robot is
+turned into such a hold instead of a replan.
 
 Priority: older mission first (creation time), then robot id. Every rule is deterministic.
 """
@@ -66,7 +81,7 @@ class Corridor:
 
 @dataclass
 class Hold:
-    kind: str                # 'corridor' | 'robot' | 'vehicle' (a forklift)
+    kind: str                # 'corridor' | 'robot' | 'vehicle' (a forklift) | 'person' 
     on: str                  # corridor id, robot id or forklift id
     blocker: str | None      # robot the hold waits for
     since: float             # simulation time
@@ -85,7 +100,7 @@ class Progress:
 @dataclass
 class Waiting:
     """Why a mission waits (station queue or a hold), for the mission state shown to users."""
-    kind: str                # 'station' | 'corridor' | 'robot'
+    kind: str                # 'station' | 'corridor' | 'robot' | 'person'
     on: str
     blocker: str | None = None
     position: int | None = None
@@ -123,10 +138,20 @@ def footprint_gap(a, b, dims_a=AMR_BOX, dims_b=AMR_BOX):
                for p_, q in ((pa, pb), (pb, pa)))
 
 
+def person_gap(robot, person, radius=0.25):
+    """Distance between an AMR collision box and a person's disc (0 when touching)."""
+    pb = box(robot.x, robot.y, robot.yaw)
+    p = (person.x, person.y)
+    if _inside(p, pb):
+        return 0.
+    return max(0., min(_segment_distance(p, pb[i], pb[(i+1) % 4]) for i in range(4))-radius)
+
+
 class Traffic:
     def __init__(self, stations, corridors=(), occupancy_radius=1.5, queue_limit=4, lookahead=6.,
                  stall_seconds=12., block_seconds=30., conflict_gap=1.0, clear_gap=2.0, min_hold=2.,
-                 max_yields=2, plan_max_age=5., vehicles=None):
+                 max_yields=2, plan_max_age=5., vehicles=None, person_gap=1.0, person_clear=1.0,
+                 person_block_seconds=60., max_person_holds=3):
         """``stations``: id → (x, y, yaw) world pose; ``corridors``: Corridor list (only capacity 1 is gated).
         ``occupancy_radius``: robot centre within this distance of the station pose = station occupied
         (circumscribed radius 0.6 m of the box + 0.9 m clearance). ``vehicles``: forklift id →
@@ -138,6 +163,9 @@ class Traffic:
         self.stall_seconds, self.block_seconds = stall_seconds, block_seconds
         self.conflict_gap, self.clear_gap, self.min_hold = conflict_gap, clear_gap, min_hold
         self.max_yields, self.plan_max_age = max_yields, plan_max_age
+        self.person_gap, self.person_clear = person_gap, person_clear
+        self.person_block_seconds, self.max_person_holds = person_block_seconds, max_person_holds
+        self.person_holds = {}   # mission id → number of person holds
         self.owners, self.queues, self.claims = {}, {}, {}
         self.holds, self.progress, self.yields = {}, {}, {}
 
@@ -228,13 +256,16 @@ class Traffic:
         return None
 
     # ------------------------------------------------------------------ one coordination step
-    def step(self, sim, entities, missions, plans):
+    def step(self, sim, entities, missions, plans, routes=None):
         """One decision round. ``entities``: engine entities; ``missions``: robot → current Mission;
-        ``plans``: robot → (age seconds, world points). Returns (actions, waiting):
+        ``plans``: robot → (age seconds, world points); ``routes``: robot → remaining operational route
+        of a graph mission (world points, densified). Corridor claims follow the operational route
+        first (what the robot was authorized to drive), the Nav2 plan otherwise. Returns (actions, waiting):
         actions: ('dispatch', robot) | ('hold', robot, Waiting) | ('resume', robot) | ('block', robot, Waiting)
         waiting: robot → Waiting for every mission queued for a station."""
         amrs = {e.id: e for e in entities if e.type == 'amr'}
         forklifts = {e.id: e for e in entities if e.type == 'forklift' and e.id in self.vehicles}
+        people = {e.id: e for e in entities if e.type == 'human' and e.z < 1.}
         actions = []
         status = {r: m.status for r, m in missions.items() if m is not None}
         prio = lambda r: self.priority(r, missions)
@@ -276,7 +307,10 @@ class Traffic:
             e, plan = amrs[robot], plans.get(robot)
             held = self.holds.get(robot)
             fresh = plan is not None and (held is not None or plan[0] <= self.plan_max_age)
-            target = self._approaching(e, plan[1]) if fresh else None
+            route = (routes or {}).get(robot)
+            target = self._approaching(e, route) if route else None
+            if target is None and fresh:
+                target = self._approaching(e, plan[1])
             for c, r in list(self.claims.items()):
                 if r == robot and c != target and c not in inside[robot]:
                     del self.claims[c]
@@ -307,6 +341,17 @@ class Traffic:
         # 3. Robot-to-robot yields: release when the robot yielded to has passed or stopped driving.
         #    Yields to a forklift: release once it has moved clear_gap away; block if it cannot get away.
         for robot, h in list(self.holds.items()):
+            if h.kind == 'person' and sim-h.since >= self.min_hold:
+                k = people.get(h.on)
+                # Clear when the person is away from the footprint, or reports having made room (standing
+                # at a yield spot, which the engine chose outside the robot's swept disc and path lane).
+                made_room = k is not None and k.state == 'waiting' and k.reason == 'yield'
+                if k is None or made_room or person_gap(amrs[robot], k) > self.person_clear:
+                    self.holds.pop(robot)
+                    actions.append(('resume', robot))
+                elif sim-h.since >= self.person_block_seconds:
+                    actions += self._block((robot,), sim, amrs, h.on, kind='person')
+                continue
             if h.kind == 'vehicle' and sim-h.since >= self.min_hold:
                 f = forklifts.get(h.on)
                 if f is None or footprint_gap(amrs[robot], f, AMR_BOX, self.vehicles[h.on]) > self.clear_gap:
@@ -344,7 +389,12 @@ class Traffic:
                 continue
             blocker = self._blocker(e, amrs, forklifts)
             if blocker is None:
-                continue                          # not a vehicle conflict: Nav2's own recovery applies
+                person = self._person_blocker(e, people)
+                if person is None:
+                    continue                      # not a traffic conflict: Nav2's own recovery applies
+                actions.append(self.hold_for_person(robot, person, sim, m.id))
+                acted.add(robot)
+                continue
             if blocker in forklifts:
                 if abs(forklifts[blocker].speed) > VEHICLE_MOVING:
                     continue                      # a passing forklift: temporary
@@ -397,13 +447,46 @@ class Traffic:
         near = [(g, r) for g, r in near if g < self.conflict_gap]
         return min(near)[1] if near else None
 
-    def _block(self, robots, sim, amrs, blocker):
+    def person_blocker(self, robot, entities):
+        """Floor person stopping ``robot`` (see _person_blocker), from the latest engine entities."""
+        amrs = {e.id: e for e in entities if e.type == 'amr'}
+        people = {e.id: e for e in entities if e.type == 'human' and e.z < 1.}
+        return self._person_blocker(amrs[robot], people) if robot in amrs else None
+
+    def hold_for_person(self, robot, person, sim, mission_id):
+        """Hold ``robot`` for ``person`` (bounded per mission): ('hold'|'block', robot, Waiting)."""
+        holds = self.person_holds.get(mission_id, 0)
+        info = Waiting('person', person, person)
+        if holds >= self.max_person_holds:
+            self.holds.pop(robot, None)
+            self.progress.pop(robot, None)
+            return 'block', robot, info
+        self.person_holds[mission_id] = holds+1
+        self.holds[robot] = Hold('person', person, person, sim)
+        self.progress.pop(robot, None)
+        return 'hold', robot, info
+
+    def person_holds_now(self):
+        """robot → person, for every current person hold (the coordinator asks those people for room)."""
+        return {r: h.on for r, h in self.holds.items() if h.kind == 'person'}
+
+    def _person_blocker(self, e, people):
+        """The person stopping the robot: the one its engine safety reason names (protective or
+        rotation stop), else the nearest floor person within ``person_gap`` of its footprint."""
+        reason = e.reason or ''
+        for prefix in ('rotation_stop:', 'protective_stop:'):
+            if reason.startswith(prefix) and reason[len(prefix):] in people:
+                return reason[len(prefix):]
+        near = sorted((person_gap(e, k), k.id) for k in people.values())
+        return near[0][1] if near and near[0][0] < self.person_gap else None
+
+    def _block(self, robots, sim, amrs, blocker, kind='robot'):
         out = []
         for robot in robots:
             self.holds.pop(robot, None)
             self.progress.pop(robot, None)
             other = next((r for r in robots if r != robot), blocker)
-            out.append(('block', robot, Waiting('robot', other, other)))
+            out.append(('block', robot, Waiting(kind, other, other)))
         return out
 
     # ------------------------------------------------------------------ observability

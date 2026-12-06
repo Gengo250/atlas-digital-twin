@@ -9,8 +9,13 @@ import type { RenderedEntity } from './LiveWorld';
 import type { WorldObstacle } from '../../core/types/world-state';
 
 const FIELD_INDEX = { free: 0, warning: 1, protective: 2 } as const;
-/** One AMR's navigation overlay: its own Nav2 plan and the goal of its active mission. */
-export interface RobotRoute { path: [number, number][]; goal: number[] | null }
+/** One AMR's navigation overlay: its own Nav2 plan (local geometry), the goal of its active mission and,
+ * for graph missions, the operational route the backend selected on the campus graph (world frame). */
+export interface RobotRoute {
+  path: [number, number][]; goal: number[] | null;
+  operational?: { path: [number, number][]; waypoints: [number, number, number][]; remaining: number | null; selected: boolean } | null;
+}
+const ROUTE_COLOR = '#f2b84b';
 const AMR = { L: .975, W: .70, cx: .0125 };
 
 interface Animator {
@@ -63,7 +68,24 @@ export class LiveScene {
          /** Animation step in seconds (camera capture: simulation time between snapshots); default: wall time since the last frame. */ dt?: number }) {
     const now = performance.now() / 1000, dt = opts.dt ?? Math.min(.1, Math.max(0, now - this.lastFrame));
     this.lastFrame = now;
-    if (opts.routes) for (const { path, goal } of routes.values()) {
+    if (opts.routes) for (const { path, goal, operational } of routes.values()) {
+      if (operational && operational.path.length > 1) {
+        // Operational route (backend graph route): a dashed amber band on the floor, under Nav2's plan,
+        // with a post at every Nav2 objective still ahead. The selected AMR's route is wider.
+        // Wide enough to read from the overview camera (~100 m away); flat on the floor under Nav2's strip.
+        const w = operational.selected ? .45 : .28, y = opts.onboard ? .015 : .03;
+        const pts = operational.path;
+        for (let i = 0; i + 1 < pts.length; i++) {
+          const [x1, y1] = pts[i]!, [x2, y2] = pts[i + 1]!, len = Math.hypot(x2 - x1, y2 - y1), n = Math.max(1, Math.floor(len / .8));
+          for (let k = 0; k < n; k++) {
+            const t0 = k / n, t1 = Math.min(1, (k + .55) / n);
+            segDyn(a, x1 + (x2 - x1) * t0, -(y1 + (y2 - y1) * t0), x1 + (x2 - x1) * t1, -(y1 + (y2 - y1) * t1), w, y, ROUTE_COLOR, .8);
+          }
+        }
+        const ahead = operational.remaining ?? operational.waypoints.length;
+        operational.waypoints.slice(Math.max(0, operational.waypoints.length - ahead)).forEach(([wx, wy]) =>
+          cylDyn(a, wx, .6, -wy, operational.selected ? .18 : .12, 1.2, ROUTE_COLOR, 0, .9));
+      }
       if (path.length < 2) continue;
       // Seen from the onboard lens (0.26 m high) the raised strip would fill the image: draw it on the floor.
       const [width, height] = opts.onboard ? [.08, .02] : [.14, .17];

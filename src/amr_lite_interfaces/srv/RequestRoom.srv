@@ -1,0 +1,8 @@
+# The fleet coordinator asks a person for room for an AMR whose mission it holds because of that
+# person (Phase 8.1/8.2): the person steps aside like for the robot's own safety scanner request.
+# Valid for a few seconds of simulation time; the coordinator repeats it while the hold lasts.
+string robot_id
+string person_id
+---
+bool accepted
+string reason

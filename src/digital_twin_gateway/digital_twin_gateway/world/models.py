@@ -75,16 +75,42 @@ class Simulation(Model):
 MissionStatus = Literal['pending', 'waiting', 'active', 'recovering', 'succeeded', 'failed', 'canceled', 'rejected', 'blocked']
 
 
+class MissionRoute(Model):
+    """Operational route of a graph mission (world frame), chosen on the campus graph and executed by
+    Nav2 NavigateThroughPoses. ``revision`` grows with every different route of the mission;
+    ``reason`` says why the current one was planned (initial dispatch, resume after a hold, a known
+    obstacle closing a lane, a Nav2 failure); ``closed_connections`` / ``blocking_obstacles`` are the
+    lanes excluded because known obstacles leave them too narrow."""
+    id: Short
+    revision: int = Field(ge=1)
+    algorithm: Literal['astar', 'dijkstra']
+    graph_version: Short
+    reason: Literal['initial', 'resume', 'obstacle', 'navigation_failed']
+    corridors: tuple[Short, ...] = Field(max_length=64)
+    narrow_corridors: tuple[Short, ...] = Field(max_length=64)
+    path: tuple[Point2, ...] = Field(max_length=256)
+    waypoints: tuple[tuple[Number, Number, Number], ...] = Field(max_length=64)
+    distance_m: Number = Field(ge=0)
+    planning_ms: Number = Field(ge=0)
+    waypoints_remaining: int | None = Field(default=None, ge=0)
+    replans: int = Field(default=0, ge=0)
+    closed_connections: tuple[Short, ...] = Field(default=(), max_length=64)
+    blocking_obstacles: tuple[Short, ...] = Field(default=(), max_length=64)
+
+
 class Mission(Model):
     """One robot's mission. ``waiting``: accepted but held by fleet coordination (no Nav2 goal running):
-    queued for its station, before a narrow corridor another AMR is using, or yielding to another AMR
-    (``waiting_for`` / ``waiting_on`` / ``blocking_robot`` / ``queue_position`` say which).
+    queued for its station, before a narrow corridor another AMR is using, yielding to another AMR or
+    forklift, or held while a person stops it and makes room (``waiting_for`` / ``waiting_on`` /
+    ``blocking_robot`` / ``queue_position`` say which).
     ``recovering``: Nav2 recovery behaviours under way. ``blocked``: stopped by the coordinator after a
-    persistent conflict it could not resolve safely (intervention needed; the robot did not arrive)."""
+    persistent conflict it could not resolve safely (intervention needed; the robot did not arrive), or
+    no safe operational route exists (``detail`` says why). ``strategy``: ``graph`` (default) routes
+    through the campus graph (``route``); ``direct`` sends the destination to Nav2 NavigateToPose."""
     id: Short
     robot_id: Short
     destination: Short
-    strategy: Literal['direct']
+    strategy: Literal['direct', 'graph']
     status: MissionStatus
     detail: Annotated[str, Field(max_length=256)] | None
     goal: tuple[Number, Number, Number]
@@ -92,11 +118,12 @@ class Mission(Model):
     recoveries: int = Field(ge=0)
     created_at: AwareDatetime
     updated_at: AwareDatetime
-    waiting_for: Literal['station', 'corridor', 'robot'] | None = None
+    waiting_for: Literal['station', 'corridor', 'robot', 'person'] | None = None
     waiting_on: Short | None = None
     blocking_robot: Short | None = None
     queue_position: int | None = Field(default=None, ge=1)
     yields: int = Field(default=0, ge=0)
+    route: MissionRoute | None = None
 
 
 class StationReservation(Model):
@@ -173,4 +200,4 @@ class CommandResult(Model):
 class MissionRequest(Model):
     robot_id: Short = 'amr_01'
     destination: Short
-    strategy: Literal['direct'] = 'direct'
+    strategy: Literal['direct', 'graph'] = 'graph'
