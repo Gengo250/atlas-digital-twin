@@ -17,6 +17,14 @@ backoff (1 s → 30 s); the status (``connecting``, ``online``, ``stale``, ``off
 the last error are reported to the Gateway. A source never fabricates a frame: no frame means no detection.
 ``fault`` (development and scenario runs only, POST /api/v1/perception/sources/{id}/fail) makes a source behave as
 disconnected: no frames, status ``offline`` with the injected error, until /restore.
+
+Phase 15: the CONNECTION state of a source (this module) is independent of its INFERENCE state (perception.py):
+a source is registered whether or not the model runs on it, an operator's "disable inference" never changes the
+connection state, and ``disabled`` is derived from ``spec.enabled`` (the source itself switched off), never stored
+(a stored ``disabled`` survived re-activation and showed a running camera as disabled, Bug 03).
+Connection states: ``registered`` (no capture attempted yet), ``connecting``, ``online``, ``stale`` (no frame for
+longer than the source's expected period allows), ``offline``, ``error``, ``unavailable`` (an onboard camera whose
+robot is not in the world state: initialising or gone; no alert), ``disabled``.
 """
 from dataclasses import dataclass, field
 import threading
@@ -54,7 +62,8 @@ class SourceSpec:
     fps: float = 3.0              # inference rate cap
     loop: bool = True             # file
     image_size: int | None = None # detector input size for this source (None: the model default)
-    enabled: bool = True
+    enabled: bool = True          # the source itself is active (captured); inference is a separate setting
+    location: str | None = None   # where the camera looks / which robot carries it (display)
 
     @classmethod
     def parse(cls, raw):
@@ -72,10 +81,15 @@ class SourceSpec:
             raise ValueError(f'source {spec.id}: {kind} needs {need}')
         return spec
 
+    @property
+    def group(self):
+        """Catalogue group: fixed industrial cameras, onboard AMR cameras, external (physical) sources."""
+        return 'fixed' if self.kind == 'sim_fixed' else 'onboard' if self.kind == 'sim_onboard' else 'external'
+
     def public(self):
         from urllib.parse import urlsplit
         out = {'id': self.id, 'kind': self.kind, 'label': self.label or self.id, 'robot_id': self.robot_id, 'camera_id': self.camera_id,
-               'fps': self.fps, 'enabled': self.enabled}
+               'group': self.group, 'location': self.location, 'active': self.enabled}
         if self.url:
             u = urlsplit(self.url)
             out['url'] = f'{u.scheme}://{u.hostname}{":%d" % u.port if u.port else ""}{u.path}'   # never credentials
@@ -85,22 +99,26 @@ class SourceSpec:
 
 
 class SourceStatus:
+    """Connection state of one source. ``disabled`` is never stored here (see the module docstring)."""
+
+    STALE_MIN_S = 5.
+
     def __init__(self):
-        self.state = 'connecting'
+        self.state = 'registered'
         self.last_error = None
         self.frames = 0
         self.stale = 0
         self.reconnects = 0
         self.last_frame_wall = None
         self.times = []
+        self.expected_period_s = None    # set by the consumer: 1/fps it currently asks for (None: no request)
 
     def frame(self):
         now = time.time()
         self.frames += 1
         self.last_frame_wall = now
         self.times = [t for t in self.times if now-t < 5.]+[now]
-        if self.state != 'disabled':
-            self.state = 'online'
+        self.state, self.last_error = 'online', None
 
     def injected(self, fault):
         """Fault injection (development / scenarios): the source behaves as disconnected — no frames, status offline."""
@@ -109,13 +127,18 @@ class SourceStatus:
     def fps(self):
         return round((len(self.times)-1)/(self.times[-1]-self.times[0]), 2) if len(self.times) > 1 and self.times[-1] > self.times[0] else 0.
 
-    def snapshot(self):
+    def stale_after_s(self):
+        """A frame older than this is no longer current: three expected periods, at least STALE_MIN_S."""
+        return max(self.STALE_MIN_S, 3*(self.expected_period_s or 0.))
+
+    def snapshot(self, active=True):
         age = None if self.last_frame_wall is None else round(time.time()-self.last_frame_wall, 2)
-        state = self.state
-        if state == 'online' and age is not None and age > 5.:
+        state = self.state if active else 'disabled'
+        if state == 'online' and age is not None and age > self.stale_after_s():
             state = 'stale'
-        return {'status': state, 'last_error': self.last_error, 'frames': self.frames, 'stale_refused': self.stale,
-                'reconnects': self.reconnects, 'age_s': age, 'capture_fps': self.fps()}
+        fps = self.fps() if age is not None and age <= self.stale_after_s() else 0.
+        return {'status': state, 'last_error': self.last_error if active else None, 'frames': self.frames, 'stale_refused': self.stale,
+                'reconnects': self.reconnects, 'age_s': age, 'capture_fps': fps, 'last_frame_at': self.last_frame_wall}
 
 
 class OpenCVSource:
@@ -162,7 +185,7 @@ class OpenCVSource:
         backoff = 1.
         while not self.stop_event.is_set():
             if not self.spec.enabled:
-                self.status.state = 'disabled'
+                self.status.state = 'registered'     # reported as disabled while the source is switched off
                 self.stop_event.wait(.5)
                 continue
             if self.fault:
@@ -210,6 +233,9 @@ class OpenCVSource:
             self.status.reconnects += 1
             self.stop_event.wait(backoff)
 
+    def snapshot(self):
+        return self.status.snapshot(active=self.spec.enabled)
+
     def read(self, timeout=2.):
         """Newest frame not yet returned, or None (no frame within ``timeout``, or stale)."""
         deadline = time.time()+timeout
@@ -241,12 +267,13 @@ class RenderedSource:
         self.status = SourceStatus()
         self.created = time.monotonic()
         self.fault = None                # injected failure (str) or None
+        self.present = None              # onboard: robot in the world state (True/False), None = not known yet
         self.seq = 0
 
-    async def read(self, timeout=5.):
+    async def read(self, timeout=5., width=None, height=None, priority=None):
+        """A frame of this camera at ``width`` x ``height`` (default: the source's capture size), or None."""
         from .render_worker import RenderError
         if not self.spec.enabled:
-            self.status.state = 'disabled'
             return None
         if self.fault:
             self.status.injected(self.fault)
@@ -257,23 +284,35 @@ class RenderedSource:
             else:
                 self.status.state, self.status.last_error = 'offline', 'camera render worker not connected'
             return None
-        job = {'type': 'capture', 'width': self.width, 'height': self.height, 'night': False}
+        if self.spec.kind == 'sim_onboard' and self.present is False:
+            # The robot is not in the world state (still initialising, or removed): registered, not an outage.
+            self.status.state, self.status.last_error = 'unavailable', f'{self.spec.robot_id} not in the world state'
+            return None
+        job = {'type': 'capture', 'width': int(width or self.width), 'height': int(height or self.height), 'night': False}
         if self.spec.kind == 'sim_onboard':
             job['robot_id'] = self.spec.robot_id
         else:
             job['camera_id'] = self.spec.camera_id
+        if self.status.state == 'registered':
+            self.status.state = 'connecting'
         try:
-            frame = await self.channel.request(job, timeout=timeout, priority=0 if self.spec.kind == 'sim_fixed' else 1)
+            frame = await self.channel.request(job, timeout=timeout, priority=(0 if self.spec.kind == 'sim_fixed' else 1) if priority is None else priority)
         except (RenderError, TimeoutError, OSError) as error:
-            self.status.state, self.status.last_error = 'error', str(error)[:200]
+            text = str(error)[:200]
+            if self.spec.kind == 'sim_onboard' and 'is not in the world state' in text:
+                self.status.state, self.status.last_error = 'unavailable', text
+            else:
+                self.status.state, self.status.last_error = 'error', text
             return None
         except Exception as error:               # asyncio.TimeoutError on older Pythons
             self.status.state, self.status.last_error = 'error', f'{error.__class__.__name__}: {error}'[:200]
             return None
         self.seq += 1
         self.status.frame()
-        self.status.last_error = None
         return SourceFrame(self.spec.id, frame.rgb, frame.sim_time, 'sim', self.seq, time.time(), frame.header)
+
+    def snapshot(self):
+        return self.status.snapshot(active=self.spec.enabled)
 
     def close(self):
         pass

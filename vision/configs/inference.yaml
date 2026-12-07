@@ -22,10 +22,44 @@ browser: auto                    # camera render worker: nvidia (headless on the
 jpeg_quality: 85                 # processed frames sent to the browser
 ros: {enabled: true}             # publish sensor_msgs/Image, CameraInfo and vision_msgs/Detection2DArray when rclpy is available
 allowed_origins: [http://localhost:5173, http://127.0.0.1:5173]
-# Sources (configs/sources.yaml ids, 'onboard' = every AMR's onboard camera). Fixed cameras render at 1280x720
-# and run the detector at their own image_size (configs/sources.yaml: 960); onboard cameras use capture + image_size above.
-sources: onboard,fixed:cam_06
+# Camera catalogue: every camera of sources_file is registered (Phase 15); fixed cameras render at 1280x720 and run
+# the detector at their own image_size (960); onboard cameras use capture + image_size above. What runs on each is
+# set by the profile below and by the operators' settings persisted in the Gateway (PUT /api/v1/config/sources/{id}/settings).
+# --sources on the command line pins the inference set instead (development, scenario runs).
 sources_file: configs/sources.yaml
+profile: standard                # low | standard | full (ATLAS_PERCEPTION_PROFILE or --profile override)
+# Performance profiles (camera_control.py). max_inference_fps: total model frames per second over all sources;
+# sources are served by tier (operational = inference + occupancy, viewed, background) and fairly inside a tier;
+# below min_fps a source is paused, not starved. Budgets are design values (Phase 13 measured 3 onboard cameras at 3 FPS + CAM-06 at 5 FPS,
+# ~14 model FPS, on a GTX 1650); the per-profile workloads were not re-measured in Phase 15.
+profiles:
+  low:
+    description: 'Todas as câmeras registradas; CAM-06 monitora a operação; inferência sob demanda limitada'
+    max_inference_fps: 8
+    defaults:
+      sim_fixed: {inference_enabled: false, inference_fps: 2, occupancy: true, preview_quality: low, preview_fps: 2}
+      sim_onboard: {inference_enabled: false, inference_fps: 2, occupancy: true, preview_quality: low, preview_fps: 2}
+      physical: {inference_enabled: false, inference_fps: 2, occupancy: false, preview_quality: low, preview_fps: 2}
+    sources:
+      'fixed:cam_06': {inference_enabled: true, inference_fps: 4}
+  standard:
+    description: 'Todas as câmeras registradas; três câmeras embarcadas e CAM-06 com inferência contínua; demais sob demanda'
+    max_inference_fps: 16
+    defaults:
+      sim_fixed: {inference_enabled: false, inference_fps: 3, occupancy: true, preview_quality: medium, preview_fps: 4}
+      sim_onboard: {inference_enabled: true, inference_fps: 3, occupancy: true, preview_quality: medium, preview_fps: 3}
+      physical: {inference_enabled: false, inference_fps: 3, occupancy: false, preview_quality: medium, preview_fps: 4}
+    sources:
+      'fixed:cam_06': {inference_enabled: true, inference_fps: 5}
+  full:
+    description: 'Todas as onze câmeras com inferência contínua; taxa por câmera limitada pelo orçamento total'
+    max_inference_fps: 24
+    defaults:
+      sim_fixed: {inference_enabled: true, inference_fps: 2, occupancy: true, preview_quality: low, preview_fps: 2}
+      sim_onboard: {inference_enabled: true, inference_fps: 3, occupancy: true, preview_quality: medium, preview_fps: 3}
+      physical: {inference_enabled: false, inference_fps: 3, occupancy: false, preview_quality: medium, preview_fps: 4}
+    sources:
+      'fixed:cam_06': {inference_fps: 4}
 fixed_capture: {width: 1280, height: 720}
 fixed_max_range_m: 35
 onboard_max_range_m: 15

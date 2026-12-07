@@ -15,7 +15,6 @@ bundle (web/digital-twin/dist) in a FastAPI app. ``launch_browser`` starts Chrom
 No image is ever produced without the renderer: a missing or failed worker raises.
 """
 import asyncio
-import heapq
 import itertools
 import json
 import os
@@ -36,19 +35,23 @@ class RenderError(RuntimeError):
 
 
 class PriorityGate:
-    """One holder at a time; waiters are served by (priority, arrival). Lower priority values first."""
+    """One holder at a time; waiters are served by (priority, arrival). Lower priority values first.
 
-    def __init__(self):
+    Aging (Phase 15): a waiter's effective priority improves by one level per ``aging_s`` seconds waited, so the
+    low-priority captures (raw previews, catalogue probes) are delayed by inference captures but never starved."""
+
+    def __init__(self, aging_s=1.5):
         self.busy = False
-        self.waiters = []
+        self.waiters = []                      # [priority, arrival, enqueued (monotonic), future]
         self.order = itertools.count()
+        self.aging_s = aging_s
 
     async def acquire(self, priority):
         if not self.busy and not self.waiters:
             self.busy = True
             return
         future = asyncio.get_running_loop().create_future()
-        heapq.heappush(self.waiters, (priority, next(self.order), future))
+        self.waiters.append((priority, next(self.order), time.monotonic(), future))
         try:
             await future
         except asyncio.CancelledError:
@@ -57,8 +60,11 @@ class PriorityGate:
             raise
 
     def release(self):
+        now = time.monotonic()
         while self.waiters:
-            _, _, future = heapq.heappop(self.waiters)
+            best = min(self.waiters, key=lambda w: (w[0]-(now-w[2])/self.aging_s, w[1]))
+            self.waiters.remove(best)
+            future = best[3]
             if not future.done():                # skip cancelled waiters
                 future.set_result(None)
                 return

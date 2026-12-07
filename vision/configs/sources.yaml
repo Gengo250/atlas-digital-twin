@@ -1,5 +1,10 @@
-# Video sources of the perception service (atlas_vision/sources.py). Selected with --sources (comma-separated
-# ids; 'onboard' = every AMR's onboard camera present in the world state, 'none' = no source).
+# Camera catalogue of the perception service (atlas_vision/sources.py). EVERY entry is registered at start,
+# whatever runs: the eight fixed industrial cameras of the compiled scene (geometry stays in the scene; only ids,
+# labels and capture sizes are here), the onboard cameras of the configured fleet (registered even while their
+# robots initialise: 'unavailable' until the robot is in the world state), and physical sources. AMRs discovered
+# later in the world state and sources added in the Gateway's catalogue are registered while the service runs.
+# What runs on each camera (inference, rate, occupancy, preview) comes from the profile (configs/inference.yaml)
+# and the operators' persisted settings; --sources pins the inference set (development / scenarios).
 # Simulated sources are calibrated by construction (the renderer reports the exact camera of every frame);
 # physical sources need a calibration in vision/calibrations/<id>/active.json (scripts/calibrate_camera.py),
 # otherwise they produce detections only (no world positions, no occupancy).
@@ -7,15 +12,19 @@ defaults:
   fixed_fps: 5            # 720p @ 5 FPS target for fixed industrial cameras
   onboard_fps: 3
 sources:
-  - {id: 'fixed:cam_01', kind: sim_fixed, camera_id: cam_01, label: 'CAM-01 · Armazenagem N-O', fps: 5, width: 1280, height: 720, image_size: 960}
-  - {id: 'fixed:cam_02', kind: sim_fixed, camera_id: cam_02, label: 'CAM-02 · Armazenagem N-L', fps: 5, width: 1280, height: 720, image_size: 960}
-  - {id: 'fixed:cam_03', kind: sim_fixed, camera_id: cam_03, label: 'CAM-03 · Produção', fps: 5, width: 1280, height: 720, image_size: 960}
-  - {id: 'fixed:cam_04', kind: sim_fixed, camera_id: cam_04, label: 'CAM-04 · Armazenagem S-O', fps: 5, width: 1280, height: 720, image_size: 960}
-  - {id: 'fixed:cam_05', kind: sim_fixed, camera_id: cam_05, label: 'CAM-05 · Armazenagem S-L', fps: 5, width: 1280, height: 720, image_size: 960}
-  - {id: 'fixed:cam_06', kind: sim_fixed, camera_id: cam_06, label: 'CAM-06 · Hall central', fps: 5, width: 1280, height: 720, image_size: 960}
-  - {id: 'fixed:cam_07', kind: sim_fixed, camera_id: cam_07, label: 'CAM-07 · Expedição O', fps: 5, width: 1280, height: 720, image_size: 960}
-  - {id: 'fixed:cam_08', kind: sim_fixed, camera_id: cam_08, label: 'CAM-08 · Expedição L', fps: 5, width: 1280, height: 720, image_size: 960}
+  - {id: 'fixed:cam_01', kind: sim_fixed, camera_id: cam_01, label: 'CAM-01 · Armazenagem N-O', location: 'Armazenagem N-O', fps: 5, width: 1280, height: 720, image_size: 960}
+  - {id: 'fixed:cam_02', kind: sim_fixed, camera_id: cam_02, label: 'CAM-02 · Armazenagem N-L', location: 'Armazenagem N-L', fps: 5, width: 1280, height: 720, image_size: 960}
+  - {id: 'fixed:cam_03', kind: sim_fixed, camera_id: cam_03, label: 'CAM-03 · Produção', location: 'Produção', fps: 5, width: 1280, height: 720, image_size: 960}
+  - {id: 'fixed:cam_04', kind: sim_fixed, camera_id: cam_04, label: 'CAM-04 · Armazenagem S-O', location: 'Armazenagem S-O', fps: 5, width: 1280, height: 720, image_size: 960}
+  - {id: 'fixed:cam_05', kind: sim_fixed, camera_id: cam_05, label: 'CAM-05 · Armazenagem S-L', location: 'Armazenagem S-L', fps: 5, width: 1280, height: 720, image_size: 960}
+  - {id: 'fixed:cam_06', kind: sim_fixed, camera_id: cam_06, label: 'CAM-06 · Hall central', location: 'Hall central', fps: 5, width: 1280, height: 720, image_size: 960}
+  - {id: 'fixed:cam_07', kind: sim_fixed, camera_id: cam_07, label: 'CAM-07 · Expedição O', location: 'Expedição O', fps: 5, width: 1280, height: 720, image_size: 960}
+  - {id: 'fixed:cam_08', kind: sim_fixed, camera_id: cam_08, label: 'CAM-08 · Expedição L', location: 'Expedição L', fps: 5, width: 1280, height: 720, image_size: 960}
+  # Onboard cameras of the configured fleet (URDF mount; rendered from each robot's live pose).
+  - {id: 'onboard:amr_01', kind: sim_onboard, robot_id: amr_01, label: 'AMR-01 · Câmera embarcada', location: 'a bordo do AMR-01', fps: 3}
+  - {id: 'onboard:amr_02', kind: sim_onboard, robot_id: amr_02, label: 'AMR-02 · Câmera embarcada', location: 'a bordo do AMR-02', fps: 3}
+  - {id: 'onboard:amr_03', kind: sim_onboard, robot_id: amr_03, label: 'AMR-03 · Câmera embarcada', location: 'a bordo do AMR-03', fps: 3}
   # Physical examples (disabled until configured; credentials go in the Gateway source configuration or the
   # environment, never in this file):
-  - {id: 'file:sample', kind: file, path: data/videos/sample.mp4, label: 'Vídeo gravado (exemplo)', fps: 5, loop: true, enabled: false}
-  - {id: 'usb:0', kind: usb, device: 0, width: 1280, height: 720, label: 'Câmera USB 0', fps: 5, enabled: false}
+  - {id: 'file:sample', kind: file, path: data/videos/sample.mp4, label: 'Vídeo gravado (exemplo)', location: 'arquivo local', fps: 5, loop: true, enabled: false}
+  - {id: 'usb:0', kind: usb, device: 0, width: 1280, height: 720, label: 'Câmera USB 0', location: 'dispositivo local', fps: 5, enabled: false}

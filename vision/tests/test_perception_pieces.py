@@ -249,15 +249,15 @@ def test_injected_source_fault_behaves_as_a_disconnected_camera():
                 rgb, sim_time, header = np.zeros((2, 2, 3), np.uint8), 1., {}
             return F()
     src = RenderedSource(SourceSpec.parse({'id': 'fixed:cam_06', 'kind': 'sim_fixed', 'camera_id': 'cam_06'}), Channel(), 4, 4)
-    assert asyncio.run(src.read()) is not None and src.status.snapshot()['status'] == 'online'
+    assert asyncio.run(src.read()) is not None and src.snapshot()['status'] == 'online'
     src.fault = 'camera disconnected'
     assert asyncio.run(src.read()) is None
-    snap = src.status.snapshot()
+    snap = src.snapshot()
     assert snap['status'] == 'offline' and 'injected fault' in snap['last_error']
     src.fault = None
-    assert asyncio.run(src.read()) is not None and src.status.snapshot()['status'] == 'online'
+    assert asyncio.run(src.read()) is not None and src.snapshot()['status'] == 'online'
     src.spec.enabled = False
-    assert asyncio.run(src.read()) is None and src.status.snapshot()['status'] == 'disabled'
+    assert asyncio.run(src.read()) is None and src.snapshot()['status'] == 'disabled'
 
 
 def test_rendered_source_is_connecting_not_offline_until_its_worker_first_connects():
@@ -276,14 +276,14 @@ def test_rendered_source_is_connecting_not_offline_until_its_worker_first_connec
             return F()
     channel = Channel()
     src = RenderedSource(SourceSpec.parse({'id': 'fixed:cam_06', 'kind': 'sim_fixed', 'camera_id': 'cam_06'}), channel, 4, 4)
-    assert asyncio.run(src.read()) is None and src.status.snapshot()['status'] == 'connecting'
+    assert asyncio.run(src.read()) is None and src.snapshot()['status'] == 'connecting'
     channel.connected = True
-    assert asyncio.run(src.read()) is not None and src.status.snapshot()['status'] == 'online'
+    assert asyncio.run(src.read()) is not None and src.snapshot()['status'] == 'online'
     channel.connected = False                                            # worker lost after frames: an outage
-    assert asyncio.run(src.read()) is None and src.status.snapshot()['status'] == 'offline'
+    assert asyncio.run(src.read()) is None and src.snapshot()['status'] == 'offline'
     late = RenderedSource(SourceSpec.parse({'id': 'fixed:cam_02', 'kind': 'sim_fixed', 'camera_id': 'cam_02'}), Channel(), 4, 4)
     late.created -= late.STARTUP_GRACE_S+1                               # never connected within the grace
-    assert asyncio.run(late.read()) is None and late.status.snapshot()['status'] == 'offline'
+    assert asyncio.run(late.read()) is None and late.snapshot()['status'] == 'offline'
 
 
 def test_fault_injection_endpoint_is_refused_outside_development(monkeypatch):
@@ -347,7 +347,7 @@ def test_render_gate_serves_fixed_cameras_first_and_survives_cancelled_waiters()
         gate.release()
         await asyncio.gather(*tasks)
         assert served == ['fixed', 'onboard_a', 'onboard_b']
-        assert not gate.busy and not [w for w in gate.waiters if not w[2].done()]
+        assert not gate.busy and not [w for w in gate.waiters if not w[3].done()]
         # A waiter granted the gate while it is being cancelled hands it on.
         await gate.acquire(1)
         waiter = asyncio.create_task(gate.acquire(0))

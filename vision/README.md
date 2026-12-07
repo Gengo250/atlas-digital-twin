@@ -146,7 +146,8 @@ Design and measurements: [PHASE_9_PERCEPTION_INTEGRATION.md](../docs/digital-twi
 
 - Sources (`configs/sources.yaml`, `atlas_vision/sources.py`): rendered fixed industrial cameras (`fixed:cam_01..08`,
   1280×720, 5 FPS, inference at 960), onboard cameras (`onboard:<robot>`), and physical OpenCV sources (USB, file,
-  RTSP; disabled until configured, never with credentials in the file). `--sources`, `--robots` select them;
+  RTSP; disabled until configured, never with credentials in the file). Since Phase 15 every camera is registered
+  whatever the arguments (see below); `--sources` only pins the inference set, `--robots` filters onboard cameras;
   `/api/v1/perception/sources/{id}/enable|disable` for operators, `/fail|restore` (fault injection, development and
   scenario runs only).
 - Per frame: model → ByteTrack (`atlas_vision/tracking.py`, ids `<source>:<session>:<n>`, reset when the simulation
@@ -165,3 +166,37 @@ Design and measurements: [PHASE_9_PERCEPTION_INTEGRATION.md](../docs/digital-twi
   the Gateway's model registry.
 
 Tests: `uv run python -m pytest -q tests` (with ROS sourced): perception pieces, pipeline, real-data tooling.
+
+## Phase 15: camera management
+
+Design, measurements and evidence: [PHASE_15_CAMERA_MANAGEMENT_AND_AMR_VISION_FIX.md](../docs/digital-twin/PHASE_15_CAMERA_MANAGEMENT_AND_AMR_VISION_FIX.md).
+
+- Catalogue: `configs/sources.yaml` lists the 8 fixed and the 3 onboard cameras (labels, locations). The service
+  registers all of them at start, never waiting for the fleet or the Gateway, then reconciles every 3 s
+  (`Catalogue` in `scripts/serve_perception.py`): AMR presence from `/api/v1/world` (an onboard camera whose robot is
+  not in the world state yet is `unavailable`, not offline; an AMR that appears later gets its camera registered),
+  labels / activation / persisted settings / operator-added sources from `/api/v1/config/sources`.
+- States are separate: connection (`registered`, `connecting`, `online`, `stale`, `offline`, `error`, `unavailable`,
+  `disabled`), stream (`inference` / `preview` raw video / `probe` one small frame every 10 s for the catalogue
+  thumbnail / `idle`) and inference (`disabled`, `starting`, `running`, `paused`, `failed`, with a reason).
+- Profiles (`configs/inference.yaml` → `profiles`; `--profile`, `ATLAS_PERCEPTION_PROFILE` or `profile:`):
+  `low` (8 inference FPS in total; CAM-06 only), `standard` (16; CAM-06 at 5 FPS and the three onboard cameras at 3),
+  `full` (24; every camera). Settings per camera = profile defaults ← settings persisted in the Gateway
+  (`PUT /api/v1/config/sources/{id}/settings`, ADMIN) ← runtime overrides; `--sources` pins inference and occupancy.
+- Scheduler (`atlas_vision/camera_control.py`): one YOLO26n instance shared by every source (one inference at a time,
+  at most one frame per source waiting); the profile budget is allocated by tier — operational (inference with
+  occupancy contribution) before viewed / on-demand before background — max-min fair inside a tier, never below
+  `min_fps` (a source is paused with a reason instead). The render gate serves inference captures first and ages
+  waiting previews and probes so they are never starved.
+- Viewers: each WebSocket connection has its own quality (`low` 640 px, `medium` 960, `high` 1920, `auto` = the camera
+  setting), rate cap and optional on-demand inference (`inference=on`); slow browsers only get the newest frame.
+  Raw video (no model) is available for every registered camera.
+- Coverage: `atlas_vision/coverage_map.py` (geometric vs effective floor coverage, `GET /api/v1/perception/coverage`,
+  3D twin overlay); report with `scripts/coverage_report.py --out <dir> [--compare <older scene>] [--events ...]`.
+- Contract: `scripts/export_openapi.py` writes `shared/schemas/perception.openapi.json` (drift-tested).
+- Live checks (control the local stack; development only): `scripts/check_startup_orders.py --out <json> [--orders C,A,B,D,E,F]`
+  (catalogue across start orders, viewers kept open across a simulation restart, missions across a perception restart);
+  `scripts/measure_camera_workloads.py --out <dir>` (workloads A–F: FPS, latency, CPU/GPU/RAM, RTF).
+- Tests: `tests/test_camera_management.py` (registration of the 11 cameras, startup orders, discovery and
+  reconciliation, state transitions, settings precedence and validation, scheduler, isolation, contracts).
+

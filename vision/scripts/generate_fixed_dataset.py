@@ -62,6 +62,10 @@ def main():
     p.add_argument('--dt', type=float, default=2.0, help='simulated seconds between consecutive frames')
     p.add_argument('--events', type=int, default=1, help='scripted blockage events per session (monitored corridors)')
     p.add_argument('--cameras', default='all')
+    p.add_argument('--event-zones', default=None,
+                   help='comma-separated zones for scripted events (default: the zones the rendered cameras monitor). Phase 15: '
+                        'pins the event population so that the same seed reproduces the same events under another camera '
+                        'configuration (regression comparison) or draws a new, independent set from the same population.')
     p.add_argument('--width', type=int, default=1280)
     p.add_argument('--height', type=int, default=720)
     p.add_argument('--seed', type=int, default=4242)
@@ -96,7 +100,12 @@ def main():
     heightmap = HeightMap(scene)
     cams = [c for c in scene.raw['cameras'] if a.cameras in ('all', '') or c['id'] in a.cameras.split(',')]
     coverage = {c['id']: monitored_zones(scene, zones, heightmap, c, a.width, a.height) for c in cams}
-    event_zones = sorted({z for cov in coverage.values() for z in cov})
+    event_zones = sorted({z for cov in coverage.values() for z in cov}) if not a.event_zones else sorted(a.event_zones.split(','))
+    unknown = set(event_zones)-set(zone_by_id)
+    if unknown:
+        sys.exit(f'unknown event zones: {sorted(unknown)}')
+    # ground-truth occupancy for every zone an event can use AND every zone a camera monitors (false-positive scoring)
+    occupancy_zones = sorted(set(event_zones) | {z for cov in coverage.values() for z in cov})
     split_of = {s: a.split_all for s in range(a.sessions)} if a.split_all else assign_splits(a.sessions, config['split'], a.seed)
     names = classes.names()
     robots = [s['robot_id'] for s in scene.section('spawns') if s['active']]
@@ -104,7 +113,9 @@ def main():
     events_out, written = [], 0
     generation = {'kind': 'fixed_camera_sequences', 'seed': a.seed, 'config': run_config, 'config_sha256_16': config_hash,
                   'scene_sha256': scene.scene_sha256, 'git_commit': git_commit(), 'cameras': [c['id'] for c in cams],
-                  'resolution': [a.width, a.height], 'coverage': coverage, 'classes': names, 'sessions': {}}
+                  'resolution': [a.width, a.height], 'coverage': coverage, 'event_zones': event_zones,
+                  'camera_poses': {c['id']: {k: c[k] for k in ('position', 'yaw', 'pitch', 'horizontal_fov', 'vertical_fov')} for c in cams},
+                  'classes': names, 'sessions': {}}
     with RenderWorker(port=a.port, mode=a.browser, log_path=str(out/'metadata/render_worker.log')) as worker, \
             open(out/'metadata/frames.jsonl', 'w') as records:
         if worker.hello['scene_sha256'] != scene.scene_sha256:
@@ -146,7 +157,7 @@ def main():
                 kinds.update({k.id: 'person' for k in session.world.workers}); kinds.update({f.id: 'forklift' for f in session.world.forklifts})
                 kinds.update({r: 'amr' for r in session.world.robots})
                 occupancy = {}
-                for zid in event_zones:
+                for zid in occupancy_zones:
                     inside = [oid for oid, (ox, oy) in positions.items() if oid in kinds and zone_by_id[zid].contains(ox, oy)]
                     if inside:
                         occupancy[zid] = inside
