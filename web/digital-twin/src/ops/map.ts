@@ -24,6 +24,8 @@ export const SOURCE_COLOURS: Record<string, string> = {
 };
 const ENTITY_COLOURS: Record<string, string> = { amr: '#53debc', forklift: '#f7c16d', human: '#f18e82' };
 const BOUNDS = { x0: -75, x1: 75, y0: -56, y1: 56 };
+/** Width / height of the drawn world area: a container sized to it shows the map without letterboxing. */
+export const MAP_ASPECT = (BOUNDS.x1 - BOUNDS.x0) / (BOUNDS.y1 - BOUNDS.y0);
 
 export class CampusMap {
   readonly canvas: HTMLCanvasElement;
@@ -35,13 +37,29 @@ export class CampusMap {
   selected: string | null = null;
   onPick: ((id: string, kind: 'entity' | 'connection' | 'zone') => void) | null = null;
 
-  constructor(parent: HTMLElement) {
+  /** With `fit`, the canvas sits in a `.map-stage` box that takes the space the layout gives it, and is
+   * sized to the largest MAP_ASPECT rectangle that fits there (centred): the map is never clipped or
+   * distorted, and its size follows the stage, never the other way round. Without it the canvas fills
+   * its parent as laid out by CSS (replay). */
+  constructor(parent: HTMLElement, opts: { fit?: boolean } = {}) {
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'campus-map';
-    parent.appendChild(this.canvas);
+    if (opts.fit) {
+      const stage = parent.appendChild(document.createElement('div'));
+      stage.className = 'map-stage';
+      stage.appendChild(this.canvas);
+      new ResizeObserver(() => this.fitTo(stage)).observe(stage);
+    } else parent.appendChild(this.canvas);
     this.ctx = this.canvas.getContext('2d')!;
     new ResizeObserver(() => this.draw()).observe(this.canvas);
     this.canvas.addEventListener('click', e => this.pick(e));
+  }
+
+  private fitTo(stage: HTMLElement) {
+    const sw = stage.clientWidth, sh = stage.clientHeight;
+    if (!sw || !sh) return;
+    const w = Math.floor(Math.min(sw, sh * MAP_ASPECT)), h = Math.floor(w / MAP_ASPECT);
+    this.canvas.style.width = `${w}px`; this.canvas.style.height = `${h}px`;
   }
 
   setGeometry(zones: ZoneShape[], connections: ConnectionShape[]) { this.zones = zones; this.connections = connections; this.draw(); }
@@ -143,7 +161,9 @@ export class CampusMap {
       }
       if (e.type === 'amr') {
         ctx.font = '600 10px "DM Sans",system-ui,sans-serif'; ctx.fillStyle = e.id === this.selected ? '#fff' : '#bfe9df';
-        ctx.fillText(e.id.replace('amr_', 'AMR-'), px + 7, py - 6);
+        // The label goes to the left of the marker when it would run past the canvas edge (marker unchanged).
+        const label = e.id.replace('amr_', 'AMR-'), lw = ctx.measureText(label).width;
+        ctx.fillText(label, px + 7 + lw > w ? px - 7 - lw : px + 7, py - 6 < 10 ? py + 14 : py - 6);
       }
       if (e.id === this.selected) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(px, py, r + 4, 0, Math.PI * 2); ctx.stroke(); }
     }

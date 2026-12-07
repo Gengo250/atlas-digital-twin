@@ -30,7 +30,7 @@ export function mountOperation(root: HTMLElement, ctx: Context) {
       h('span', {}, h('i', { class: 'sw blocked' }), 'bloqueada'), h('span', {}, h('i', { class: 'sw stale' }), 'desatualizada'),
       h('span', {}, h('i', { class: 'ln visual' }), 'restrição visual'), h('span', {}, h('i', { class: 'ln sim' }), 'obstáculo da simulação'),
       h('span', {}, h('i', { class: 'ln manual' }), 'restrição manual'))));
-  const map = new CampusMap(mapBox);
+  const map = new CampusMap(mapBox, { fit: true });
   const status = h('div', { class: 'conn-line' }, 'Conectando…');
   const robots = h('div', { class: 'robot-list' });
   const restrictions = h('div', {});
@@ -42,6 +42,10 @@ export function mountOperation(root: HTMLElement, ctx: Context) {
     h('section', { class: 'panel' }, h('div', { class: 'panel-head' }, h('h2', {}, 'Percepção e ocupação')), perception, zones),
     h('section', { class: 'panel' }, h('div', { class: 'panel-head' }, h('h2', {}, 'Restrições do grafo'),
       ctx.can('restriction.write') ? h('button', { class: 'small', onclick: () => void closeDialog() }, '+ Restrição manual') : null), restrictions));
+  // The live operation fills the viewport below the top bar: map and side column get their own heights
+  // (the side column scrolls), so a long zone list never stretches the map (ops.css, "operation").
+  root.classList.add('fill');
+  root.parentElement?.classList.add('fill-viewport');
   root.append(h('div', { class: 'operation' }, mapBox, side));
 
   let state: WorldState | null = null;
@@ -128,18 +132,24 @@ export function mountOperation(root: HTMLElement, ctx: Context) {
       h('p', { class: 'muted small' }, mode === 'telemetry' ? 'Somente obstáculos conhecidos pela simulação fecham conexões.'
         : mode === 'visual' ? 'Somente a ocupação detectada pelas câmeras fecha conexões (obstáculos da simulação não são usados pelo planejador).'
           : 'Obstáculos da simulação e ocupação visual fecham conexões; cada restrição mantém sua fonte.'),
-      h('div', { class: 'kv' }, h('span', {}, 'Fontes de vídeo'), h('b', {}, (occ?.sources ?? []).map(src => `${src.id} (${statusText(src.status)})`).join(', ') || 'nenhuma')),
-      h('div', { class: 'kv' }, h('span', {}, 'Percepção'), h('b', {}, statusText(avail ?? 'unknown'))),
+      sourceBlock(occ?.sources ?? []),
+      h('div', { class: 'kv' }, h('span', {}, 'Percepção'), chip(avail ?? 'unknown')),
       h('div', { class: 'kv' }, h('span', {}, 'Zonas sem observação'), h('b', {}, String(occ?.unknown_zones ?? '—')))];
     });
     const notFree = (occ?.zones ?? []).filter(z => z.state !== 'FREE');
     // FREE only describes the part of a zone some camera sees: zones seen in part are listed as blind-spot risks.
     const partial = (occ?.zones ?? []).filter(z => z.state === 'FREE' && z.partial_coverage);
     const pct = (c: number | null | undefined) => (c === null || c === undefined ? '—' : `${num(c * 100, 0)}%`);
+    // Count of listed zones per state (presentation only: the states come from the Gateway as they are).
+    const byState = new Map<string, number>();
+    for (const z of notFree) byState.set(z.state, (byState.get(z.state) ?? 0) + 1);
     update(zones, JSON.stringify([(occ?.zones ?? []).length, notFree.map(z => [z.id, z.state, z.reason, z.sources, num(z.available_width_m)]),
       partial.map(z => [z.id, Math.round((z.coverage ?? 0) * 10)])]), () => [
+      notFree.length ? h('div', { class: 'zone-summary' }, h('span', { class: 'muted small' }, `Zonas fora de "livre" (${notFree.length}):`),
+        ...[...byState].map(([st, n]) => h('span', { class: 'zone-count' }, chip(st), h('b', {}, String(n))))) : null,
       notFree.length ? h('ul', { class: 'zone-list' }, ...notFree.map(z => h('li', {},
-        chip(z.state), h('b', {}, z.id), h('span', { class: 'muted' }, ` ${reasonPt(z.reason)} · ${(z.sources ?? []).join(', ')} · largura livre ${num(z.available_width_m)} m`))))
+        h('div', { class: 'zone-head' }, chip(z.state), h('b', {}, z.id)),
+        h('div', { class: 'muted small zone-detail' }, `${reasonPt(z.reason)} · ${(z.sources ?? []).join(', ')} · largura livre ${num(z.available_width_m)} m`))))
         : h('p', { class: 'muted small' }, `${(occ?.zones ?? []).length} zonas observadas, todas livres.`),
       ...(partial.length ? [h('p', { class: 'muted small', title: 'Livre só na parte vista pelas câmeras: um obstáculo no ponto cego não é detectado.' },
         `Cobertura parcial (livre só na parte visível): ${partial.slice(0, 8).map(z => `${z.id} ${pct(z.coverage)}`).join(', ')}${partial.length > 8 ? ` e mais ${partial.length - 8}` : ''}`)] : [])]);
@@ -166,6 +176,28 @@ export function mountOperation(root: HTMLElement, ctx: Context) {
         robot_id: r.id, path: (r.mission?.route?.path ?? r.path) as [number, number][], previous: (r.mission?.route?.previous_path ?? []) as [number, number][] })),
       cameras,
     });
+  }
+
+  // Video sources as compact badges grouped by kind (fixed / onboard / other), each coloured by its status
+  // with the status in words in its tooltip and accessible name, plus a count per status.
+  function sourceBlock(sources: { id: string; status: string }[]) {
+    if (!sources.length) return h('div', { class: 'kv' }, h('span', {}, 'Fontes de vídeo'), h('b', {}, 'nenhuma'));
+    const counts = new Map<string, number>();
+    for (const src of sources) counts.set(src.status, (counts.get(src.status) ?? 0) + 1);
+    const groups: [string, string, { id: string; status: string }[]][] = [['fixed:', 'Fixas', []], ['onboard:', 'Embarcadas', []], ['', 'Outras', []]];
+    for (const src of [...sources].sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }))) {
+      (groups.find(([prefix]) => prefix && src.id.startsWith(prefix)) ?? groups[2]!)[2].push(src);
+    }
+    return h('div', { class: 'op-sources' },
+      h('div', { class: 'op-sources-head' }, h('span', {}, 'Fontes de vídeo'),
+        h('span', { class: 'op-sources-counts' }, ...[...counts].map(([st, n]) => h('span', { class: 'zone-count' }, chip(st), h('b', {}, String(n)))))),
+      ...groups.filter(([, , list]) => list.length).map(([prefix, label, list]) => h('div', { class: 'op-source-group' },
+        h('span', { class: 'op-source-label' }, label),
+        h('div', { class: 'op-source-badges' }, ...list.map(src => {
+          const text = `${src.id} (${statusText(src.status)})`;
+          return h('span', { class: `op-source-badge ${src.status.toLowerCase()}`, title: text, 'aria-label': text },
+            h('i', { class: 'dot' }), prefix ? src.id.slice(prefix.length) : src.id);
+        })))));
   }
 
   function robotCard(e: WorldEntity, nav: RobotNavigation | undefined) {
@@ -195,5 +227,5 @@ export function mountOperation(root: HTMLElement, ctx: Context) {
     status.className = `conn-line ${st}`;
   });
   socket.start();
-  return () => socket.stop();
+  return () => { socket.stop(); root.classList.remove('fill'); root.parentElement?.classList.remove('fill-viewport'); };
 }
