@@ -13,6 +13,7 @@ import { createDemo, type Demo } from './demo/atlasDemo.js';
 import { boxDyn, drawPlacement } from './rig/atlasRig.js';
 import { rosToGl } from './coords';
 import { VisionView } from './vision/VisionView';
+import { CoverageOverlay, type CoverageSet } from './coverage/CoverageOverlay';
 import type { WorldEvent, WorldState } from '../core/types/world-state';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -37,6 +38,7 @@ const show: Record<string, boolean> = { roof: false, racks: true, vehicles: true
 /** Upper building walls: presentation only (scene.ts, wallVisibility); the plinth is always drawn. */
 let walls: WallMode = 'auto', wallsShown: Record<string, boolean> = {};
 let vision: VisionView | null = null;
+let coverage: CoverageOverlay | null = null;
 let night = 0, scene: CampusScene, live: LiveWorld | null = null, liveScene: LiveScene | null = null, demo: Demo | null = null;
 let tool: string | null = null, lastTool = 'cone', hover: { x: number; z: number; ok: boolean } | null = null;
 let selectedId: string | null = null, following = false, active = true, speed = 1;
@@ -603,6 +605,7 @@ function render(now: number) {
     boxDyn(batch, x - dx * .25, y, z - dz * .25, .34, .2, .22, c.id === selectedCamera ? '#ffd07e' : '#c79bff', c.yaw, .5);
     boxDyn(batch, x - dx * .04, y - .02, z - dz * .04, .08, .14, .14, '#1b2129', c.yaw, 0);
   }
+  coverage?.draw(batch);
   if (mode === 'live' && tool && hover) drawPlacement(batch, hover, scene.obstacle_catalogue[tool]!.length, scene.obstacle_catalogue[tool]!.width);
   renderer.uploadDynamic(batch);
   const target = viewTarget(); targetViewport = target.viewport;
@@ -715,7 +718,7 @@ function onboardButton() {
 function publishMetrics() {
   const sorted = [...frameTimes].sort((a, b) => a - b), p95 = sorted[Math.floor(sorted.length * .95)] ?? 0;
   const info = renderer.renderer.info;
-  const metrics = { mode, fps, frame_ms_p95: p95, fps_cap: FPS_CAP, pixel_ratio: ratio, draw_calls: info.render.calls, triangles: info.render.triangles,
+  const metrics = { mode, fps, coverage: coverage?.metrics() ?? null, frame_ms_p95: p95, fps_cap: FPS_CAP, pixel_ratio: ratio, draw_calls: info.render.calls, triangles: info.render.triangles,
     static_instances: instancesStatic, dynamic_instances: batch.total, walls, walls_shown: Object.keys(wallsShown).filter(k => wallsShown[k]), connection: live?.connection ?? null, ws_hz: live?.receivedHz ?? null,
     ws_latency_ms: live?.latencyMs ?? null, sim_status: live?.latest?.simulation.status ?? null, rtf: live?.latest?.simulation.real_time_factor ?? null,
     entities: mode === 'live' ? lastEntities.length : (demo ? demo.workers.length + demo.robots.length + demo.forklifts.length : 0),
@@ -743,7 +746,12 @@ async function boot() {
     stage = stageRect(); window.addEventListener('resize', () => { stage = stageRect(); });
     camera.setView(scene.views.overview!); camera.state.yaw = camera.desired.yaw; camera.state.pitch = camera.desired.pitch;
     camera.state.distance = camera.desired.distance; camera.state.target = [...camera.desired.target];
-    if (mode === 'live') { startLive(); vision = new VisionView(PERCEPTION, document.body); } else startDemo();
+    if (mode === 'live') {
+      startLive(); vision = new VisionView(PERCEPTION, document.body);
+      coverage = new CoverageOverlay(PERCEPTION, $('#coverageLegend'));
+      $<HTMLInputElement>('#coverageToggle').onchange = e => { const on = (e.target as HTMLInputElement).checked; void coverage!.setEnabled(on); toast(on ? 'Cobertura das câmeras exibida (estimativa geométrica)' : 'Cobertura das câmeras oculta'); };
+      $('#coverageLegend').onclick = e => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-cov]'); if (b) coverage!.setSet(b.dataset.cov as CoverageSet); };
+    } else startDemo();
     document.body.dataset.ready = 'true';
     $('#busy').style.opacity = '0'; setTimeout(() => $('#busy').remove(), 780);
     requestAnimationFrame(render);

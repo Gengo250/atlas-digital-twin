@@ -4,7 +4,8 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Phase 14 end-to-end flow (30 steps) on the LIVE stack: lite runtime (3 AMRs, Nav2, Gateway with the
-// operational database and object store), perception service with fixed:cam_06, and the web dev server.
+// operational database and object store), perception service (atlas.sh perception: every camera registered, CAM-06
+// running inference in the standard profile), and the web dev server.
 // Users: the development accounts of `ops.cli seed-dev` (admin / operador / visualizador); their passwords
 // are read from ATLAS_E2E_CREDENTIALS (JSON file, default <repo>/.dev-credentials.json) and never printed.
 // Set ATLAS_E2E_EVIDENCE_DIR to run; a screenshot per step and report.json go there.
@@ -108,10 +109,13 @@ test('LIVE: operations console end-to-end (30 steps)', async ({ page }) => {
     });
     await stepDo(page, 'cameras: fixed camera stream with calibration', async () => {
       await tab(page, 'Câmeras');
-      await page.locator('.source-pick', { hasText: 'cam_06' }).first().click();
-      await expect(page.locator('.camera-banner')).toBeHidden({ timeout: 60000 });
-      await expect(page.locator('.camera-info')).toContainText('válida', { timeout: 20000 });
-      const w = await page.locator('canvas.camera-canvas').evaluate(c => (c as HTMLCanvasElement).width);
+      // Phase 15 console: catalogue cards, one tile per shown camera (its data attributes describe the drawn frame).
+      await page.locator('.source-card[data-source="fixed:cam_06"] .source-pick').click();
+      const tile = page.locator('#camera-grid .tile[data-source="fixed:cam_06"]');
+      await expect(tile).toHaveAttribute('data-frame-source', 'fixed:cam_06', { timeout: 60000 });
+      await expect(tile).toHaveAttribute('data-ran', 'true', { timeout: 60000 });
+      await expect(page.locator('#camera-details [data-role="calibration"]')).toContainText('válida', { timeout: 20000 });
+      const w = await tile.locator('canvas.tile-canvas').evaluate(c => (c as HTMLCanvasElement).width);
       expect(w).toBeGreaterThan(0);
       return `frame width ${w}`;
     });

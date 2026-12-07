@@ -24,9 +24,24 @@ const say = (text: string) => { status.textContent = text; };
 interface Job { type: 'render' | 'capture'; job_id: number; robot_id?: string; camera_id?: string; width: number; height: number; night?: boolean; ids?: boolean;
   dt?: number; state?: CaptureState }
 
+/** The scene from the Gateway, retried until it answers (Phase 15, startup order C: the perception service, which
+ * launches this page, may start before the Gateway; the page used to fail once and stay dead). */
+async function loadScene(): Promise<CampusScene> {
+  if (!gateway) return fetchScene(params.get('scene') ?? '/scene/atlas_campus.scene.json');
+  for (let attempt = 1; ; attempt++) {
+    try { return await fetchScene(`${gateway}/api/v1/world/scene`, undefined, token); }
+    catch (error) {
+      say(`waiting for the Gateway scene (attempt ${attempt}): ${(error as Error).message}`);
+      await new Promise(r => setTimeout(r, Math.min(10000, 1000 * attempt)));
+    }
+  }
+}
+/** Start over (new scene, new channel) a little later: the supervising service expects a connected worker. */
+const restart = (why: string) => { say(`${why}: restarting`); setTimeout(() => location.reload(), 2000); };
+
 async function boot() {
   if (!channelUrl) throw new Error('missing channel parameter');
-  const scene: CampusScene = gateway ? await fetchScene(`${gateway}/api/v1/world/scene`, undefined, token) : await fetchScene(params.get('scene') ?? '/scene/atlas_campus.scene.json');
+  const scene: CampusScene = await loadScene();
   const mount: MountedCamera = (await (await fetch('/robots/amr.cameras.json', { cache: 'no-cache' })).json()).cameras[0];
   const canvas = document.getElementById('gl') as HTMLCanvasElement;
   const capture = new CaptureRenderer(canvas, scene, mount);
@@ -54,7 +69,8 @@ async function boot() {
       static_instances: capture.staticInstanceCount, user_agent: navigator.userAgent }));
     say(`ready · ${webgl}`);
   };
-  socket.onclose = () => say('channel closed');
+  socket.onclose = event => restart(`channel closed (${event.code})`);
+  let sceneMismatch = 0;
   socket.onmessage = event => {
     let job: Job | null = null;
     try {
@@ -68,8 +84,12 @@ async function boot() {
         if (!live || !s) throw new Error('no world state from the Gateway yet');
         if (live.connection !== 'connected' || s.simulation.availability !== 'online' || s.simulation.sim_time === null)
           throw new Error(`backend world state not online (${live.connection}, ${s.simulation.availability})`);
-        if (s.simulation.scene_sha256 && s.simulation.scene_sha256 !== scene.metadata.scene_sha256)
+        if (s.simulation.scene_sha256 && s.simulation.scene_sha256 !== scene.metadata.scene_sha256) {
+          // The engine was restarted with another scene: reload it (after a few refusals, not on a transient state).
+          if (++sceneMismatch === 5) restart('engine scene changed');
           throw new Error('engine scene differs from the loaded scene geometry');
+        }
+        sceneMismatch = 0;
         state = { entities: s.entities as CaptureState['entities'], obstacles: s.obstacles as CaptureState['obstacles'], sim_time: s.simulation.sim_time };
         meta = { world_sequence: s.sequence, world_session: s.session_id, engine_session: s.simulation.engine_session_id,
           world_timestamp: s.timestamp, server_wall_time: s.server_wall_time };
@@ -89,4 +109,4 @@ async function boot() {
   };
 }
 
-boot().catch(error => { say(`failed: ${(error as Error).message}`); console.error(error); });
+boot().catch(error => { console.error(error); restart(`failed: ${(error as Error).message}`); });

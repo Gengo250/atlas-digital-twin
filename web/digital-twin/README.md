@@ -31,3 +31,21 @@ the Gateway's HttpOnly session cookie; permissions follow the user's role. `inde
 `shared/schemas/world-state.v1.schema.json`. After a contract change run `npm run generate:types` and
 `npm run build`, then restart the perception service; the worker loads `dist/`. Browser E2E (30 steps):
 `infrastructure/atlas.sh e2e`. User guide: `docs/digital-twin/USER_GUIDE.md`.
+
+### Phase 15: camera management and AMR vision
+
+- `src/ops/cameraState.ts`: the camera catalogue and frame contract of the perception service (types matching
+  `GET :8100/api/v1/perception/sources` and the WebSocket frame header) and the pure functions every view uses —
+  connection vs inference state, `inferenceRan` (raw frames never get boxes), staleness (three periods of the source's
+  rate, at least 2.5 s), overlay state (`active` / `inactive` / `none`), FPS shown only while frames are current, the
+  inference button label from the backend state, layouts and per-tile stream quality, letterboxing.
+- `src/ops/views/cameras.ts` + `cameraTile.ts`: grouped catalogue with thumbnails, grid layouts (1, 2, 2 × 2, 3 × 3,
+  free; stored in `localStorage` `atlas.cameras.layout.v1`), one WebSocket per tile with its own quality / rate /
+  on-demand inference, details panel and ADMIN settings (`PUT /api/v1/config/sources/{id}/settings`). Each tile and
+  the 3D twin's vision panel expose what they drew as `data-*` attributes (frame source, frame id, `ran`, stale,
+  detection count and labels), read by the browser tests.
+- `src/atlas/vision/VisionView.ts`: the 3D twin's onboard-camera vision (any of the three AMRs), drawing boxes only on
+  processed frames and greying them when the frame is stale.
+- `src/atlas/coverage/CoverageOverlay.ts`: camera coverage overlay of the 3D twin (toggle **Cobertura das câmeras**).
+- Tests: `test/cameras.test.ts` (unit); LIVE `test/phase15_cameras.browser.ts` (A–H) and
+  `test/phase15_operations.browser.ts` (I–L, after a restart), with `ATLAS_P15_EVIDENCE_DIR=<dir>`.
