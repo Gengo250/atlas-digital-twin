@@ -1,5 +1,6 @@
 # Live perception service (scripts/serve_perception.py) and the evaluation operating point.
-model_path: runs/results/latest/checkpoints/best.pt   # 'latest' = newest run directory
+model_path: runs/results/2026-12-06_001/checkpoints/best.pt   # B2 (validated 2026-12-06; registry yolo26n:b2-2026-12-06). Explicit:
+                                                             # a new run is activated only after evaluation (model registry), never by "latest"; A = 2026-11-14_001 (rollback)
 confidence_threshold: 0.35
 iou_threshold: 0.7
 image_size: 640
@@ -21,3 +22,11 @@ browser: auto                    # camera render worker: nvidia (headless on the
 jpeg_quality: 85                 # processed frames sent to the browser
 ros: {enabled: true}             # publish sensor_msgs/Image, CameraInfo and vision_msgs/Detection2DArray when rclpy is available
 allowed_origins: [http://localhost:5173, http://127.0.0.1:5173]
+# Sources (configs/sources.yaml ids, 'onboard' = every AMR's onboard camera). Fixed cameras render at 1280x720
+# and run the detector at their own image_size (configs/sources.yaml: 960); onboard cameras use capture + image_size above.
+sources: onboard,fixed:cam_06
+sources_file: configs/sources.yaml
+fixed_capture: {width: 1280, height: 720}
+fixed_max_range_m: 35
+onboard_max_range_m: 15
+report_to_gateway: true          # observation batches + source status to the Gateway (service token)

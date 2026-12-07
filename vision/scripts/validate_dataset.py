@@ -87,13 +87,26 @@ def main():
     records = [json.loads(line) for line in (data/'metadata/frames.jsonl').read_text().splitlines() if line.strip()]
     generation = json.loads((data/'metadata/generation.json').read_text())
     by_image = {r['image']: r for r in records}
+    # Fixed-camera datasets (generate_fixed_dataset.py) label from the renderer's instance ids in memory and
+    # do not store masks: the mask ↔ label equality check is then not available (reported as a warning).
+    has_masks = all('mask' in r for r in records)
+    # Fixed cameras see the same static background in every session: pixel near-duplicates across splits are
+    # expected and say nothing about leakage. For them leakage is checked on the labelled object layout
+    # (camera + classes + boxes rounded to 2 % of the image) instead of the dHash of the pixels.
+    fixed = bool(records) and all((r.get('camera') or {}).get('kind') == 'fixed' for r in records)
+    layouts = collections.defaultdict(set)
+    if fixed:
+        warnings.append('fixed-camera dataset: near-duplicates checked on labelled object layouts, not on pixels')
+    if not has_masks:
+        warnings.append('instance masks not stored: label ↔ mask equality not checked')
     # ------------------------------------------------------------ files and pairing
     for split in SPLITS:
         images = {p.stem for p in (data/'images'/split).glob('*.jpg')}
         labels = {p.stem for p in (data/'labels'/split).glob('*.txt')}
         masks = {p.stem for p in (data/'masks'/split).glob('*.png')}
         listed = {Path(r['image']).stem for r in records if r['split'] == split}
-        for name, other in (('label', labels), ('mask', masks), ('metadata record', listed)):
+        for name, other in (('label', labels), ('mask', masks), ('metadata record', listed)) if has_masks else \
+                (('label', labels), ('metadata record', listed)):
             for missing in sorted(images-other):
                 errors.append(f'{split}/{missing}: image without {name}')
             for missing in sorted(other-images):
@@ -116,6 +129,8 @@ def main():
         exact[hashlib.sha256(image_path.read_bytes()).hexdigest()].append(r['image'])
         if float(cv2.cvtColor(image, cv2.COLOR_BGR2GRAY).std()) < min_gray_std-.5:
             uniform.append(r['image'])      # dHash of a nearly uniform image is noise: not hashed
+        elif fixed:
+            pass
         else:
             hashes[split].append((dhash(image), r['image'], r['session']))
         lines = [ln for ln in (data/r['label']).read_text().splitlines() if ln.strip()]
@@ -123,11 +138,11 @@ def main():
             empty[split] += 1
         if len(lines) != len(r['objects']):
             errors.append(f"{r['label']}: {len(lines)} lines but {len(r['objects'])} labelled objects in metadata")
-        mask = cv2.imread(str(data/r['mask']), cv2.IMREAD_UNCHANGED)
-        if mask is None or mask.shape != (h, w):
+        mask = cv2.imread(str(data/r['mask']), cv2.IMREAD_UNCHANGED) if has_masks else None
+        if has_masks and (mask is None or mask.shape != (h, w)):
             errors.append(f"{r['mask']}: unreadable instance mask")
             continue
-        codes = {i['id']: i['code'] for i in r['instances']}
+        codes = {i['id']: i['code'] for i in r.get('instances', ())}
         for line, o in zip(lines, r['objects']):
             parts = line.split()
             if len(parts) != 5:
@@ -144,15 +159,23 @@ def main():
             if cls != o['class_id'] or names[cls] != o['kind']:
                 errors.append(f"{r['label']}: class {cls} does not match metadata kind {o['kind']}")
             # The label must be exactly the visible extent of that instance in the saved mask.
-            rows, cols = np.nonzero(mask == codes.get(o['id'], -1))
-            if not len(rows):
-                errors.append(f"{r['label']}: instance {o['id']} has no pixels in the mask")
-                continue
-            x0, y0, x1, y1 = cols.min(), rows.min(), cols.max()+1, rows.max()+1
-            expected = ((x0+x1)/2/w, (y0+y1)/2/h, (x1-x0)/w, (y1-y0)/h)
-            if max(abs(u-v) for u, v in zip((cx, cy, bw, bh), expected)) > 2e-6:
-                errors.append(f"{r['label']}: label {line!r} differs from the mask box {expected}")
+            if has_masks:
+                rows, cols = np.nonzero(mask == codes.get(o['id'], -1))
+                if not len(rows):
+                    errors.append(f"{r['label']}: instance {o['id']} has no pixels in the mask")
+                    continue
+                x0, y0, x1, y1 = cols.min(), rows.min(), cols.max()+1, rows.max()+1
+                expected = ((x0+x1)/2/w, (y0+y1)/2/h, (x1-x0)/w, (y1-y0)/h)
+                if max(abs(u-v) for u, v in zip((cx, cy, bw, bh), expected)) > 2e-6:
+                    errors.append(f"{r['label']}: label {line!r} differs from the mask box {expected}")
+            elif 'bbox_xyxy' in o:
+                x0, y0, x1, y1 = o['bbox_xyxy']
+                expected = ((x0+x1)/2/w, (y0+y1)/2/h, (x1-x0)/w, (y1-y0)/h)
+                if max(abs(u-v) for u, v in zip((cx, cy, bw, bh), expected)) > 1e-4:
+                    errors.append(f"{r['label']}: label {line!r} differs from the metadata box {expected}")
             class_counts[split][names[cls]] += 1
+            if fixed:
+                r.setdefault('_layout', []).append((cls, round(cx/.02), round(cy/.02), round(bw/.02), round(bh/.02)))
             sizes.append((names[cls], bw*w, bh*h, o.get('distance_m')))
             if o['truncated'] or o['fill'] < .35 or o['pixels'] < 150:
                 difficult.append((r, o))
@@ -170,6 +193,18 @@ def main():
                 errors.append(f'sessions shared by {s} and {t}: {sorted(sessions[s] & sessions[t])[:10]}')
     near = collections.Counter()
     near_examples = []
+    if fixed:
+        for r in records:
+            if r.get('_layout'):
+                layouts[(r['camera_id'], tuple(sorted(r['_layout'])))].add((r['split'], r['image']))
+        for key, members in layouts.items():
+            splits = {m[0] for m in members}
+            if len(splits) > 1:
+                near['cross_split'] += 1
+                if len(near_examples) < 20:
+                    near_examples.append(sorted(m[1] for m in members)[:2]+[0])
+            elif len(members) > 1:
+                near['within_split'] += 1
     pool = [(hv, img, sess, s) for s in SPLITS for hv, img, sess in hashes[s]]
     values = np.array([hv for hv, *_ in pool], dtype=np.uint64)
     for i, (hv, img, sess, s) in enumerate(pool):

@@ -222,7 +222,9 @@
             "initial",
             "resume",
             "obstacle",
-            "navigation_failed"
+            "navigation_failed",
+            "visual_occupancy",
+            "manual"
           ],
           "title": "Reason",
           "type": "string"
@@ -331,6 +333,39 @@
           },
           "maxItems": 64,
           "title": "Blocking Obstacles",
+          "type": "array"
+        },
+        "restriction_sources": {
+          "default": [],
+          "items": {
+            "enum": [
+              "SIMULATION_OBSTACLE",
+              "VISUAL_OCCUPANCY",
+              "MANUAL_RESTRICTION"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Restriction Sources",
+          "type": "array"
+        },
+        "previous_path": {
+          "default": [],
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 256,
+          "title": "Previous Path",
           "type": "array"
         }
       },

@@ -1,6 +1,15 @@
-"""Deterministic clocks and lifecycle doubles; ROS messages remain real types."""
+"""Deterministic clocks and lifecycle doubles; ROS messages remain real types.
+
+The legacy API tests exercise the telemetry/command contract without the operational layer's authentication
+(TWIN_AUTH_MODE=disabled, no database); authentication and RBAC have their own tests (test_ops_*.py)."""
 from datetime import datetime, timezone
+import os
 import pytest
+
+os.environ.setdefault('TWIN_AUTH_MODE', 'disabled')
+for _key in ('TWIN_DATABASE_URL', 'TWIN_OBJECT_STORE_ENDPOINT'):
+    os.environ.pop(_key, None)
+os.environ.setdefault('TWIN_LOG_FORMAT', 'text')
 from nav_msgs.msg import Odometry
 from digital_twin_gateway.config import Settings
 from digital_twin_gateway.state.state_manager import StateManager

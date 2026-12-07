@@ -17,15 +17,16 @@ import { LiveWorld } from '../atlas/live/LiveWorld';
 const params = new URLSearchParams(location.search);
 const channelUrl = params.get('channel');
 const gateway = params.get('gateway');
+const token = params.get('token');   // service token (local headless worker started by the perception service)
 const status = document.getElementById('status')!;
 const say = (text: string) => { status.textContent = text; };
 
-interface Job { type: 'render' | 'capture'; job_id: number; robot_id: string; width: number; height: number; night?: boolean; ids?: boolean;
+interface Job { type: 'render' | 'capture'; job_id: number; robot_id?: string; camera_id?: string; width: number; height: number; night?: boolean; ids?: boolean;
   dt?: number; state?: CaptureState }
 
 async function boot() {
   if (!channelUrl) throw new Error('missing channel parameter');
-  const scene: CampusScene = gateway ? await fetchScene(`${gateway}/api/v1/world/scene`) : await fetchScene(params.get('scene') ?? '/scene/atlas_campus.scene.json');
+  const scene: CampusScene = gateway ? await fetchScene(`${gateway}/api/v1/world/scene`, undefined, token) : await fetchScene(params.get('scene') ?? '/scene/atlas_campus.scene.json');
   const mount: MountedCamera = (await (await fetch('/robots/amr.cameras.json', { cache: 'no-cache' })).json()).cameras[0];
   const canvas = document.getElementById('gl') as HTMLCanvasElement;
   const capture = new CaptureRenderer(canvas, scene, mount);
@@ -33,7 +34,10 @@ async function boot() {
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const webgl = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER));
   let live: LiveWorld | null = null;
-  if (gateway) { live = new LiveWorld(gateway, `${gateway.replace(/^http/, 'ws')}/ws/v1/world?protocol_version=1.0`); live.start(); }
+  if (gateway) {
+    const auth = token ? `&token=${encodeURIComponent(token)}` : '';
+    live = new LiveWorld(gateway, `${gateway.replace(/^http/, 'ws')}/ws/v1/world?protocol_version=1.0${auth}`); live.start();
+  }
   let lastSim: number | null = null;
   const socket = new WebSocket(channelUrl);
   socket.binaryType = 'arraybuffer';
@@ -44,7 +48,7 @@ async function boot() {
     let offset = 4 + head.length; for (const b of buffers) { out.set(b, offset); offset += b.length; }
     socket.send(out);
   };
-  const fail = (job: Job | null, reason: string) => socket.send(JSON.stringify({ type: 'error', job_id: job?.job_id ?? null, robot_id: job?.robot_id ?? null, reason }));
+  const fail = (job: Job | null, reason: string) => socket.send(JSON.stringify({ type: 'error', job_id: job?.job_id ?? null, robot_id: job?.robot_id ?? null, camera_id: job?.camera_id ?? null, reason }));
   socket.onopen = () => {
     socket.send(JSON.stringify({ type: 'hello', webgl, mode: gateway ? 'live' : 'jobs', scene_sha256: scene.metadata.scene_sha256,
       static_instances: capture.staticInstanceCount, user_agent: navigator.userAgent }));
@@ -72,8 +76,11 @@ async function boot() {
       } else return;
       const dt = job.dt ?? (lastSim === null ? 0 : Math.max(0, Math.min(.5, state.sim_time - lastSim)));
       lastSim = state.sim_time;
-      const frame = capture.capture(state, job.robot_id, { width: job.width, height: job.height, night: !!job.night, ids: !!job.ids, dt });
-      reply({ type: 'frame', job_id: job.job_id, robot_id: job.robot_id, sim_time: state.sim_time, width: frame.width, height: frame.height,
+      const options = { width: job.width, height: job.height, night: !!job.night, ids: !!job.ids, dt };
+      if (!job.robot_id && !job.camera_id) throw new Error('job names neither robot_id nor camera_id');
+      // A fixed industrial camera (camera_id) or a robot's onboard camera (robot_id).
+      const frame = job.camera_id ? capture.captureFixed(state, job.camera_id, options) : capture.capture(state, job.robot_id!, options);
+      reply({ type: 'frame', job_id: job.job_id, robot_id: job.robot_id ?? null, camera_id: job.camera_id ?? null, source_id: job.camera_id ?? job.robot_id, sim_time: state.sim_time, width: frame.width, height: frame.height,
         rows: 'bottom_up', has_ids: !!frame.ids, instances: frame.instances, camera: frame.camera, base: frame.base,
         render_ms: frame.render_ms, scene_sha256: scene.metadata.scene_sha256, ...meta }, frame.rgb, ...(frame.ids ? [frame.ids] : []));
     } catch (error) {

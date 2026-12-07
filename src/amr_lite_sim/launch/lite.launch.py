@@ -34,7 +34,7 @@ def setup(context):
     actions.append(Node(package='amr_lite_sim', executable='lite_sim', output='screen', on_exit=Shutdown(reason='lite_sim exited'),
                         parameters=[{'profile': value('profile'), 'real_time_factor': float(value('real_time_factor')),
                                      'scene_file': value('scene_file'), 'lidar_noise_stddev': float(value('lidar_noise_stddev')),
-                                     'robots': ','.join(robots)}]))
+                                     'robots': ','.join(robots), 'battery_initial': value('battery_initial')}]))
     return actions
 
 
@@ -47,5 +47,7 @@ def generate_launch_description():
         DeclareLaunchArgument('lidar_noise_stddev', default_value='0.0'),
         DeclareLaunchArgument('robots', default_value='all',
                               description="'all' (every active spawn) or comma-separated ids, e.g. amr_01"),
+        DeclareLaunchArgument('battery_initial', default_value='',
+                              description="per-robot initial state of charge, e.g. 'amr_01:80,amr_02:15' (others: 90 %)"),
         OpaqueFunction(function=setup),
     ])

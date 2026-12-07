@@ -163,3 +163,107 @@ def test_silence_after_motion_or_without_publisher_is_a_failure():
     g,t=fixture();g.nav_topic='/nav_cmd_vel'
     g.command.twist.linear.x=0.;g.received.pop('command')             # zero, but the publisher is gone
     assert CommandGuard.check(g,t,10.)=='Missing or stale command'
+
+
+def test_declared_engine_pause_holds_zero_without_latching_but_undeclared_stall_still_latches(monkeypatch):
+    """Regression (scenario engine_pause, 2026-12-07): a pause requested through /lite_sim/set_paused stopped the clock
+    while the robot moved; the guard latched it as clock loss ('restart navigation') and the robot never moved again
+    after the resume. A declared pause is held with zero commands; an undeclared stall or a clock reset still latch."""
+    import rclpy
+    monkeypatch.setenv("GZ_PARTITION", "navigation_unit_test")
+    rclpy.init()
+    guard=CommandGuard()
+    messages=[];pauses=[]
+    try:
+        guard.publisher=SimpleNamespace(publish=messages.append)
+        guard.emergency_pause=lambda wall:pauses.append(wall)
+        guard.command=TwistStamped();guard.command.twist.linear.x=.4
+        guard.check=lambda wall,sim:'ready'
+        guard.tick();assert messages[-1].twist.linear.x==.4                     # moving
+        guard.engine_event(SimpleNamespace(kind='paused'))
+        guard.check=lambda wall,sim:'Simulation clock stopped or reset'
+        for _ in range(3):
+            guard.tick()
+        assert not guard.emergency_latched and not pauses and messages[-1].twist.linear.x==0.
+        guard.engine_event(SimpleNamespace(kind='resumed'))
+        guard.tick();assert not guard.emergency_latched                          # clock not flowing yet: grace
+        guard.check=lambda wall,sim:'ready'
+        guard.tick();assert messages[-1].twist.linear.x==.4                     # resumes under every check
+        guard.declared_until=0.
+        guard.check=lambda wall,sim:'Simulation clock stopped or reset'         # undeclared stall while moving
+        guard.tick();assert guard.emergency_latched and pauses and messages[-1].twist.linear.x==0.
+    finally:
+        guard.destroy_node();rclpy.shutdown()
+
+
+def test_clock_reset_latches_even_during_a_declared_pause(monkeypatch):
+    import rclpy
+    monkeypatch.setenv("GZ_PARTITION", "navigation_unit_test")
+    rclpy.init()
+    guard=CommandGuard()
+    try:
+        guard.publisher=SimpleNamespace(publish=lambda m:None)
+        guard.emergency_pause=lambda wall:None
+        guard.command=TwistStamped()
+        guard.engine_event(SimpleNamespace(kind='paused'))
+        guard.check=lambda wall,sim:'Simulation clock reset'
+        guard.tick();assert guard.emergency_latched
+    finally:
+        guard.destroy_node();rclpy.shutdown()
+
+
+def test_events_executor_guard_keeps_its_wall_timer_and_gets_the_engine_pause_acknowledgement():
+    """P13.3: the guard process runs under rclpy's EventsExecutor. With real topics and a fake lite engine (its /clock,
+    /lite_sim/events and /lite_sim/set_paused): the wall-clock timer keeps publishing zero while the simulation
+    clock is frozen, a declared pause does not latch, and a clock reset latches and is paused through the service
+    with the engine's acknowledgement (the response future completes under this executor)."""
+    import threading
+    import rclpy
+    from rclpy.executors import SingleThreadedExecutor
+    from rosgraph_msgs.msg import Clock
+    from std_srvs.srv import SetBool
+    from amr_lite_interfaces.msg import SimEvent
+    from amr_navigation.command_guard import make_executor
+    from rclpy.qos import QoSProfile,ReliabilityPolicy
+    context=rclpy.Context();rclpy.init(context=context,args=['--ros-args','-p','simulation_backend:=lite'])
+    rclpy.init(args=['--ros-args','-p','simulation_backend:=lite'])
+    guard=CommandGuard()
+    executor,name=make_executor();executor.add_node(guard)
+    engine=rclpy.create_node('fake_lite_engine',context=context)
+    engine_executor=SingleThreadedExecutor(context=context);engine_executor.add_node(engine)
+    pauses,zeros=[],[]
+    def set_paused(request,response):
+        pauses.append(request.data);response.success=True;return response
+    engine.create_service(SetBool,'/lite_sim/set_paused',set_paused)
+    clock=engine.create_publisher(Clock,'/clock',10)
+    events=engine.create_publisher(SimEvent,'/lite_sim/events',QoSProfile(depth=50,reliability=ReliabilityPolicy.RELIABLE))
+    engine.create_subscription(TwistStamped,'/cmd_vel',lambda m:zeros.append((time.monotonic(),m.twist.linear.x)),10)
+    threads=[threading.Thread(target=e.spin,daemon=True) for e in (executor,engine_executor)]
+    for t in threads:t.start()
+    def publish_clock(sim):
+        m=Clock();m.clock.sec=int(sim);m.clock.nanosec=int((sim%1)*1e9);clock.publish(m)
+    def wait_for(condition,timeout=5.):
+        end=time.monotonic()+timeout
+        while time.monotonic()<end and not condition():time.sleep(.02)
+        return condition()
+    try:
+        assert name=='events'
+        sim=10.
+        for _ in range(100):
+            sim+=.01;publish_clock(sim);time.sleep(.01)
+        assert wait_for(lambda:abs(guard.get_clock().now().nanoseconds/1e9-sim)<.05)    # sim time arrives
+        e=SimEvent();e.kind='paused';events.publish(e)
+        assert wait_for(lambda:guard.declared_pause)
+        frozen=time.monotonic();time.sleep(1.6)                                          # clock frozen > 1 s
+        held=[x for t,x in zeros if t>frozen]
+        assert len(held)>=20 and all(x==0. for x in held)                               # wall timer: ~20 Hz zeros
+        assert guard.reason=='Simulation paused on request: holding zero command' and not guard.emergency_latched and not pauses
+        publish_clock(sim-5.)                                                            # clock reset
+        assert wait_for(lambda:guard.pause_acknowledged)
+        assert guard.emergency_latched and pauses and all(pauses)
+        after=time.monotonic();time.sleep(.3)
+        assert all(x==0. for t,x in zeros if t>after) and any(t>after for t,_ in zeros)
+    finally:
+        executor.shutdown(timeout_sec=1.);engine_executor.shutdown(timeout_sec=1.)
+        guard.destroy_node();engine.destroy_node()
+        rclpy.shutdown();rclpy.shutdown(context=context)

@@ -138,3 +138,30 @@ Outputs per robot, all carrying robot id, frame id, simulation stamp, image size
 
 The perception service never touches the engine or Nav2; with it stopped or `enabled: false` the
 twin runs exactly as before.
+
+## MVP additions (phases 9 and 13)
+
+Design and measurements: [PHASE_9_PERCEPTION_INTEGRATION.md](../docs/digital-twin/PHASE_9_PERCEPTION_INTEGRATION.md),
+[PHASE_13_STABILITY_VALIDATION.md](../docs/digital-twin/PHASE_13_STABILITY_VALIDATION.md).
+
+- Sources (`configs/sources.yaml`, `atlas_vision/sources.py`): rendered fixed industrial cameras (`fixed:cam_01..08`,
+  1280×720, 5 FPS, inference at 960), onboard cameras (`onboard:<robot>`), and physical OpenCV sources (USB, file,
+  RTSP; disabled until configured, never with credentials in the file). `--sources`, `--robots` select them;
+  `/api/v1/perception/sources/{id}/enable|disable` for operators, `/fail|restore` (fault injection, development and
+  scenario runs only).
+- Per frame: model → ByteTrack (`atlas_vision/tracking.py`, ids `<source>:<session>:<n>`, reset when the simulation
+  session changes) → ground projection with σ and rejection reasons (`projection.py`) → zone coverage
+  (`coverage.py`) → observation batch to the Gateway (`POST /api/v1/perception/observations`, service token).
+- Calibration: simulated cameras from the renderer; physical cameras with `scripts/calibrate_camera.py`
+  (intrinsics from a checkerboard, floor pose with `solvePnP`), versioned in `calibrations/<source>/`.
+- Fixed-camera dataset and Experiment B2: `scripts/generate_fixed_dataset.py`, `scripts/curate_fixed_dataset.py`,
+  `configs/dataset_fixed_b2.yaml`, `configs/train_fixed_b2.yaml`. Experiment A (original COCO model, compatible
+  classes only): `scripts/evaluate_pretrained.py`. Blockage events: `scripts/evaluate_blockage_events.py`.
+- Real data for Experiment C (no data exists yet; BLOCKED): `scripts/real_dataset.py capture | import | build`
+  (session split, leakage refusal, `configs/dataset_real.yaml`). Data stays under `data/` (git-ignored).
+- Resource use: `atlas.sh perception` exports `OMP_NUM_THREADS=2` (`ATLAS_PERCEPTION_OMP_THREADS`). With one OpenMP
+  thread per core the service took 3.5 cores for 4 sources and slowed the simulation to RTF 0.8.
+- Active model: `configs/inference.yaml` (`model_path`, B2 = run 2026-12-06_001); activation and rollback through
+  the Gateway's model registry.
+
+Tests: `uv run python -m pytest -q tests` (with ROS sourced): perception pieces, pipeline, real-data tooling.

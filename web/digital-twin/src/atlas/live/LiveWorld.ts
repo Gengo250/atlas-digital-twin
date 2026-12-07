@@ -61,7 +61,10 @@ export class LiveWorld {
         catch (error) { this.fail(`Telemetria inválida: ${(error as Error).message.slice(0, 120)}`); }
       };
       socket.onerror = () => this.fail('Falha de conexão com o Gateway');
-      socket.onclose = () => this.fail('Gateway desconectado');
+      // 4401: the Gateway requires a session (HttpOnly cookie from the operations console login).
+      socket.onclose = event => this.fail(event.code === 4401
+        ? 'Sessão não autenticada: entre pelo Console de operações (ops.html) neste mesmo endereço para ver o estado ao vivo.'
+        : 'Gateway desconectado');
       this.arm(8000);
     } catch { this.fail('Não foi possível conectar ao Gateway'); }
   }
@@ -142,7 +145,9 @@ export class LiveWorld {
   // ---------------------------------------------------------------- commands (backend decides)
   private async command(method: 'POST' | 'DELETE', path: string, body?: unknown): Promise<CommandResult> {
     const response = await fetch(`${this.api}${path}`, { method, headers: body ? { 'Content-Type': 'application/json' } : {},
-      body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(8000) });
+      body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(8000), credentials: 'include' });
+    if (response.status === 401) throw new Error('Sessão expirada: entre novamente');
+    if (response.status === 403) throw new Error('Seu perfil não permite esta ação');
     if (response.status === 503) throw new Error((await response.json().catch(() => ({ detail: 'Indisponível' }))).detail ?? 'Indisponível');
     if (response.status === 422) throw new Error('Pedido inválido');
     const data: unknown = await response.json();

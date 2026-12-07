@@ -264,3 +264,37 @@ def test_fleet_room_request_moves_a_person_from_a_robot_nav2_will_not_move(scene
     assert math.hypot(k.x-d.x, k.y-d.y) >= disc_reach(model)
     step(w, 4.)                                     # request expired (3 s), grace (10 s) still keeps the room
     assert k.yielding is not None
+
+
+def test_person_leaves_a_narrow_aisle_a_robot_is_entering_instead_of_side_stepping_in_it(scene, model):
+    """Regression (acceptance A, 2026-12-07): amr_01 entered the 2.26 m aisle_n_w55 from the cross aisle while COL-01
+    walked down it. The robot was not inside the aisle yet, so its need zone was the 3 m lane (robot width + 0.6 m,
+    turned with the robot): the person side-stepped 0.4 m inside the aisle, the robot squeezed past at a 17° heading
+    and touched the rack (stuck, mission blocked). A robot entering a capacity-1 aisle along its axis needs the
+    aisle ahead of it, all of its width: the person leaves the aisle instead."""
+    w, d = aisle_world(scene, model, people=('COL-01',), person=None)
+    k = w.workers[0]
+    x0, x1, y0, y1 = next(b for b in w.narrow_boxes if b[0] <= -55 <= b[1] and b[2] <= 36 <= b[3])
+    d.x, d.y, d.yaw = -54.72, 22.8, 1.75            # in the cross aisle, about to enter, pointing slightly west
+    k.x, k.y = -54.95, 29.5                         # inside the aisle, ahead of the robot
+    k.wp = min(range(len(k.path)), key=lambda i: math.hypot(k.path[i][0]-k.x, k.path[i][1]-k.y))
+    inside_beside = []
+
+    def record(w):
+        # the person inside the aisle, level with or ahead of the robot's front, while the robot is in or at it
+        if d.y > y0-1. and x0 <= k.x <= x1 and y0 <= k.y <= y1 and k.y > d.y:
+            inside_beside.append((round(d.y, 2), round(k.x, 2), round(k.y, 2), k.state()))
+    for _ in range(6000):
+        # pure pursuit of the aisle axis (x = -55) two metres ahead, as Nav2 would; the engine's protective field
+        # stops the robot for the person
+        err = math.atan2(2., -55.-d.x)-d.yaw
+        err = math.atan2(math.sin(err), math.cos(err))
+        w.command('amr_01', .3, max(-.5, min(.5, 1.5*err)))
+        w.step(.01)
+        record(w)
+        if d.y > 31.:
+            break
+    assert d.y > 31., (d.y, k.x, k.y, k.state())   # the robot drove into the aisle
+    assert not [e for e in w.drain_events() if e['kind'] == 'contact']
+    # The person may stand in the aisle while the robot is still far, but never level with it once it is in:
+    assert not [p for p in inside_beside if p[0] > y0-.5 and p[2]-p[0] < 3.], inside_beside[-5:]

@@ -68,7 +68,10 @@ The existing `Worker` is extended; no second movement system.
   (> 0.25 m/s, ≤ 8 m, person inside its path lane) asks themselves (`YieldContext.anticipate`), so the
   robot does not have to stop first.
 * **Need zone** of a robot: its rotation disc + `YIELD_MARGIN` (0.2 m) and, for `path`, the lane ahead
-  (robot width + 2 × 0.3 m, 3 m long, or up to the far end of the narrow corridor it drives along).
+  (robot width + 2 × 0.3 m, 3 m long, or up to the far end of the narrow corridor it drives along). A robot inside
+  a capacity-1 corridor, or with its front + 3 m inside one, heading along its axis, needs that corridor ahead of it
+  wall to wall (`YieldContext.aisles_ahead`, F12.19, 2026-12-07): a person never side-steps inside a 2.26 m rack
+  aisle the robot is entering, they leave it.
 * **Spot search** (`YieldContext.find_spot`), deterministic: candidates on rings around the person
   (0.3–6 m, 24 directions), on the person's walking line and at both exits of the narrow corridor the
   person is in (reached along its axis first); sorted by distance, then position; the first one that is

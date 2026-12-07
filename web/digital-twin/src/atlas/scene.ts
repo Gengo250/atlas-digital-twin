@@ -60,11 +60,13 @@ export function wallVisibility(shell: BuildingShell | undefined, mode: WallMode,
   return out;
 }
 
-export async function fetchScene(url: string, signal?: AbortSignal): Promise<CampusScene> {
+export async function fetchScene(url: string, signal?: AbortSignal, token?: string | null): Promise<CampusScene> {
   // The scene hash is compared with the engine's on every world state; a heuristically cached
   // copy (the Gateway sends Last-Modified but no Cache-Control) survives a plain reload and
   // shows a permanent mismatch. Revalidate every time: an unchanged scene is a cheap 304.
-  const response = await fetch(url, { signal, cache: 'no-cache' });
+  // The Gateway requires a session (HttpOnly cookie, sent with credentials) or, for local services such as the
+  // camera render worker, the service token.
+  const response = await fetch(url, { signal, cache: 'no-cache', credentials: 'include', headers: token ? { Authorization: `Bearer ${token}` } : {} });
   if (!response.ok) throw new Error(`Cena indisponível (${response.status})`);
   const scene = await response.json() as CampusScene;
   if (scene.schema_version !== '1.0' || scene.scene_id !== 'atlas_campus') throw new Error('Versão de cena incompatível');

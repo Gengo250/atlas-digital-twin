@@ -1,0 +1,78 @@
+# ATLAS operational services (Phases 10-12): application database, object storage, metrics and dashboards.
+# Independent from Mosaico (infrastructure/mosaico, telemetry): separate project, volumes and credentials.
+#
+#   ../atlas.sh init      # once: writes ../../.env with generated secrets (never committed)
+#   ../atlas.sh infra-up  # docker compose --env-file ../../.env up -d --wait
+#
+# Every port is bound to loopback. Prometheus and Grafana use the host network (Linux) so they can scrape the
+# natively running Gateway (127.0.0.1:8000) and perception service (127.0.0.1:8100) without exposing them.
+name: atlas-operations
+services:
+  database:
+    image: postgres:16.15@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: atlas_ops
+      POSTGRES_USER: atlas
+      POSTGRES_PASSWORD: ${ATLAS_DB_PASSWORD:?set ATLAS_DB_PASSWORD (atlas.sh init)}
+    command: [postgres, -c, max_connections=60, -c, shared_buffers=128MB]
+    ports:
+      - 127.0.0.1:${ATLAS_DB_PORT:-5433}:5432
+    volumes:
+      - ops_database:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U atlas -d atlas_ops -h 127.0.0.1]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    stop_grace_period: 30s
+  objects:
+    # S3-compatible object storage for media and model artifacts (SeaweedFS, Apache-2.0; MinIO no longer
+    # publishes public images). Credentials: .runtime/s3.json, rendered from ../../.env by `atlas.sh init`.
+    image: chrislusf/seaweedfs:3.97@sha256:bb05d66d2963b1cc48073190781c3dd29e2c4c88a2ae2986bf58e38c86d89c6e
+    restart: unless-stopped
+    command: [server, -dir=/data, -ip=127.0.0.1, -ip.bind=0.0.0.0, -master.volumeSizeLimitMB=1024, -volume.max=0,
+              -s3, -s3.port=8333, -s3.config=/etc/seaweedfs/s3.json]
+    ports:
+      - 127.0.0.1:${ATLAS_S3_PORT:-9000}:8333
+    volumes:
+      - ops_objects:/data
+      - ./.runtime/s3.json:/etc/seaweedfs/s3.json:ro
+    healthcheck:
+      test: [CMD-SHELL, wget -q -O /dev/null http://127.0.0.1:9333/cluster/status || exit 1]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+  prometheus:
+    image: prom/prometheus:v3.4.1@sha256:9abc6cf6aea7710d163dbb28d8eeb7dc5baef01e38fa4cd146a406dd9f07f70d
+    restart: unless-stopped
+    network_mode: host
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus,
+              --storage.tsdb.retention.time=15d, --web.listen-address=127.0.0.1:9090]
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ops_prometheus:/prometheus
+  grafana:
+    image: grafana/grafana:12.0.2@sha256:b5b59bfc7561634c2d7b136c4543d702ebcc94a3da477f21ff26f89ffd4214fa
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      GF_SERVER_HTTP_ADDR: 127.0.0.1
+      GF_SERVER_HTTP_PORT: ${ATLAS_GRAFANA_PORT:-3000}
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${ATLAS_GRAFANA_PASSWORD:?set ATLAS_GRAFANA_PASSWORD}
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_SECURITY_ALLOW_EMBEDDING: 'true'
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ops_grafana:/var/lib/grafana
+volumes:
+  ops_database:
+  ops_objects:
+  ops_prometheus:
+  ops_grafana:

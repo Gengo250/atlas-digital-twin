@@ -349,3 +349,41 @@ def test_person_hold_resumes_when_the_person_reports_having_made_room():
     assert t.step(5., [robot, beside_working], missions, {})[0] == []
     beside_yielding = person('COL-07', 37.55, 27.0, state='waiting', reason='yield')
     assert t.step(6., [robot, beside_yielding], missions, {})[0] == [('resume', 'amr_01')]
+
+
+def test_junctions_of_wide_corridors_on_the_campus_scene():
+    import json
+    from pathlib import Path
+    from digital_twin_gateway.world.traffic import junctions
+    scene = Path(__file__).resolve().parents[2]/'atlas_scene/config/atlas_campus.scene.json'
+    corridors = [Corridor.from_scene(c) for c in json.loads(scene.read_text())['navigation']['corridors']]
+    found = {j.id: (j.x_min, j.x_max, j.y_min, j.y_max) for j in junctions(corridors)}
+    assert found['junction:spine_west/north_cross_aisle'] == (-3., 1., 19., 26.)
+    assert {'junction:spine_east/north_cross_aisle', 'junction:spine_west/south_cross_aisle', 'junction:spine_east/south_cross_aisle',
+            'junction:front_passage_c/south_cross_aisle', 'junction:front_passage_c/dock_aisle'} <= set(found)
+    assert all(j.capacity == 1 for j in junctions(corridors))
+    # narrow corridors never make junctions (they are gated already); disabled with junction_gap=None
+    assert not junctions([AISLE, WIDE])
+    assert not [c for c in Traffic(STATIONS, corridors, junction_gap=None).corridors if c.id.startswith('junction:')]
+
+
+def test_side_by_side_robots_are_serialized_at_the_junction():
+    """Regression (acceptance A, 2026-12-07): amr_01 and amr_02 left their chargers together, drove side by side up
+    the 4 m spine_west (capacity 2) and both turned west at its junction with the north cross aisle: their paths
+    merged and they touched. The junction is a capacity-1 zone: the second robot is held before it."""
+    spine = Corridor('spine_west', -3., 1., -15.5, 18.5, 2)
+    t = Traffic(STATIONS, [spine, WIDE])
+    missions = {'amr_01': mission('amr_01', 'pick_north_w1', order=0), 'amr_02': mission('amr_02', 'production_w', order=1)}
+    route = lambda x: [(x, y) for y in range(13, 23)]+[(-1.-k, 22.5) for k in range(1, 20)]
+    world = [amr('amr_01', .5, 14., 1.6), amr('amr_02', -2.5, 14., 1.5)]
+    actions, _ = t.step(1., world, missions, {}, routes={'amr_01': route(.5), 'amr_02': route(-2.5)})
+    assert t.claims == {'junction:spine_west/north_cross_aisle': 'amr_01'}
+    assert actions[0][:2] == ('hold', 'amr_02') and actions[0][2].on == 'junction:spine_west/north_cross_aisle' and actions[0][2].blocker == 'amr_01'
+    missions['amr_02'] = mission('amr_02', 'production_w', 'waiting', 1)
+    # amr_01 is inside the junction: amr_02 stays held
+    world = [amr('amr_01', -.5, 22., 3.), amr('amr_02', -2.5, 14.3, 1.5)]
+    assert t.step(5., world, missions, {}, routes={'amr_01': [(-.5, 22.)]+route(.5)[10:], 'amr_02': route(-2.5)})[0] == []
+    # amr_01 has left it (westwards): amr_02 claims the junction and resumes
+    world = [amr('amr_01', -6., 22.5, 3.14), amr('amr_02', -2.5, 14.3, 1.5)]
+    actions, _ = t.step(9., world, missions, {}, routes={'amr_01': [(-6. - k, 22.5) for k in range(10)], 'amr_02': route(-2.5)})
+    assert actions == [('resume', 'amr_02')] and t.claims.get('junction:spine_west/north_cross_aisle') == 'amr_02'

@@ -14,7 +14,9 @@ Stations (scene ``stations``) are single-capacity resources:
   * a circular wait (A waits for B's station while B waits for A's) is broken by dispatching the
     highest-priority robot of the cycle; it leaves, which frees the next one's station.
 
-Narrow corridors (scene ``navigation.corridors`` with capacity 1, e.g. rack aisles, charger aisle):
+Narrow corridors (scene ``navigation.corridors`` with capacity 1, e.g. rack aisles, charger aisle), and the
+junctions where two wide corridors meet (``junctions``: the turn from a spine into a cross aisle; a merge point of
+routes that otherwise arrive side by side):
 a robot whose operational route (graph missions) or Nav2 plan enters one within ``lookahead`` metres
 of path claims it if no *driving*
 robot is inside or has claimed it; otherwise its goal is held (cancelled) before the entrance and
@@ -77,6 +79,33 @@ class Corridor:
 
     def contains(self, x, y, margin=0.):
         return self.x_min-margin <= x <= self.x_max+margin and self.y_min-margin <= y <= self.y_max+margin
+
+
+def junctions(corridors, gap=1.2):
+    """Capacity-1 junction zones where two wide (capacity ≥ 2) perpendicular corridors meet: the cross-section of
+    the corridor that ends (its width) × the cross-section of the one it runs into. Wide corridors are not gated, so
+    without this two robots driving side by side (or arriving from two branches) reach the same turn at the same
+    time and their paths merge there (acceptance A, 2026-12-07: contact at the spine_west / north_cross_aisle
+    turn). A junction is claimed like a narrow corridor: one robot through it at a time, the next held before it."""
+    wide = [c for c in corridors if c.capacity >= 2]
+    out = []
+    for a in wide:
+        a_vertical = (a.y_max-a.y_min) > (a.x_max-a.x_min)
+        for b in wide:
+            b_vertical = (b.y_max-b.y_min) > (b.x_max-b.x_min)
+            if a is b or a_vertical == b_vertical:
+                continue
+            if a_vertical:     # a ends against the horizontal b (above or below it)
+                across = a.x_min >= b.x_min and a.x_max <= b.x_max
+                touch = min(abs(a.y_max-b.y_min), abs(b.y_max-a.y_min)) <= gap or (a.y_min < b.y_max and b.y_min < a.y_max)
+                box = (a.x_min, a.x_max, b.y_min, b.y_max)
+            else:              # a ends against the vertical b (left or right of it)
+                across = a.y_min >= b.y_min and a.y_max <= b.y_max
+                touch = min(abs(a.x_max-b.x_min), abs(b.x_max-a.x_min)) <= gap or (a.x_min < b.x_max and b.x_min < a.x_max)
+                box = (b.x_min, b.x_max, a.y_min, a.y_max)
+            if across and touch:
+                out.append(Corridor(f'junction:{a.id}/{b.id}'[:64], *box, 1))
+    return out
 
 
 @dataclass
@@ -151,14 +180,15 @@ class Traffic:
     def __init__(self, stations, corridors=(), occupancy_radius=1.5, queue_limit=4, lookahead=6.,
                  stall_seconds=12., block_seconds=30., conflict_gap=1.0, clear_gap=2.0, min_hold=2.,
                  max_yields=2, plan_max_age=5., vehicles=None, person_gap=1.0, person_clear=1.0,
-                 person_block_seconds=60., max_person_holds=3):
-        """``stations``: id → (x, y, yaw) world pose; ``corridors``: Corridor list (only capacity 1 is gated).
+                 person_block_seconds=60., max_person_holds=3, junction_gap=1.2):
+        """``stations``: id → (x, y, yaw) world pose; ``corridors``: Corridor list (capacity 1 is gated, and the
+        junctions of wide perpendicular corridors become capacity-1 zones; ``junction_gap`` None disables them).
         ``occupancy_radius``: robot centre within this distance of the station pose = station occupied
         (circumscribed radius 0.6 m of the box + 0.9 m clearance). ``vehicles``: forklift id →
         (length, width, centre offset) collision box (scene agents)."""
         self.vehicles = dict(vehicles or {})
         self.stations = {k: tuple(v[:2]) for k, v in stations.items()}
-        self.corridors = [c for c in corridors if c.capacity == 1]
+        self.corridors = [c for c in corridors if c.capacity == 1]+(junctions(corridors, junction_gap) if junction_gap is not None else [])
         self.occupancy_radius, self.queue_limit, self.lookahead = occupancy_radius, queue_limit, lookahead
         self.stall_seconds, self.block_seconds = stall_seconds, block_seconds
         self.conflict_gap, self.clear_gap, self.min_hold = conflict_gap, clear_gap, min_hold

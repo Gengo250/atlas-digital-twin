@@ -179,6 +179,7 @@ def test_missions_go_to_the_robots_own_nav2(store):
     from digital_twin_gateway.ros.world import Commands
     from digital_twin_gateway.world.models import MissionRequest
     s, _ = store
+    s.update_engine(engine())          # fresh telemetry: missions are refused without it
     sent = []
 
     class Client:
@@ -203,6 +204,7 @@ def test_missions_go_to_the_robots_own_nav2(store):
     commands.traffic, commands.tokens, commands.intent, commands.recovery_mark = Traffic({'dock_01': (2., 4., 0.)}), {}, {}, {}
     commands.navigate = {r.id: Client(r.id) for r in Settings().fleet}
     commands.routing, commands.routes, commands.replan_requests = None, {}, {}
+    commands.dirty, commands.last_replan, commands.pending_timing = set(), {}, {}
 
     async def run(robot):
         return await commands.start_mission(MissionRequest(robot_id=robot, destination='dock_01', strategy='direct'))
@@ -228,6 +230,7 @@ def test_graph_missions_send_route_objectives_to_the_robots_own_navigate_through
     from digital_twin_gateway.world.registration import load as load_registration
     from digital_twin_gateway.world.traffic import Traffic
     s, _ = store
+    s.update_engine(engine())          # fresh telemetry: missions are refused without it
     registration = load_registration(ROOT/'src/amr_navigation/maps/campus_registration.json')
     try:
         routing = MissionRouting(ROOT/'src/atlas_scene/config/atlas_campus.scene.json', registration)
@@ -260,6 +263,7 @@ def test_graph_missions_send_route_objectives_to_the_robots_own_navigate_through
     commands.traffic = Traffic({st['id']: tuple(st['pose'][:2])+(st['pose'][5],) for st in stations})
     commands.tokens, commands.intent, commands.recovery_mark = {}, {}, {}
     commands.routes, commands.replan_requests, commands.closed = {}, {}, {}
+    commands.dirty, commands.last_replan, commands.pending_timing = set(), {}, {}
     commands.navigate = {r.id: Client(r.id, 'to_pose') for r in Settings().fleet}
     commands.through = {r.id: Client(r.id, 'through') for r in Settings().fleet}
     commands.routing, commands.routing_error = routing, None
@@ -281,3 +285,121 @@ def test_graph_missions_send_route_objectives_to_the_robots_own_navigate_through
     commands.routing, commands.routing_error = None, 'campus graph is stale'
     refused = asyncio.run(run('amr_02', 'dock_03'))
     assert not refused.accepted and 'graph routing unavailable: campus graph is stale' in refused.reason and len(sent) == 2
+
+
+def test_battery_block_from_engine_entity():
+    from types import SimpleNamespace
+    from digital_twin_gateway.ros.world import battery_of
+    from digital_twin_gateway.world.models import Battery
+    amr = SimpleNamespace(type='amr', battery_pct=22.4, battery_charging=False, battery_energy_wh=224., battery_capacity_wh=1000.,
+                          battery_remaining_s=-1.)
+    b = battery_of(amr, 12.5)
+    assert b['level'] == 'low' and b['remaining_s'] is None and Battery(**b).percent == 22.4
+    assert battery_of(SimpleNamespace(**{**vars(amr), 'battery_pct': 9.}), 1.)['level'] == 'critical'
+    assert battery_of(SimpleNamespace(**{**vars(amr), 'battery_pct': 60.}), 1., 70., 20.)['level'] == 'low'
+    assert battery_of(SimpleNamespace(type='human'), 1.) is None               # no battery fields
+    assert battery_of(SimpleNamespace(**{**vars(amr), 'battery_capacity_wh': 0.}), 1.) is None
+    with pytest.raises(ValueError):
+        battery_of(SimpleNamespace(**{**vars(amr), 'battery_pct': float('nan')}), 1.)
+
+
+def test_missions_refused_on_stale_telemetry(store):
+    """Acceptance G: no command acts on stale data. Without telemetry, or with telemetry older than the stale
+    threshold, start_mission is refused with the reason before anything reaches Nav2."""
+    import asyncio
+    from digital_twin_gateway.ros.world import Commands
+    from digital_twin_gateway.world.models import MissionRequest
+    s, timer = store
+    commands = object.__new__(Commands)
+    commands.store, commands.settings = s, Settings()
+    commands.stations = {'dock_01': {'pose': [2., 4., 0, 0, 0, 0]}}
+    commands.navigate = {r.id: object() for r in Settings().fleet}
+    commands.routing = None
+
+    def start():
+        return asyncio.run(commands.start_mission(MissionRequest(robot_id='amr_01', destination='dock_01', strategy='direct')))
+    assert 'telemetry is unknown' in start().reason
+    s.update_engine(engine())
+    timer.value += 2.5                                           # stale_seconds = 2
+    r = start()
+    assert not r.accepted and 'telemetry is stale (2.5 s old)' in r.reason
+    assert s.mission('amr_01') is None                         # nothing recorded, nothing sent
+
+
+def test_mission_refused_with_the_stack_state_while_nav2_is_not_active(store):
+    """2026-12-07 (acceptance A run right after a runtime restart): amr_03's Nav2 was still being completed by the
+    nav_watchdog; the goal went to the inactive bt_navigator and the operator saw only 'Nav2 rejected the goal'. A
+    mission is now refused up front, naming the stack state; once the watchdog reports it active, it is accepted."""
+    import asyncio
+    from types import SimpleNamespace
+    from digital_twin_gateway.ros.world import Commands
+    from digital_twin_gateway.world.models import MissionRequest
+    s, timer = store
+    sent = []
+    commands = object.__new__(Commands)
+    commands.store, commands.settings = s, Settings()
+    commands.stations = {'dock_01': {'pose': [2., 4., 0, 0, 0, 0]}}
+    ready = SimpleNamespace(server_is_ready=lambda: True)
+    commands.navigate = {r.id: ready for r in Settings().fleet}
+    commands.through = dict(commands.navigate)
+    commands.routing = None
+    commands._battery_refusal = lambda request: None
+    commands.traffic = SimpleNamespace(request=lambda *a: ('reject', 'reached the traffic decision'))
+    commands._amrs = lambda: {}
+    commands._mission = lambda mission, **f: mission.model_copy(update=f)
+
+    def start():
+        return asyncio.run(commands.start_mission(MissionRequest(robot_id='amr_01', destination='dock_01', strategy='direct')))
+    s.update_engine(engine())
+    s.update_nav_stack('amr_01', 'starting', 'amcl inactive')
+    r = start()
+    assert not r.accepted and r.reason == 'navigation stack of amr_01 is starting (amcl inactive): mission refused until Nav2 is active'
+    assert s.mission('amr_01') is None
+    s.update_nav_stack('amr_01', 'active', '')
+    assert start().reason == 'reached the traffic decision'       # past the stack check
+    timer.value += 31.                                           # no current report (no watchdog): not refused for it
+    s.update_engine(engine())
+    s.update_nav_stack('amr_02', 'failed', 'x')
+    assert start().reason == 'reached the traffic decision'
+
+
+def test_link_faults_delay_counts_as_stale_and_keep_order(store):
+    """Injected delay is part of the data age; delayed states are delivered in order and never step back."""
+    import time as _time
+    from digital_twin_gateway.world.link_faults import LinkFaults
+    s, timer = store
+    faults = LinkFaults(timer)
+    delivered = []
+    faults.set('world', delay_s=3.0, loss=0.0)
+    assert faults.submit('world', lambda received, v: delivered.append((received, v)), 'a') == 'delayed'
+    timer.value += 1.0
+    faults.submit('world', lambda received, v: delivered.append((received, v)), 'b')
+    timer.value += 3.1
+    for _ in range(100):
+        if len(delivered) == 2:
+            break
+        faults.lock.acquire(); faults.lock.notify(); faults.lock.release()
+        _time.sleep(.01)
+    assert [v for _, v in delivered] == ['a', 'b'] and delivered[0][0] < delivered[1][0]
+    # the store measures the age from arrival: a state that arrived 4.1 s ago is stale once applied
+    state = engine()
+    assert s.update_engine(state, received=delivered[0][0]) is True
+    assert s.telemetry_freshness()[0] == 'stale'
+    assert s.update_engine(state, received=delivered[0][0]-1) is False     # older than what is shown: ignored
+
+
+def test_link_faults_loss_is_seeded_and_counted():
+    from digital_twin_gateway.world.link_faults import LinkFaults
+    def run():
+        f = LinkFaults(seed=0)
+        f.set('perception', loss=0.5, seed=11)
+        out = [f.submit('perception', lambda r, v: None, i) for i in range(200)]
+        return out, f.state()['channels']['perception']
+    a, sa = run()
+    b, _ = run()
+    assert a == b and 60 < sa['dropped'] < 140 and sa['received'] == 200
+    f = LinkFaults()
+    with pytest.raises(ValueError):
+        f.set('world', delay_s=31)
+    with pytest.raises(ValueError):
+        f.set('radio')

@@ -1,0 +1,859 @@
+{
+ "uid": "atlas-operations",
+ "title": "ATLAS · Operação do gêmeo digital",
+ "tags": [
+  "atlas"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 41,
+ "version": 1,
+ "refresh": "10s",
+ "time": {
+  "from": "now-1h",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "row",
+   "title": "Serviço e simulação",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Gateway e ROS",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 6,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "up{job=\"atlas-gateway\"}",
+     "legendFormat": "gateway",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    },
+    {
+     "refId": "B",
+     "expr": "atlas_ros_connected",
+     "legendFormat": "ROS",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    },
+    {
+     "refId": "C",
+     "expr": "atlas_db_available",
+     "legendFormat": "banco operacional",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 3,
+   "type": "timeseries",
+   "title": "Fator de tempo real",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 1,
+    "w": 6,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "atlas_sim_real_time_factor",
+     "legendFormat": "RTF",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 4,
+   "type": "state-timeline",
+   "title": "Navegação online por robô",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 1,
+    "w": 6,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "atlas_navigation_online",
+     "legendFormat": "{{robot}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 5,
+   "type": "timeseries",
+   "title": "Bateria simulada (%)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 1,
+    "w": 6,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "atlas_robot_battery_percent",
+     "legendFormat": "{{robot}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 6,
+   "type": "row",
+   "title": "API e WebSocket",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 6,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 7,
+   "type": "timeseries",
+   "title": "Requisições HTTP por rota (req/s)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 7,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (route) (rate(atlas_http_requests_total[1m]))",
+     "legendFormat": "{{route}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 8,
+   "type": "timeseries",
+   "title": "Latência HTTP p95 (s)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 7,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "histogram_quantile(0.95, sum by (le, route) (rate(atlas_http_request_seconds_bucket[5m])))",
+     "legendFormat": "{{route}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 9,
+   "type": "timeseries",
+   "title": "Clientes WebSocket / descartes",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 7,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "atlas_websocket_clients",
+     "legendFormat": "{{stream}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    },
+    {
+     "refId": "B",
+     "expr": "sum(rate(atlas_websocket_dropped_total[1m]))",
+     "legendFormat": "descartes/s",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 10,
+   "type": "row",
+   "title": "Missões e replanejamento",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 14,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 11,
+   "type": "timeseries",
+   "title": "Missões por status final (taxa)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 15,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (status) (increase(atlas_missions_total[15m]))",
+     "legendFormat": "{{status}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 12,
+   "type": "timeseries",
+   "title": "Replanejamentos por motivo",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 15,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (reason) (increase(atlas_replans_total[15m]))",
+     "legendFormat": "{{reason}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 13,
+   "type": "timeseries",
+   "title": "Latência de replanejamento p50/p95 (s)",
+   "description": "Restrição criada → nova meta aceita pelo Nav2 (meta da Fase 14: ≤ 2 s)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 15,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "histogram_quantile(0.5, sum by (le) (rate(atlas_replan_latency_seconds_bucket[15m])))",
+     "legendFormat": "p50",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    },
+    {
+     "refId": "B",
+     "expr": "histogram_quantile(0.95, sum by (le) (rate(atlas_replan_latency_seconds_bucket[15m])))",
+     "legendFormat": "p95",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 14,
+   "type": "timeseries",
+   "title": "Robôs aguardando por motivo",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 22,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "atlas_waiting_robots",
+     "legendFormat": "{{reason}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 15,
+   "type": "timeseries",
+   "title": "Planejamento no grafo p95 (s)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 22,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "histogram_quantile(0.95, sum by (le) (rate(atlas_route_planning_seconds_bucket[15m])))",
+     "legendFormat": "p95",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 16,
+   "type": "timeseries",
+   "title": "Recuperações do Nav2",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 22,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (robot) (increase(atlas_navigation_recoveries_total[15m]))",
+     "legendFormat": "{{robot}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 17,
+   "type": "row",
+   "title": "Percepção e ocupação",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 29,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 18,
+   "type": "timeseries",
+   "title": "FPS por fonte",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 30,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "atlas_perception_fps",
+     "legendFormat": "{{source}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 19,
+   "type": "timeseries",
+   "title": "Latência ponta a ponta p95 (ms)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 30,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "atlas_perception_latency_p95_ms",
+     "legendFormat": "{{source}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    },
+    {
+     "refId": "B",
+     "expr": "atlas_perception_inference_p95_ms",
+     "legendFormat": "inferência {{source}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 20,
+   "type": "timeseries",
+   "title": "Captura → Gateway p95 (s)",
+   "description": "Meta de sincronização da Fase 14: p95 ≤ 2 s",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 30,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "histogram_quantile(0.95, sum by (le) (rate(atlas_perception_ingest_latency_seconds_bucket[5m])))",
+     "legendFormat": "p95",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 21,
+   "type": "timeseries",
+   "title": "Zonas por estado",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 37,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "atlas_zones",
+     "legendFormat": "{{state}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 22,
+   "type": "timeseries",
+   "title": "Restrições ativas por fonte",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 37,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "atlas_restrictions_active",
+     "legendFormat": "{{source}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 23,
+   "type": "timeseries",
+   "title": "Lotes rejeitados (motivo)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 37,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (reason) (rate(atlas_perception_batches_rejected_total[5m]))",
+     "legendFormat": "{{reason}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 24,
+   "type": "row",
+   "title": "Alertas e armazenamento",
+   "collapsed": false,
+   "gridPos": {
+    "x": 0,
+    "y": 44,
+    "w": 24,
+    "h": 1
+   },
+   "panels": []
+  },
+  {
+   "id": 25,
+   "type": "timeseries",
+   "title": "Alertas abertos por severidade",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 45,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "atlas_alerts_open",
+     "legendFormat": "{{severity}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 26,
+   "type": "timeseries",
+   "title": "Fila de escrita do banco / gravações perdidas",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 45,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "atlas_db_write_queue_depth",
+     "legendFormat": "fila",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    },
+    {
+     "refId": "B",
+     "expr": "increase(atlas_db_dropped_writes_total[15m])",
+     "legendFormat": "perdidas (15 min)",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 27,
+   "type": "timeseries",
+   "title": "Falhas do armazenamento de objetos",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "atlas-prometheus"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 45,
+    "w": 8,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (operation) (increase(atlas_object_store_failures_total[15m]))",
+     "legendFormat": "{{operation}}",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "atlas-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {}
+  }
+ ],
+ "templating": {
+  "list": []
+ },
+ "annotations": {
+  "list": []
+ },
+ "description": "Métricas de baixa cardinalidade da Gateway e da percepção (sem ids de missão/trilha/evento). Fonte: Prometheus local."
+}

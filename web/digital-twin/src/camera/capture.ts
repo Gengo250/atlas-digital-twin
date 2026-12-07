@@ -12,7 +12,7 @@ import {
 } from 'three';
 import { DynamicBatch, InstancedRenderer, SHAPES, VERTEX, type Shape } from '../atlas/render/InstancedRenderer';
 import { buildStatic, type CampusScene } from '../atlas/scene';
-import { onboardOptics, onboardPose, VIEW_FAR, type MountedCamera } from '../atlas/cameraPoses';
+import { industrialPose, onboardOptics, onboardPose, VIEW_FAR, type MountedCamera, type Pose } from '../atlas/cameraPoses';
 import { LiveScene } from '../atlas/live/LiveScene';
 import type { RenderedEntity } from '../atlas/live/LiveWorld';
 import { boxDyn, drawLooseObject } from '../atlas/rig/atlasRig.js';
@@ -25,6 +25,14 @@ export type ObjectKind = 'person' | 'forklift' | 'amr' | 'pallet' | 'box' | 'con
 export interface CaptureState { entities: WorldEntity[]; obstacles: WorldObstacle[]; sim_time: number }
 export interface CaptureOptions { width: number; height: number; night: boolean; ids: boolean; dt?: number }
 export interface InstanceInfo { code: number; id: string; kind: ObjectKind }
+/** Pinhole model of the rendered frame, derived from the projection actually used (square pixels):
+ * fy = (h/2)/tan(vfov/2), fx = fy, principal point at the image centre, no distortion. ``position_world``
+ * and ``optical_axes_world`` (REP 103 optical x right, y down, z forward) are in the ROS world frame. */
+export interface CameraHeader {
+  kind: 'onboard' | 'fixed'; id: string; position: number[]; quaternion: number[]; fov_vertical_deg: number; horizontal_fov_rad: number;
+  near: number; far: number; intrinsics: { fx: number; fy: number; cx: number; cy: number; width: number; height: number; distortion: number[] };
+  position_world: number[]; optical_axes_world: number[][];
+}
 export interface Capture {
   width: number; height: number;
   /** RGBA, rows bottom-up (WebGL order). */
@@ -32,8 +40,9 @@ export interface Capture {
   /** RGBA instance codes (r | g << 8 | b << 16; 0 = background), rows bottom-up; null without ids. */
   ids: Uint8Array | null;
   instances: InstanceInfo[];
-  camera: { position: number[]; quaternion: number[]; fov_vertical_deg: number; horizontal_fov_rad: number; near: number; far: number };
-  base: { x: number; y: number; z: number; yaw: number };
+  camera: CameraHeader;
+  /** Capturing robot's base pose (onboard cameras); null for a fixed industrial camera. */
+  base: { x: number; y: number; z: number; yaw: number } | null;
   render_ms: number;
 }
 
@@ -106,12 +115,28 @@ export class CaptureRenderer {
 
   /** Render the camera of ``robotId`` for one backend world snapshot. */
   capture(state: CaptureState, robotId: string, opts: CaptureOptions): Capture {
-    const started = performance.now();
     const robot = state.entities.find(e => e.id === robotId && e.type === 'amr');
     if (!robot) throw new Error(`robot ${robotId} is not in the world state`);
     const base = { x: robot.x, y: robot.y, z: robot.z, yaw: robot.yaw };
     const mount = { ...this.mount, resolution: [opts.width, opts.height] as [number, number] };
     const pose = onboardPose(base, mount), optics = onboardOptics(mount);
+    return this.render(state, { kind: 'onboard', id: robotId, pose, vfovDeg: optics.fov, near: optics.near, skipEntity: robotId, skipCamera: null, base }, opts);
+  }
+
+  /** Render the fixed industrial camera ``cameraId`` (scene cameras: position, yaw, pitch, vertical FOV)
+   * at the requested resolution; square pixels, so the horizontal FOV follows from the image aspect. */
+  captureFixed(state: CaptureState, cameraId: string, opts: CaptureOptions): Capture {
+    const cam = this.scene.cameras.find(c => c.id === cameraId);
+    if (!cam) throw new Error(`camera ${cameraId} is not in the scene`);
+    return this.render(state, { kind: 'fixed', id: cameraId, pose: industrialPose(cam), vfovDeg: cam.vertical_fov * 180 / Math.PI, near: cam.near,
+      skipEntity: null, skipCamera: cameraId, base: null }, opts);
+  }
+
+  private render(state: CaptureState, lens: { kind: 'onboard' | 'fixed'; id: string; pose: Pose; vfovDeg: number; near: number; skipEntity: string | null;
+    skipCamera: string | null; base: Capture['base'] }, opts: CaptureOptions): Capture {
+    const started = performance.now();
+    const { pose, base } = lens, robotId = lens.skipEntity ?? '';
+    const optics = { fov: lens.vfovDeg, near: lens.near };
     const eye = pose.position;
     // ------------------------------------------------------------- dynamic bodies, one code each
     const b = this.batch; b.reset();
@@ -124,16 +149,17 @@ export class CaptureRenderer {
       const c = instances.length + 1; instances.push({ code: c, id, kind }); ranges.push({ code: c, from, to });
     };
     for (const e of state.entities) {
-      if (e.id === robotId) continue;              // the capturing robot's own body
+      if (e.id === lens.skipEntity) continue;      // the capturing robot's own body
       const kind: ObjectKind = e.type === 'human' ? 'person' : e.type;
       const rendered: RenderedEntity = { ...e, stale: false };
       draw(e.id, kind, () => this.live.draw(b, [rendered], [], routes, { people: true, vehicles: true, fields: false, routes: false,
-        selected: null, eye, time: state.sim_time, onboard: robotId, dt: opts.dt ?? 0 }));
+        selected: null, eye, time: state.sim_time, onboard: robotId || null, dt: opts.dt ?? 0 }));
     }
     for (const o of state.obstacles)
       draw(o.id, o.kind, () => drawLooseObject(b, { type: o.kind, x: o.x, z: -o.y, yaw: o.yaw, w: o.length, d: o.width, tip: 0 }));
     // Installed industrial cameras (physical housings, background), as in the twin.
     for (const c of this.scene.cameras) {
+      if (c.id === lens.skipCamera) continue;      // the capturing camera's own housing
       const [x, y, z] = rosToGl(...c.position), dx = Math.cos(c.yaw), dz = -Math.sin(c.yaw);
       boxDyn(b, x - dx * .25, y, z - dz * .25, .34, .2, .22, '#c79bff', c.yaw, .5);
       boxDyn(b, x - dx * .04, y - .02, z - dz * .04, .08, .14, .14, '#1b2129', c.yaw, 0);
@@ -178,8 +204,24 @@ export class CaptureRenderer {
       three.readRenderTargetPixels(idTarget, 0, 0, opts.width, opts.height, ids);
     }
     three.setRenderTarget(null);
+    const fy = (opts.height / 2) / Math.tan(optics.fov * Math.PI / 360);
     return { width: opts.width, height: opts.height, rgb, ids, instances, base, render_ms: performance.now() - started,
-      camera: { position: pose.position, quaternion: pose.quaternion, fov_vertical_deg: optics.fov, horizontal_fov_rad: this.mount.horizontal_fov,
-        near: optics.near, far: VIEW_FAR } };
+      camera: { kind: lens.kind, id: lens.id, position: pose.position, quaternion: pose.quaternion, fov_vertical_deg: optics.fov,
+        horizontal_fov_rad: 2 * Math.atan(opts.width / 2 / fy), near: optics.near, far: VIEW_FAR,
+        intrinsics: { fx: fy, fy, cx: opts.width / 2, cy: opts.height / 2, width: opts.width, height: opts.height, distortion: [0, 0, 0, 0, 0] },
+        ...opticalAxesWorld(pose) } };
   }
+}
+
+/** ROS-world position and optical axes (x right, y down, z forward) of a Three.js camera pose (WebGL axes,
+ * camera looks along local −Z with +Y up). WebGL (X, Y, Z) → ROS (X, −Z, Y). */
+export function opticalAxesWorld(pose: Pose): { position_world: number[]; optical_axes_world: number[][] } {
+  const [qx, qy, qz, qw] = pose.quaternion as [number, number, number, number];
+  const rot = (v: [number, number, number]) => {        // rotate v by q
+    const [vx, vy, vz] = v, ix = qw * vx + qy * vz - qz * vy, iy = qw * vy + qz * vx - qx * vz, iz = qw * vz + qx * vy - qy * vx, iw = -qx * vx - qy * vy - qz * vz;
+    return [ix * qw + iw * -qx + iy * -qz - iz * -qy, iy * qw + iw * -qy + iz * -qx - ix * -qz, iz * qw + iw * -qz + ix * -qy - iy * -qx];
+  };
+  const ros = (g: number[]) => [g[0]!, -g[2]!, g[1]!];
+  const [px, py, pz] = pose.position as [number, number, number];
+  return { position_world: ros([px, py, pz]), optical_axes_world: [ros(rot([1, 0, 0])), ros(rot([0, -1, 0])), ros(rot([0, 0, -1]))] };
 }

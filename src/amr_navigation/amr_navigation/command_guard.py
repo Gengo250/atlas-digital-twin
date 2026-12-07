@@ -19,6 +19,7 @@ import subprocess
 import time
 import rclpy
 from rclpy.node import Node
+from rclpy.executors import ExternalShutdownException
 from rclpy.parameter import Parameter
 from rclpy.clock import Clock,ClockType
 from rclpy.qos import qos_profile_sensor_data,QoSProfile,DurabilityPolicy,ReliabilityPolicy
@@ -57,7 +58,22 @@ class CommandGuard(Node):
         self.publisher=self.create_publisher(TwistStamped,'cmd_vel',10)
         self.cmd_topic=self.publisher.topic_name
         self.diagnostics=self.create_publisher(DiagnosticArray,'navigation/diagnostics',10)
+        # Lite engine: a pause requested by someone else (operator, scenario) stops the clock on purpose. It is held
+        # with zero commands and is not latched as clock loss; on resume every freshness check applies again. A clock
+        # stall without a declared pause, and any clock reset, still latch (F12.16).
+        self.declared_pause=False;self.declared_until=0.
+        if self.backend=='lite':
+            from amr_lite_interfaces.msg import SimEvent
+            self.create_subscription(SimEvent,'/lite_sim/events',self.engine_event,QoSProfile(depth=50,reliability=ReliabilityPolicy.RELIABLE))
         self.timer=self.create_timer(.05,self.tick,clock=Clock(clock_type=ClockType.STEADY_TIME))
+    RESUME_GRACE_S=2.
+    def engine_event(self,msg):
+        if msg.kind=='paused' and self.pause_process is None and not self.emergency_latched:
+            self.declared_pause=True                       # not our own emergency pause request
+        elif msg.kind=='resumed':
+            # the clock needs a moment to flow again after a declared pause
+            if self.declared_pause:self.declared_until=time.monotonic()+self.RESUME_GRACE_S
+            self.declared_pause=False
     def sensor(self,key,msg):
         self.received[key]=time.monotonic();self.stamps[key]=msg.header.stamp.sec+msg.header.stamp.nanosec/1e9
         prefix=getattr(self,'frame_prefix','')
@@ -121,11 +137,14 @@ class CommandGuard(Node):
         # ros2_control's simulation-clock update loop can stall while Gazebo keeps
         # integrating the last wheel command. Zero Twist alone cannot stop that
         # failure. Pause the SAME Gazebo partition through its native service.
-        if reason=='Simulation clock reset' or (reason=='Simulation clock stopped or reset' and wall-self.last_motion<3.):
+        declared=reason=='Simulation clock stopped or reset' and (getattr(self,'declared_pause',False) or wall<getattr(self,'declared_until',0.))
+        if reason=='Simulation clock reset' or (reason=='Simulation clock stopped or reset' and wall-self.last_motion<3. and not declared):
             self.emergency_latched=True
         if self.emergency_latched:
             reason='Emergency simulation pause: clock lost/reset; restart navigation'
             self.emergency_pause(wall)
+        elif declared:
+            reason='Simulation paused on request: holding zero command'
         elif reason=='ready' and (abs(self.command.twist.linear.x)>.001 or abs(self.command.twist.angular.z)>.001):
             self.last_motion=wall
         msg=TwistStamped();msg.header.stamp=self.get_clock().now().to_msg();msg.header.frame_id=self.frame_prefix+'base_link'
@@ -183,10 +202,30 @@ class CommandGuard(Node):
         msg=TwistStamped();msg.header.stamp=self.get_clock().now().to_msg();msg.header.frame_id=self.frame_prefix+'base_link';self.publisher.publish(msg)
 
 
+def make_executor(environ=os.environ):
+    """Executor for the guard process. Default: rclpy's EventsExecutor (rclpy.experimental, shipped with Jazzy). The
+    callbacks and every check above are unchanged; only the dispatch moves to C++. Each guard receives every /tf
+    message of the fleet plus /clock at the engine rate (about 300 messages per second); the Python
+    SingleThreadedExecutor rebuilds its wait set on each one and spent ~37 % of a core per guard on it, the events
+    executor ~11 % (P13.3, PHASE_13 §5). ATLAS_GUARD_EXECUTOR=single restores the Python executor."""
+    from rclpy.executors import SingleThreadedExecutor
+    choice=environ.get('ATLAS_GUARD_EXECUTOR','events')
+    if choice not in ('events','single'):raise RuntimeError('ATLAS_GUARD_EXECUTOR must be events or single')
+    if choice=='events':
+        try:
+            from rclpy.experimental import EventsExecutor
+        except ImportError:
+            return SingleThreadedExecutor(),'single (EventsExecutor unavailable)'
+        return EventsExecutor(),'events'
+    return SingleThreadedExecutor(),'single'
+
+
 def main():
     rclpy.init();node=CommandGuard()
-    try:rclpy.spin(node)
-    except KeyboardInterrupt:pass
+    executor,name=make_executor();executor.add_node(node)
+    node.get_logger().info('Executor: '+name)
+    try:executor.spin()
+    except (KeyboardInterrupt,ExternalShutdownException):pass     # SIGINT: the events executor reports the shutdown
     finally:
         if rclpy.ok():node.stop()
         node.destroy_node()

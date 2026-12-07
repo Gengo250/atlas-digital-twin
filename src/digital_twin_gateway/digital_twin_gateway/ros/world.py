@@ -6,6 +6,7 @@ and are bridged to asyncio, so the API loop never blocks on ROS.
 """
 import asyncio
 import math
+import time
 from datetime import datetime, timezone
 from uuid import uuid4
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
@@ -17,7 +18,22 @@ LIVE = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT)
 EVENTS = QoSProfile(depth=50, reliability=ReliabilityPolicy.RELIABLE)
 
 
-def normalize_world(msg):
+def battery_of(e, sim_time, low_pct=25., critical_pct=10.):
+    """Battery block of an AMR entity, or None (no battery fields: an older engine, or not an AMR)."""
+    capacity = getattr(e, 'battery_capacity_wh', 0.)
+    if e.type != 'amr' or not capacity or capacity <= 0:
+        return None
+    values = [e.battery_pct, e.battery_energy_wh, capacity, e.battery_remaining_s]
+    if not all(math.isfinite(v) for v in values):
+        raise ValueError('non-finite battery state')
+    pct = min(100., max(0., e.battery_pct))
+    level = 'critical' if pct <= critical_pct else 'low' if pct <= low_pct else 'ok'
+    remaining = e.battery_remaining_s if e.battery_remaining_s >= 0 else None
+    return dict(percent=round(pct, 2), charging=bool(e.battery_charging), energy_wh=max(0., e.battery_energy_wh),
+                capacity_wh=capacity, remaining_s=remaining, level=level, sim_time=sim_time)
+
+
+def normalize_world(msg, battery_thresholds=(25., 10.)):
     def obstacle(o):
         return dict(id=o.id, kind=o.kind, origin=o.origin, x=o.x, y=o.y, yaw=o.yaw,
                     length=o.length, width=o.width, height=o.height)
@@ -30,7 +46,7 @@ def normalize_world(msg):
                              speed=e.speed, state=e.state, activity=e.activity or None,
                              activity_progress=min(1., max(0., e.activity_progress)), carrying=e.carrying,
                              look=e.look, field_state=field_name(e.field_state), field_length=max(0., e.field_length),
-                             reason=e.reason or None))
+                             reason=e.reason or None, battery=battery_of(e, msg.sim_time, *battery_thresholds)))
     return dict(session_id=msg.session_id, sim_time=msg.sim_time, rtf=msg.real_time_factor,
                 target_rtf=msg.target_real_time_factor, paused=msg.paused, overruns=msg.overruns,
                 scene_sha256=msg.scene_sha256, entities=entities, obstacles=[obstacle(o) for o in msg.obstacles])
@@ -48,9 +64,14 @@ def subscribe_world(node, store, settings):
 
     def world(msg):
         try:
-            store.update_engine(normalize_world(msg))
+            ops = getattr(getattr(store, 'ops', None), 'ops', None)
+            thresholds = (ops.battery_low_pct, ops.battery_critical_pct) if ops is not None else (25., 10.)
+            state = normalize_world(msg, thresholds)
         except (ValueError, TypeError) as error:
             node.get_logger().warning(f'Invalid world state rejected: {error}', throttle_duration_sec=5)
+            return
+        # The link-fault layer passes the message through unchanged unless a test injects delay/loss.
+        store.link_faults.submit('world', lambda received, value: store.update_engine(value, received), state)
 
     def event(msg):
         try:
@@ -65,13 +86,21 @@ def subscribe_world(node, store, settings):
         if all(math.isfinite(v) for point in points for v in point):
             store.update_plan(robot_id, points, msg.header.frame_id)
 
+    def watchdog(msg):
+        for status in msg.status:
+            robot_id = status.hardware_id
+            if status.name == f'nav_watchdog/{robot_id}' and status.message in ('active', 'starting', 'recovering', 'failed'):
+                detail = next((kv.value for kv in status.values if kv.key == 'detail'), '')
+                store.update_nav_stack(robot_id, status.message, detail)
+
     def diagnostics(robot_id, msg):
         for status in msg.status:
             if status.name == 'navigation/interlock':
                 store.update_interlock(robot_id, status.message)
 
     subscriptions = [node.create_subscription(WorldState, settings.lite_world_topic, world, LIVE),
-                     node.create_subscription(SimEvent, settings.lite_events_topic, event, EVENTS)]
+                     node.create_subscription(SimEvent, settings.lite_events_topic, event, EVENTS),
+                     node.create_subscription(DiagnosticArray, '/nav_watchdog/status', watchdog, 10)]
     # One plan and one interlock per robot, each from that robot's own namespace: a plan or an
     # interlock state can never be attributed to another robot.
     for robot in settings.fleet:
@@ -104,6 +133,7 @@ def bridge(ros_future, loop, timeout):
 
 DRIVING = ('pending', 'active', 'recovering')
 ENDED = ('succeeded', 'failed', 'canceled', 'rejected', 'blocked')
+REPLAN_REASONS = ('obstacle', 'navigation_failed', 'visual_occupancy', 'manual')
 WAIT_FIELDS = dict(waiting_for=None, waiting_on=None, blocking_robot=None, queue_position=None)
 
 
@@ -151,7 +181,10 @@ class Commands:
         self.recovery_mark = {}
         self.routes = {}       # mission id → route bookkeeping (route, revision, replans, signature)
         self.replan_requests = {}  # mission id → reason, executed by the next coordination step
-        self.closed = {}       # connection → obstacle ids (lanes closed by known obstacles)
+        self.closed = {}       # connection → obstacle ids (lanes closed by known obstacles / restrictions)
+        self.dirty = set()     # mission ids whose route must be re-checked against the closures
+        self.last_replan = {}  # mission id → monotonic time of its last restriction-driven replan
+        self.pending_timing = {}  # mission id → replan timing record, completed when the goal is accepted
 
     async def add_obstacle(self, request):
         if not self.add_client.service_is_ready():
@@ -191,6 +224,11 @@ class Commands:
         strategy = request.strategy
         if strategy == 'graph' and self.routing is None:
             return CommandResult(accepted=False, reason=f'graph routing unavailable: {self.routing_error or "not configured"}')
+        # Never act on stale telemetry: the robot's pose and state may no longer be what the Gateway shows.
+        freshness, age = self.store.telemetry_freshness()
+        if freshness != 'online':
+            return CommandResult(accepted=False, reason=f'robot telemetry is {freshness}'
+                                 f'{f" ({age:.1f} s old)" if age is not None else ""}: mission refused until fresh data arrives')
         active = self.store.mission(request.robot_id)
         if active and active.status in DRIVING:
             return CommandResult(accepted=False, reason=f'mission {active.id} is still {active.status}; cancel it first')
@@ -198,6 +236,16 @@ class Commands:
         if not client.server_is_ready():
             action = 'navigate_through_poses' if strategy == 'graph' else 'navigate_to_pose'
             return CommandResult(accepted=False, reason=f'Nav2 {action} of {request.robot_id} unavailable')
+        # Inactive Nav2 lifecycle nodes reject every goal ('Nav2 rejected the goal' told the operator nothing): while the
+        # nav_watchdog reports the robot's stack as starting/recovering/failed the mission is refused up front with the
+        # stack state. Runtimes without the watchdog report nothing and are not affected.
+        stack = self.store.nav_stack(request.robot_id) if hasattr(self.store, 'nav_stack') else None
+        if stack is not None and stack[0] != 'active':
+            return CommandResult(accepted=False, reason=f'navigation stack of {request.robot_id} is {stack[0]}'
+                                 f'{f" ({stack[1]})" if stack[1] else ""}: mission refused until Nav2 is active')
+        refusal = self._battery_refusal(request)
+        if refusal:
+            return CommandResult(accepted=False, reason=refusal)
         if active and active.status == 'waiting':
             # A waiting mission has no Nav2 goal running: the new request replaces it.
             self._end(active, 'canceled', f'replaced by a mission to {request.destination}')
@@ -218,6 +266,19 @@ class Commands:
             return CommandResult(accepted=True, reason=None, mission=waiting)
         return await self._send(mission)
 
+    def _battery_refusal(self, request):
+        """Optional policy (ops setting battery_refuse_missions_below_pct, off by default): a robot below it may
+        only be sent to a charging station. Simulated battery: the policy is a twin feature, not a safety function."""
+        ops = getattr(getattr(self.store, 'ops', None), 'ops', None)
+        limit = getattr(ops, 'battery_refuse_missions_below_pct', None)
+        if limit is None or (self.stations.get(request.destination) or {}).get('kind') == 'charging':
+            return None
+        robot = self._amrs().get(request.robot_id)
+        battery = getattr(robot, 'battery', None)
+        if battery is not None and battery.percent < limit:
+            return f'simulated battery of {request.robot_id} at {battery.percent:.0f}% (below {limit:.0f}%): send it to a charger'
+        return None
+
     def _end(self, mission, status, detail=None):
         """Mission over (no Nav2 goal left running for it): release everything it held."""
         # A blocked mission keeps naming the robot it conflicts with.
@@ -225,8 +286,10 @@ class Commands:
                                                          'waiting_for': mission.waiting_for, 'waiting_on': mission.waiting_on}
         self.store.update_mission(self._mission(mission, status=status, detail=detail, **fields))
         self.traffic.mission_ended(mission.robot_id)
-        for table in (self.goals, self.tokens, self.intent, self.recovery_mark, self.routes, self.replan_requests):
+        for table in (self.goals, self.tokens, self.intent, self.recovery_mark, self.routes, self.replan_requests,
+                      self.last_replan, self.pending_timing):
             table.pop(mission.id, None)
+        self.dirty.discard(mission.id)
 
     # ------------------------------------------------------------------ operational routes
     def _route(self, mission, reason):
@@ -260,8 +323,16 @@ class Commands:
             return mission.route
         route = info['route']
         closed = {c: ids for c, ids in self.closed.items()}
-        return self.routing.describe(route, info['revision'], info['reason'], info['replans'], closed,
-                                     waypoints_remaining)
+        described = self.routing.describe(route, info['revision'], info['reason'], info['replans'], closed,
+                                          waypoints_remaining)
+        ops = getattr(self.store, 'ops', None)
+        timing = self.pending_timing.get(mission.id)
+        update = {}
+        if ops is not None and closed:
+            update['restriction_sources'] = tuple(ops.restrictions.sources_for(set(closed), ops.perception_mode))[:3]
+        if timing is not None and timing.get('previous_path'):
+            update['previous_path'] = tuple(tuple(p) for p in timing['previous_path'][:128])
+        return described.model_copy(update=update) if update else described
 
     def _through_goal(self, route):
         goal = self.NavigateThroughPoses.Goal()
@@ -308,7 +379,7 @@ class Commands:
             goal.pose.pose.orientation.z, goal.pose.pose.orientation.w = math.sin(myaw/2), math.cos(myaw/2)
             pending = self._mission(mission, status='pending', **WAIT_FIELDS)
         # A replan keeps the mission's running state (Nav2 preempts the previous goal with the new one).
-        if reason in ('obstacle', 'navigation_failed') and mission.status in DRIVING:
+        if reason in REPLAN_REASONS and mission.status in DRIVING:
             pending = pending.model_copy(update={'status': 'recovering' if reason == 'navigation_failed' else mission.status})
         self.store.update_mission(pending)
         self.intent.pop(mission.id, None)
@@ -344,6 +415,7 @@ class Commands:
             self._end(pending, 'rejected', 'Nav2 rejected the goal')
             return CommandResult(accepted=False, reason='Nav2 rejected the goal', mission=self.store.mission(robot))
         self.goals[mission.id] = handle
+        self._replan_done(mission, route if graph else None)
         current = self.store.mission(robot)
         if current is not None and current.id == mission.id and current.status == 'pending':
             self.store.update_mission(self._mission(current, status='active'))
@@ -416,9 +488,16 @@ class Commands:
             return
         sim, entities, missions, plans = view
         changed = False
+        ops = getattr(self.store, 'ops', None)
+        if ops is not None:
+            # Visual occupancy (sim clock), alerts; with routing, the mode-dependent restriction set.
+            ops.evaluate(sim, {e.id: (e.x, e.y) for e in entities if e.type == 'amr'})
         if self.routing is not None:
-            closed = self.routing.closures(self.store.obstacles())
+            closed = ops.restriction_closures(self.routing, self.store.obstacles()) if ops is not None else \
+                self.routing.closures(self.store.obstacles())
             changed, self.closed = closed != self.closed, closed
+            if changed:
+                self.dirty |= {m.id for m in missions.values() if m is not None and m.strategy == 'graph' and m.status in DRIVING}
         routes = self._routes_for_traffic(missions, entities) if self.routing is not None else None
         actions, waiting = self.traffic.step(sim, entities, missions, plans, routes)
         for robot, info in waiting.items():
@@ -484,16 +563,82 @@ class Commands:
                         await self._stop(m, 'block', status='blocked', detail=f'persistent conflict with {person}',
                                          **waiting_fields(waiting))
                     continue
-            if reason is None and closures_changed and info and info['route'] is not None and robot in amrs:
+            hit = set()
+            if reason is None and m.id in self.dirty and info and info['route'] is not None and robot in amrs:
                 e = amrs[robot]
-                if set(self.routing.remaining_connections(info['route'], e.x, e.y)) & set(self.closed):
-                    reason = 'obstacle'
+                hit = set(self.routing.remaining_connections(info['route'], e.x, e.y)) & set(self.closed)
+                if not hit:
+                    self.dirty.discard(m.id)
+                else:
+                    reason = self._closure_reason(hit)
+                    # No replan storms: a restriction-driven replan of one mission at most every cooldown
+                    # (the mission stays dirty and is re-checked next step; Nav2 keeps avoiding locally).
+                    cooldown = self._cooldown()
+                    if time.monotonic()-self.last_replan.get(m.id, -math.inf) < cooldown:
+                        continue
+                    self.dirty.discard(m.id)
+                    self.last_replan[m.id] = time.monotonic()
             if reason is None:
                 continue
+            self._replan_started(m, reason, hit)
             try:
                 await self._replan(m, reason)
             except (asyncio.TimeoutError, RuntimeError) as error:
                 self.node.get_logger().warning(f'replan {robot} failed: {error}')
+
+    def _closure_reason(self, connections):
+        ops = getattr(self.store, 'ops', None)
+        if ops is None:
+            return 'obstacle'
+        sources = set(ops.restrictions.sources_for(connections, ops.perception_mode))
+        if 'SIMULATION_OBSTACLE' in sources:
+            return 'obstacle'
+        if 'VISUAL_OCCUPANCY' in sources:
+            return 'visual_occupancy'
+        return 'manual' if 'MANUAL_RESTRICTION' in sources else 'obstacle'
+
+    def _cooldown(self):
+        ops = getattr(self.store, 'ops', None)
+        return ops.ops.occupancy.replan_cooldown_s if ops is not None else 0.
+
+    def _replan_started(self, mission, reason, connections):
+        ops = getattr(self.store, 'ops', None)
+        if ops is None:
+            return
+        restrictions = [r for c in connections for r in ops.restrictions.by_connection(c)]
+        info = self.routes.get(mission.id) or {}
+        previous = info.get('route')
+        self.pending_timing[mission.id] = {
+            'reason': reason, 'decided_wall': time.time(), 'connections': sorted(connections),
+            'restrictions': sorted(r.id for r in restrictions),
+            'first_observation_wall': min((r.detail.get('first_wall') or r.created_wall for r in restrictions), default=None),
+            'confirmed_wall': max((r.detail.get('confirmed_wall') or r.created_wall for r in restrictions), default=None),
+            'restriction_wall': max((r.created_wall for r in restrictions), default=None),
+            'previous_path': [list(p) for p in previous.path][:128] if previous is not None else None}
+
+    def _replan_done(self, mission, route):
+        timing = self.pending_timing.pop(mission.id, None)
+        ops = getattr(self.store, 'ops', None)
+        if timing is None or ops is None or route is None:
+            return
+        now = time.time()
+        timing.update(goal_accepted_wall=now, planning_s=round(route.planning_s, 6))
+        stages = {}
+        if timing['restriction_wall'] is not None:
+            stages['restriction_to_decision_s'] = round(timing['decided_wall']-timing['restriction_wall'], 4)
+            stages['restriction_to_goal_s'] = round(now-timing['restriction_wall'], 4)
+        if timing['first_observation_wall'] is not None and timing['confirmed_wall'] is not None:
+            stages['observation_to_confirmation_s'] = round(timing['confirmed_wall']-timing['first_observation_wall'], 4)
+            if timing['restriction_wall'] is not None:
+                stages['confirmation_to_restriction_s'] = round(timing['restriction_wall']-timing['confirmed_wall'], 4)
+        stages['decision_to_goal_s'] = round(now-timing['decided_wall'], 4)
+        stages['planning_s'] = timing['planning_s']
+        if 'restriction_to_goal_s' in stages:
+            ops.metrics.replan_latency.observe(stages['restriction_to_goal_s'])
+        ops.events.emit('replan_timing', source='fleet_coordinator', entity_id=mission.robot_id, correlation_id=mission.id,
+                        payload={'mission_id': mission.id, 'reason': timing['reason'], 'connections': timing['connections'][:16],
+                                 'restrictions': timing['restrictions'][:16], 'stages': stages,
+                                 'previous_path': timing['previous_path'], 'new_path': [list(p) for p in route.path][:128]})
 
     async def _replan(self, mission, reason):
         info = self.routes.setdefault(mission.id, {'revision': 0, 'replans': 0, 'signature': None, 'route': None})

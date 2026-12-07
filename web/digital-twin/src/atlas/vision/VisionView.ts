@@ -118,14 +118,14 @@ export class VisionView {
   }
   private async refresh() {
     try {
-      const response = await fetch(`${this.api}/api/v1/perception/status`, { signal: AbortSignal.timeout(3000) });
+      const response = await fetch(`${this.api}/api/v1/perception/status`, { signal: AbortSignal.timeout(3000), credentials: 'include' });
       if (!response.ok) throw new Error(String(response.status));
       this.status = await response.json() as Status; this.statusError = '';
     } catch { this.status = null; this.statusError = 'Serviço de percepção indisponível (vision/scripts/serve_perception.py)'; }
   }
   private async setThreshold(value: number) {
     try {
-      const response = await fetch(`${this.api}/api/v1/perception/config`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      const response = await fetch(`${this.api}/api/v1/perception/config`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ confidence_threshold: value }), signal: AbortSignal.timeout(3000) });
       if (!response.ok) throw new Error(String(response.status));
       this.status = await response.json() as Status;

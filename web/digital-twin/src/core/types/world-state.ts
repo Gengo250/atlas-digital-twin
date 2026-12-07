@@ -39,6 +39,13 @@ export type Look = number;
 export type FieldState = "free" | "warning" | "protective";
 export type FieldLength = number;
 export type Reason = string | null;
+export type Percent = number;
+export type Charging = boolean;
+export type EnergyWh = number;
+export type CapacityWh = number;
+export type RemainingS = number | null;
+export type Level = "ok" | "low" | "critical";
+export type SimTime1 = number;
 /**
  * @maxItems 256
  */
@@ -225,7 +232,7 @@ export type Id3 = string;
 export type Revision = number;
 export type Algorithm = "astar" | "dijkstra";
 export type GraphVersion = string;
-export type Reason1 = "initial" | "resume" | "obstacle" | "navigation_failed";
+export type Reason1 = "initial" | "resume" | "obstacle" | "navigation_failed" | "visual_occupancy" | "manual";
 /**
  * @maxItems 64
  */
@@ -254,6 +261,27 @@ export type ClosedConnections = string[];
  * @maxItems 64
  */
 export type BlockingObstacles = string[];
+/**
+ * @maxItems 3
+ */
+export type RestrictionSources =
+  | []
+  | ["SIMULATION_OBSTACLE" | "VISUAL_OCCUPANCY" | "MANUAL_RESTRICTION"]
+  | [
+      "SIMULATION_OBSTACLE" | "VISUAL_OCCUPANCY" | "MANUAL_RESTRICTION",
+      "SIMULATION_OBSTACLE" | "VISUAL_OCCUPANCY" | "MANUAL_RESTRICTION"
+    ]
+  | [
+      "SIMULATION_OBSTACLE" | "VISUAL_OCCUPANCY" | "MANUAL_RESTRICTION",
+      "SIMULATION_OBSTACLE" | "VISUAL_OCCUPANCY" | "MANUAL_RESTRICTION",
+      "SIMULATION_OBSTACLE" | "VISUAL_OCCUPANCY" | "MANUAL_RESTRICTION"
+    ];
+/**
+ * @maxItems 256
+ */
+export type PreviousPath = [number, number][];
+export type NavigationStack = ("active" | "starting" | "recovering" | "failed") | null;
+export type NavigationStackDetail = string | null;
 export type Id4 = string;
 export type Kind = "cone" | "box" | "pallet";
 export type Origin = "user";
@@ -268,7 +296,7 @@ export type Height = number;
  */
 export type Obstacles = WorldObstacle[];
 export type Seq = number;
-export type SimTime1 = number;
+export type SimTime2 = number;
 export type Kind1 = string;
 export type Entity = string;
 export type Other = string;
@@ -507,6 +535,218 @@ export type Waiting =
  * @maxItems 128
  */
 export type Corridors1 = CorridorReservation[];
+export type Mode = "telemetry" | "visual" | "combined";
+export type Clock = "sim" | "wall";
+export type Id7 = string;
+export type State1 = "UNKNOWN" | "FREE" | "OCCUPIED" | "TEMPORARILY_BLOCKED" | "BLOCKED" | "STALE";
+export type Reason2 = string | null;
+/**
+ * @maxItems 16
+ */
+export type Objects =
+  | []
+  | [string]
+  | [string, string]
+  | [string, string, string]
+  | [string, string, string, string]
+  | [string, string, string, string, string]
+  | [string, string, string, string, string, string]
+  | [string, string, string, string, string, string, string]
+  | [string, string, string, string, string, string, string, string]
+  | [string, string, string, string, string, string, string, string, string]
+  | [string, string, string, string, string, string, string, string, string, string]
+  | [string, string, string, string, string, string, string, string, string, string, string]
+  | [string, string, string, string, string, string, string, string, string, string, string, string]
+  | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+  | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+  | [
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string
+    ]
+  | [
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string
+    ];
+/**
+ * @maxItems 8
+ */
+export type Sources =
+  | []
+  | [string]
+  | [string, string]
+  | [string, string, string]
+  | [string, string, string, string]
+  | [string, string, string, string, string]
+  | [string, string, string, string, string, string]
+  | [string, string, string, string, string, string, string]
+  | [string, string, string, string, string, string, string, string];
+export type Confidence = number | null;
+export type Since = number | null;
+export type AgeS = number | null;
+export type AvailableWidthM = number | null;
+export type OccupiedS = number | null;
+export type Coverage = number | null;
+export type PartialCoverage = boolean;
+/**
+ * @maxItems 256
+ */
+export type Zones = ZoneOccupancy[];
+export type Id8 = string;
+export type ClassName = "person" | "forklift" | "amr" | "pallet" | "box" | "cone";
+export type X3 = number;
+export type Y3 = number;
+export type SigmaM = number;
+export type Confidence1 = number;
+/**
+ * @maxItems 8
+ */
+export type Sources1 =
+  | []
+  | [string]
+  | [string, string]
+  | [string, string, string]
+  | [string, string, string, string]
+  | [string, string, string, string, string]
+  | [string, string, string, string, string, string]
+  | [string, string, string, string, string, string, string]
+  | [string, string, string, string, string, string, string, string];
+export type Tracks = number;
+export type Association = "single_source" | "multi_source";
+export type StationaryS = number | null;
+export type AgeS1 = number | null;
+/**
+ * @maxItems 4
+ */
+export type Zones1 = [] | [string] | [string, string] | [string, string, string] | [string, string, string, string];
+export type Blocking = boolean;
+export type TelemetryRobot = string | null;
+/**
+ * @minItems 2
+ * @maxItems 2
+ */
+export type Footprint = [number, number];
+export type ObservedWall = number | null;
+/**
+ * @maxItems 64
+ */
+export type Objects1 = ObservedObject[];
+export type UnknownZones = number;
+export type Id9 = string;
+export type Kind2 = string;
+export type Status2 = "online" | "stale" | "offline" | "error" | "unknown";
+export type Fps = number | null;
+export type AgeS2 = number | null;
+export type Calibration = "valid" | "invalid" | "missing";
+export type CalibrationVersion = string | null;
+export type ModelVersion = string | null;
+/**
+ * @maxItems 32
+ */
+export type Sources2 = PerceptionSourceView[];
+export type Perception = "unknown" | "offline" | "stale" | "online";
+export type Id10 = string;
+export type Connection1 = string;
+export type Source =
+  "STATIC_MAP" | "SIMULATION_OBSTACLE" | "VISUAL_OCCUPANCY" | "MANUAL_RESTRICTION" | "TEMPORARY_TRAFFIC";
+export type Reason3 = string;
+export type Confidence2 = number | null;
+export type Status3 = "ACTIVE" | "EXPIRED" | "CLEARED";
+export type CreatedWall = number;
+export type ConfirmedWall = number;
+export type ExpiresWall = number | null;
+/**
+ * @maxItems 8
+ */
+export type Blocking1 =
+  | []
+  | [string]
+  | [string, string]
+  | [string, string, string]
+  | [string, string, string, string]
+  | [string, string, string, string, string]
+  | [string, string, string, string, string, string]
+  | [string, string, string, string, string, string, string]
+  | [string, string, string, string, string, string, string, string];
+/**
+ * @maxItems 8
+ */
+export type Zones2 =
+  | []
+  | [string]
+  | [string, string]
+  | [string, string, string]
+  | [string, string, string, string]
+  | [string, string, string, string, string]
+  | [string, string, string, string, string, string]
+  | [string, string, string, string, string, string, string]
+  | [string, string, string, string, string, string, string, string];
+/**
+ * @maxItems 64
+ */
+export type Path2 = [number, number][];
+/**
+ * @maxItems 128
+ */
+export type Restrictions = RestrictionView[];
+export type Open = number;
+export type Acknowledged = number;
+export type Critical = number;
+/**
+ * @maxItems 5
+ */
+export type Latest =
+  | []
+  | [[string, "INFO" | "WARNING" | "CRITICAL", string]]
+  | [[string, "INFO" | "WARNING" | "CRITICAL", string], [string, "INFO" | "WARNING" | "CRITICAL", string]]
+  | [
+      [string, "INFO" | "WARNING" | "CRITICAL", string],
+      [string, "INFO" | "WARNING" | "CRITICAL", string],
+      [string, "INFO" | "WARNING" | "CRITICAL", string]
+    ]
+  | [
+      [string, "INFO" | "WARNING" | "CRITICAL", string],
+      [string, "INFO" | "WARNING" | "CRITICAL", string],
+      [string, "INFO" | "WARNING" | "CRITICAL", string],
+      [string, "INFO" | "WARNING" | "CRITICAL", string]
+    ]
+  | [
+      [string, "INFO" | "WARNING" | "CRITICAL", string],
+      [string, "INFO" | "WARNING" | "CRITICAL", string],
+      [string, "INFO" | "WARNING" | "CRITICAL", string],
+      [string, "INFO" | "WARNING" | "CRITICAL", string],
+      [string, "INFO" | "WARNING" | "CRITICAL", string]
+    ];
+export type Database = "unknown" | "offline" | "stale" | "online";
+export type ObjectStore = "unknown" | "offline" | "stale" | "online";
+export type DroppedWrites = number;
+export type Mode1 = "LIVE" | "SCENARIO";
 
 export interface WorldState {
   protocol_version?: ProtocolVersion;
@@ -523,6 +763,11 @@ export interface WorldState {
   events: Events;
   stations?: Stations;
   corridors?: Corridors1;
+  occupancy?: OccupancyView | null;
+  restrictions?: Restrictions;
+  alerts?: AlertSummary | null;
+  storage?: Storage | null;
+  mode?: Mode1;
 }
 export interface Simulation {
   backend: Backend;
@@ -562,6 +807,19 @@ export interface WorldEntity {
   field_state: FieldState;
   field_length: FieldLength;
   reason: Reason;
+  battery?: Battery | null;
+}
+/**
+ * Simulated battery of an AMR (lite engine model, simulation time; not a physical specification).
+ */
+export interface Battery {
+  percent: Percent;
+  charging: Charging;
+  energy_wh: EnergyWh;
+  capacity_wh: CapacityWh;
+  remaining_s?: RemainingS;
+  level: Level;
+  sim_time: SimTime1;
 }
 export interface RobotNavigation {
   id: Id1;
@@ -573,6 +831,8 @@ export interface RobotNavigation {
   path_frame: PathFrame;
   path_omitted_reason: PathOmittedReason;
   mission: Mission | null;
+  navigation_stack?: NavigationStack;
+  navigation_stack_detail?: NavigationStackDetail;
 }
 /**
  * One robot's mission. ``waiting``: accepted but held by fleet coordination (no Nav2 goal running):
@@ -626,6 +886,8 @@ export interface MissionRoute {
   replans?: Replans;
   closed_connections?: ClosedConnections;
   blocking_obstacles?: BlockingObstacles;
+  restriction_sources?: RestrictionSources;
+  previous_path?: PreviousPath;
 }
 export interface WorldObstacle {
   id: Id4;
@@ -640,7 +902,7 @@ export interface WorldObstacle {
 }
 export interface WorldEvent {
   seq: Seq;
-  sim_time: SimTime1;
+  sim_time: SimTime2;
   kind: Kind1;
   entity: Entity;
   other: Other;
@@ -666,4 +928,87 @@ export interface CorridorReservation {
   claimed_by: ClaimedBy;
   occupants: Occupants1;
   waiting: Waiting;
+}
+export interface OccupancyView {
+  mode: Mode;
+  clock: Clock;
+  zones: Zones;
+  objects: Objects1;
+  unknown_zones: UnknownZones;
+  sources: Sources2;
+  perception: Perception;
+}
+/**
+ * Occupancy of a monitored zone (corridor segment or station disc) from camera observations; zones never
+ * observed (UNKNOWN) are omitted and counted in ``OccupancyView.unknown_zones``.
+ */
+export interface ZoneOccupancy {
+  id: Id7;
+  state: State1;
+  reason: Reason2;
+  objects: Objects;
+  sources: Sources;
+  confidence: Confidence;
+  since: Since;
+  age_s: AgeS;
+  available_width_m: AvailableWidthM;
+  occupied_s: OccupiedS;
+  coverage?: Coverage;
+  partial_coverage?: PartialCoverage;
+}
+/**
+ * A world object fused from camera tracks: estimated floor position (not ground truth) with its uncertainty.
+ */
+export interface ObservedObject {
+  id: Id8;
+  class_name: ClassName;
+  x: X3;
+  y: Y3;
+  sigma_m: SigmaM;
+  confidence: Confidence1;
+  sources: Sources1;
+  tracks: Tracks;
+  association: Association;
+  stationary_s: StationaryS;
+  age_s: AgeS1;
+  zones: Zones1;
+  blocking: Blocking;
+  telemetry_robot: TelemetryRobot;
+  footprint: Footprint;
+  observed_wall?: ObservedWall;
+}
+export interface PerceptionSourceView {
+  id: Id9;
+  kind: Kind2;
+  status: Status2;
+  fps: Fps;
+  age_s: AgeS2;
+  calibration: Calibration;
+  calibration_version: CalibrationVersion;
+  model_version: ModelVersion;
+}
+export interface RestrictionView {
+  id: Id10;
+  connection: Connection1;
+  source: Source;
+  reason: Reason3;
+  confidence: Confidence2;
+  status: Status3;
+  created_wall: CreatedWall;
+  confirmed_wall: ConfirmedWall;
+  expires_wall: ExpiresWall;
+  blocking: Blocking1;
+  zones: Zones2;
+  path?: Path2;
+}
+export interface AlertSummary {
+  open: Open;
+  acknowledged: Acknowledged;
+  critical: Critical;
+  latest: Latest;
+}
+export interface Storage {
+  database: Database;
+  object_store: ObjectStore;
+  dropped_writes: DroppedWrites;
 }

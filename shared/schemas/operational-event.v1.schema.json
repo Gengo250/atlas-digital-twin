@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://digital-twin.local/schemas/operational-event.v1.schema.json",
+  "additionalProperties": false,
+  "properties": {
+    "event_id": {
+      "maxLength": 64,
+      "title": "Event Id",
+      "type": "string"
+    },
+    "entity_id": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Entity Id"
+    },
+    "event_type": {
+      "enum": [
+        "object_detected",
+        "object_tracked",
+        "object_entered_zone",
+        "object_exited_zone",
+        "zone_occupied",
+        "zone_blocked",
+        "zone_temporarily_blocked",
+        "zone_cleared",
+        "occupancy_expired",
+        "zone_stale",
+        "restriction_created",
+        "restriction_removed",
+        "restriction_expired",
+        "mission_created",
+        "mission_assigned",
+        "mission_started",
+        "mission_waiting",
+        "mission_blocked",
+        "mission_replanned",
+        "mission_completed",
+        "mission_failed",
+        "mission_cancelled",
+        "mission_recovering",
+        "mission_rejected",
+        "mission_interrupted",
+        "replan_timing",
+        "source_disconnected",
+        "source_restored",
+        "telemetry_stale",
+        "telemetry_restored",
+        "inference_unavailable",
+        "inference_restored",
+        "storage_unavailable",
+        "storage_restored",
+        "storage_gap",
+        "alert_created",
+        "alert_acknowledged",
+        "alert_resolved",
+        "battery_low",
+        "battery_critical",
+        "charging_started",
+        "charging_stopped",
+        "simulation_event",
+        "scenario_started",
+        "scenario_finished",
+        "perception_mode_changed",
+        "model_activated",
+        "session_started",
+        "session_ended",
+        "fault_injected",
+        "fault_cleared"
+      ],
+      "title": "Event Type",
+      "type": "string"
+    },
+    "observed_at": {
+      "format": "date-time",
+      "title": "Observed At",
+      "type": "string"
+    },
+    "received_at": {
+      "format": "date-time",
+      "title": "Received At",
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "computer_vision",
+        "ros_telemetry",
+        "simulation",
+        "operator",
+        "fleet_coordinator",
+        "gateway",
+        "scenario_runner",
+        "storage",
+        "alerting"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "confidence": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Confidence"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+    },
+    "session_id": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Session Id"
+    },
+    "source_id": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Id"
+    },
+    "source_seq": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Seq"
+    },
+    "sim_time": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Sim Time"
+    },
+    "clock_domain": {
+      "default": "wall",
+      "enum": [
+        "sim",
+        "wall"
+      ],
+      "title": "Clock Domain",
+      "type": "string"
+    },
+    "model_version": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Model Version"
+    },
+    "calibration_version": {
+      "anyOf": [
+        {
+          "maxLength": 32,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Calibration Version"
+    },
+    "correlation_id": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Correlation Id"
+    }
+  },
+  "required": [
+    "event_id",
+    "entity_id",
+    "event_type",
+    "observed_at",
+    "received_at",
+    "source"
+  ],
+  "title": "OperationalEvent",
+  "type": "object"
+}

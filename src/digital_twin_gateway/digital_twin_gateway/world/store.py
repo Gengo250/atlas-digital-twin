@@ -10,6 +10,7 @@ import math
 from threading import Lock
 from time import monotonic, time
 from uuid import uuid4
+from .link_faults import LinkFaults
 from .models import (Connection, CorridorReservation, RobotNavigation, Simulation, StationReservation, WorldEntity,
                      WorldEvent, WorldObstacle, WorldState)
 
@@ -35,8 +36,16 @@ class WorldStore:
         self.engine_session = None
         self.plans = {}             # robot id → (receipt, world points, omitted reason)
         self.interlocks = {}        # robot id → (receipt, message)
+        self.nav_stacks = {}        # robot id → (receipt, state, detail) from amr_lite_sim nav_watchdog
         self.missions = {}
         self.reservations = ((), ())  # (stations, corridors) from the fleet coordinator
+        # Operational layer hooks (ops/runtime.py): extra world-state fields (occupancy, restrictions, alerts,
+        # storage) and the mission observer. None: world-state exactly as before.
+        self.extension = None
+        self.mission_observer = None
+        self.ops = None
+        # Communication-failure injection on the inputs (tests only; see link_faults.py and the ops API).
+        self.link_faults = LinkFaults(timer)
 
     def set_ros_initialized(self, value):
         with self.lock:
@@ -53,17 +62,29 @@ class WorldStore:
         return 'stale' if age >= self.settings.stale_seconds else 'online'
 
     # ------------------------------------------------------------------ inputs (ROS thread)
-    def update_engine(self, state):
+    def update_engine(self, state, received=None):
         """``state``: dict with session_id, sim_time, rtf, target_rtf, paused, overruns, scene_sha256,
-        entities (list of dicts), obstacles (list of dicts)."""
+        entities (list of dicts), obstacles (list of dicts). ``received``: when the message arrived (this store's
+        timer; default now): data age is measured from it, so delayed delivery counts as stale data."""
         entities = tuple(WorldEntity(**e) for e in state['entities'])
         obstacles = tuple(WorldObstacle(**o) for o in state['obstacles'])
+        received = self.timer() if received is None else received
         with self.lock:
+            if self.engine and received < self.engine[0] and state['session_id'] == self.engine_session:
+                return False                   # older than what is shown already: never step back in time
             if self.engine_session and state['session_id'] != self.engine_session:
                 self.events.clear()
                 self.last_event_seq = 0
             self.engine_session = state['session_id']
-            self.engine = (self.timer(), {**state, 'entities': entities, 'obstacles': obstacles})
+            self.engine = (received, {**state, 'entities': entities, 'obstacles': obstacles})
+            return True
+
+    def telemetry_freshness(self):
+        """(availability, age seconds or None) of the engine telemetry (every robot pose comes from it)."""
+        with self.lock:
+            now = self.timer()
+            receipt = self.engine[0] if self.engine else None
+            return self.availability(receipt, now), (None if receipt is None else now-receipt)
 
     def add_event(self, event):
         with self.lock:
@@ -91,9 +112,28 @@ class WorldStore:
         with self.lock:
             self.interlocks[robot_id] = (self.timer(), message[:256])
 
+    def nav_stack(self, robot_id, max_age=30.):
+        """(state, detail) last reported by the nav_watchdog for the robot within ``max_age`` s, or None (no report:
+        runtimes without the watchdog)."""
+        with self.lock:
+            stack = self.nav_stacks.get(robot_id)
+            if stack is None or self.timer()-stack[0] >= max_age:
+                return None
+            return stack[1], stack[2]
+
+    def update_nav_stack(self, robot_id, state, detail):
+        with self.lock:
+            self.nav_stacks[robot_id] = (self.timer(), state[:16], detail[:200])
+
     def update_mission(self, mission):
         with self.lock:
             self.missions[mission.robot_id] = mission
+        if self.mission_observer is not None:
+            try:
+                self.mission_observer(mission)
+            except Exception:                       # history/metrics must never break mission control
+                import logging
+                logging.getLogger('atlas.world').exception('mission observer failed')
 
     def mission(self, robot_id):
         with self.lock:
@@ -145,15 +185,28 @@ class WorldStore:
                     continue
                 plan, interlock = self.plans.get(e.id), self.interlocks.get(e.id)
                 availability = self.availability(interlock[0] if interlock else None, now)
+                stack = self.nav_stacks.get(e.id)
+                stack_state = stack[1] if stack and now-stack[0] < 30. else None
+                if stack_state is not None and stack_state != 'active':
+                    # the command interlock is alive but Nav2 is not (inactive lifecycle nodes reject every goal)
+                    availability = 'offline' if stack_state == 'failed' else 'unknown'
                 availabilities.append(availability)
                 robots.append(RobotNavigation(
                     id=e.id, interlock=interlock[1] if interlock else None,
                     interlock_ready=bool(interlock and interlock[1] == 'ready' and availability == 'online'),
                     interlock_availability=availability,
                     path=plan[1] if plan else (), path_age_seconds=now-plan[0] if plan else None, path_frame='world',
-                    path_omitted_reason=plan[2] if plan else None, mission=self.missions.get(e.id)))
+                    path_omitted_reason=plan[2] if plan else None, mission=self.missions.get(e.id),
+                    navigation_stack=stack_state, navigation_stack_detail=stack[2] if stack_state else None))
             self.sequence += 1
-            return WorldState(
+            extra = {}
+            if self.extension is not None:
+                try:
+                    extra = self.extension()
+                except Exception:
+                    import logging
+                    logging.getLogger('atlas.world').exception('world-state extension failed')
+            return WorldState(**extra,
                 session_id=self.session_id, sequence=self.sequence, timestamp=self.wall_clock(),
                 server_wall_time=self.wall_time(), simulation=simulation,
                 connection=Connection(gateway='online', ros='online' if self.ros_initialized else 'offline',

@@ -15,6 +15,7 @@ bundle (web/digital-twin/dist) in a FastAPI app. ``launch_browser`` starts Chrom
 No image is ever produced without the renderer: a missing or failed worker raises.
 """
 import asyncio
+import heapq
 import itertools
 import json
 import os
@@ -34,6 +35,36 @@ class RenderError(RuntimeError):
     pass
 
 
+class PriorityGate:
+    """One holder at a time; waiters are served by (priority, arrival). Lower priority values first."""
+
+    def __init__(self):
+        self.busy = False
+        self.waiters = []
+        self.order = itertools.count()
+
+    async def acquire(self, priority):
+        if not self.busy and not self.waiters:
+            self.busy = True
+            return
+        future = asyncio.get_running_loop().create_future()
+        heapq.heappush(self.waiters, (priority, next(self.order), future))
+        try:
+            await future
+        except asyncio.CancelledError:
+            if future.done() and not future.cancelled():
+                self.release()                   # granted while being cancelled: hand it on
+            raise
+
+    def release(self):
+        while self.waiters:
+            _, _, future = heapq.heappop(self.waiters)
+            if not future.done():                # skip cancelled waiters
+                future.set_result(None)
+                return
+        self.busy = False
+
+
 class RenderChannel:
     def __init__(self):
         self.socket: WebSocket | None = None
@@ -41,7 +72,9 @@ class RenderChannel:
         self.ready = asyncio.Event()
         self.pending: dict[int, asyncio.Future] = {}
         self.ids = itertools.count(1)
-        self.lock = asyncio.Lock()
+        # The single worker renders one capture at a time. Fixed cameras (5 FPS target) go before onboard cameras
+        # (3 FPS) waiting at the same moment; onboard requests are only reordered, never refused (P13.5).
+        self.gate = PriorityGate()
         self.disconnect_reason = None
 
     async def serve(self, socket: WebSocket):
@@ -86,10 +119,13 @@ class RenderChannel:
     def connected(self):
         return self.socket is not None and self.hello is not None
 
-    async def request(self, job: dict, timeout=30.) -> Frame:
+    async def request(self, job: dict, timeout=30., priority=1) -> Frame:
         if not self.connected:
             raise RenderError(f'no render worker connected ({self.disconnect_reason or "never connected"})')
-        async with self.lock:
+        await self.gate.acquire(priority)
+        try:
+            if not self.connected:
+                raise RenderError(f'no render worker connected ({self.disconnect_reason or "never connected"})')
             job_id = next(self.ids)
             future = asyncio.get_running_loop().create_future()
             self.pending[job_id] = future
@@ -98,6 +134,8 @@ class RenderChannel:
                 return await asyncio.wait_for(future, timeout)
             finally:
                 self.pending.pop(job_id, None)
+        finally:
+            self.gate.release()
 
 
 def mount_worker(app: FastAPI, channel: RenderChannel, dist=WEB_DIST):

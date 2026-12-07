@@ -28,6 +28,7 @@ from amr_lite_interfaces.msg import EntityState, Obstacle as ObstacleMsg, Obstac
 from amr_lite_interfaces.srv import AddObstacle, RemoveObstacle, RequestRoom
 from atlas_scene.scene import Scene
 from . import fleet, robot_model
+from .battery import BatteryConfig
 from .agents import Traffic
 from .world import World
 
@@ -38,10 +39,23 @@ LATCHED = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durability
 
 def entity(**fields):
     """EntityState with every float field coerced (scene JSON may hold integers)."""
-    for key in ('x', 'y', 'z', 'yaw', 'vx', 'vy', 'wz', 'speed', 'activity_progress', 'look', 'field_length'):
+    for key in ('x', 'y', 'z', 'yaw', 'vx', 'vy', 'wz', 'speed', 'activity_progress', 'look', 'field_length',
+                'battery_pct', 'battery_energy_wh', 'battery_capacity_wh', 'battery_remaining_s'):
         if key in fields:
             fields[key] = float(fields[key])
     return EntityState(**fields)
+
+
+def parse_battery_initial(text):
+    """'amr_01:80,amr_02:15' → {'amr_01': 80.0, 'amr_02': 15.0} (per-robot initial state of charge)."""
+    out = {}
+    for item in filter(None, (t.strip() for t in str(text or '').split(','))):
+        rid, _, pct = item.partition(':')
+        value = float(pct)
+        if not 0. <= value <= 100.:
+            raise ValueError(f'battery_initial {item!r}: percent outside 0..100')
+        out[rid.strip()] = value
+    return out
 
 
 def stamp(seconds):
@@ -93,7 +107,10 @@ class LiteSim(Node):
         self.scene = Scene.load(scene_file or None)
         self.model = robot_model.load(noise_stddev=noise)
         self.root_robot = p('root_robot', fleet.ROOT_ROBOT)
-        self.world = World(self.scene, self.model, profile, seed=p('seed', 7), robots=fleet.parse_robots(p('robots', 'all')))
+        battery = BatteryConfig(capacity_wh=p('battery_capacity_wh', 1000.), initial_pct=p('battery_initial_pct', 90.),
+                                charge_w=p('battery_charge_w', 500.))
+        self.world = World(self.scene, self.model, profile, seed=p('seed', 7), robots=fleet.parse_robots(p('robots', 'all')),
+                           battery=battery, battery_initial=parse_battery_initial(p('battery_initial', '')))
         self.session = str(uuid.uuid4())
         self.lock = threading.Lock()
         self.paused = p('start_paused', False)

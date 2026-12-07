@@ -19,3 +19,15 @@ strict TypeScript and production bundling. `npm run test:browser` requires a run
 Vite server. For real Gazebo → browser validation, use the Python harness documented
 in [development](../../docs/digital-twin/DEVELOPMENT.md). It also validates motion,
 multiple clients, network loss/reconnection and shutdown.
+
+## Operations console (MVP, phases 9–14)
+
+`ops.html` (`src/ops/`) is the authenticated operations console in Portuguese: Operação (map, AMRs with simulated
+battery, missions, zones, restrictions), Câmeras (fixed and onboard streams with detections and world estimates),
+Alertas (acknowledgement), Histórico (events, missions, CSV/JSON export), Replay (stored sessions, 0.5×–10×),
+Simulação (isolated scenarios), Indicadores and Administração (users, audit, models, perception mode). Login uses
+the Gateway's HttpOnly session cookie; permissions follow the user's role. `index.html` (the 3D twin) and
+`camera.html` (the render worker used by the perception service) validate every world state against
+`shared/schemas/world-state.v1.schema.json`. After a contract change run `npm run generate:types` and
+`npm run build`, then restart the perception service; the worker loads `dist/`. Browser E2E (30 steps):
+`infrastructure/atlas.sh e2e`. User guide: `docs/digital-twin/USER_GUIDE.md`.

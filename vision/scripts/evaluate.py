@@ -61,6 +61,10 @@ def main():
     p.add_argument('--config', default=str(VISION/'configs/inference.yaml'))
     p.add_argument('--device', default=None)
     p.add_argument('--iou', type=float, default=.5)
+    p.add_argument('--data', default=str(VISION/'configs/dataset.yaml'),
+                   help='dataset yaml whose test split is evaluated (e.g. configs/dataset_fixed_b2.yaml: fixed cameras)')
+    p.add_argument('--imgsz', type=int, default=None, help='inference size (default: inference.yaml image_size; fixed sources use 960)')
+    p.add_argument('--tag', default='', help='suffix of the report names (e.g. fixed): test_evaluation_<tag>_<device>.json')
     a = p.parse_args()
     from ultralytics import YOLO
     import torch
@@ -74,11 +78,13 @@ def main():
     model = YOLO(str(checkpoint))
     if [model.names[i] for i in sorted(model.names)] != names:
         sys.exit(f'checkpoint classes {model.names} differ from configs/dataset.yaml {names}')
-    data_yaml = VISION/'configs/dataset.yaml'
+    data_yaml = Path(a.data)
     data_root = VISION/yaml.safe_load(data_yaml.read_text())['path']
+    imgsz = a.imgsz or cfg['image_size']
+    suffix = f'_{a.tag}' if a.tag else ''
     # ------------------------------------------------------------ 1. Ultralytics metrics on the test split
-    metrics = model.val(data=str(data_yaml), split='test', imgsz=cfg['image_size'], batch=8, device=device, plots=True,
-                        project=str(run/'reports'), name='test', exist_ok=True, verbose=False)
+    metrics = model.val(data=str(data_yaml), split='test', imgsz=imgsz, batch=8, device=device, plots=True,
+                        project=str(run/'reports'), name=f'test{suffix}', exist_ok=True, verbose=False)
     box = metrics.box
     per_class = {names[c]: {'precision': round(float(box.p[i]), 4), 'recall': round(float(box.r[i]), 4),
                             'map50': round(float(box.ap50[i]), 4), 'map50_95': round(float(box.ap[i]), 4)}
@@ -94,11 +100,11 @@ def main():
     objects, timings, worst = [], collections.defaultdict(list), []
     confusion_fp = collections.Counter()
     by_light = {'day': collections.Counter(), 'night': collections.Counter()}
-    model.predict(np.zeros((480, 640, 3), np.uint8), imgsz=cfg['image_size'], device=device, verbose=False)   # warm-up
+    model.predict(np.zeros((480, 640, 3), np.uint8), imgsz=imgsz, device=device, verbose=False)   # warm-up
     for r in test:
         image = cv2.imread(str(data_root/r['image']))
         started = time.perf_counter()
-        result = model.predict(image, imgsz=cfg['image_size'], conf=cfg['confidence_threshold'], iou=cfg['iou_threshold'],
+        result = model.predict(image, imgsz=imgsz, conf=cfg['confidence_threshold'], iou=cfg['iou_threshold'],
                                device=device, verbose=False)[0]
         timings['end_to_end'].append((time.perf_counter()-started)*1000)
         for k, v in result.speed.items():
@@ -143,7 +149,7 @@ def main():
                for k, v in timings.items()}
     result = {'run': run.name, 'checkpoint': model_identity(checkpoint), 'device': device,
               'device_name': torch.cuda.get_device_name(0) if device.startswith('cuda') else platform.processor() or 'cpu',
-              'test_images': len(test), 'test_objects': len(objects), 'official_ultralytics': official,
+              'dataset': str(data_yaml), 'imgsz': imgsz, 'test_images': len(test), 'test_objects': len(objects), 'official_ultralytics': official,
               'operating_point': {'confidence_threshold': cfg['confidence_threshold'], 'iou_match': a.iou,
                                   'overall': {'tp': total['tp'], 'fp': total['fp'], 'fn': total['fn'], 'precision': round(pr, 4),
                                               'recall': round(rc, 4), 'f1': round(f, 4)},
@@ -156,7 +162,7 @@ def main():
               'latency_ms_batch1': latency}
     (run/'reports').mkdir(exist_ok=True)
     tag = 'cuda' if device.startswith('cuda') else 'cpu'
-    (run/f'reports/test_evaluation_{tag}.json').write_text(json.dumps(result, indent=1))
+    (run/f'reports/test_evaluation{suffix}_{tag}.json').write_text(json.dumps(result, indent=1))
     # ------------------------------------------------------------ figures
     figures = run/'figures'
     figures.mkdir(exist_ok=True)
@@ -166,7 +172,7 @@ def main():
         ax.bar(x+(k-1)*.27, [operating[n][metric] for n in names], .27, label=metric)
     ax.set_xticks(x, names); ax.set_ylim(0, 1.05); ax.legend(); ax.grid(axis='y', alpha=.3)
     ax.set_title(f'Test split, confidence ≥ {cfg["confidence_threshold"]}, IoU ≥ {a.iou}')
-    fig.tight_layout(); fig.savefig(figures/'test_per_class.png', dpi=110); plt.close(fig)
+    fig.tight_layout(); fig.savefig(figures/f'test{suffix}_per_class.png', dpi=110); plt.close(fig)
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
     for ax, (key, bins) in zip(axes, (('recall_by_size', SIZE_BINS), ('recall_by_distance', DISTANCE_BINS))):
         values = result['operating_point'][key]
@@ -174,7 +180,7 @@ def main():
         for i, v in enumerate(values.values()):
             ax.text(i, (v['recall'] or 0)+.02, f"n={v['objects']}", ha='center', fontsize=8)
         ax.set_ylim(0, 1.1); ax.set_title(key.replace('_', ' ')); ax.tick_params(axis='x', labelsize=8)
-    fig.tight_layout(); fig.savefig(figures/'test_recall_bins.png', dpi=110); plt.close(fig)
+    fig.tight_layout(); fig.savefig(figures/f'test{suffix}_recall_bins.png', dpi=110); plt.close(fig)
     worst.sort(key=lambda w: -w[0])
     tiles = []
     for _, r, preds, truths, pairs, fps, fns in worst[:12]:
@@ -191,7 +197,7 @@ def main():
     if tiles:
         while len(tiles) % 4:
             tiles.append(np.zeros_like(tiles[0]))
-        cv2.imwrite(str(figures/'test_errors.jpg'), np.vstack([np.hstack(tiles[i:i+4]) for i in range(0, len(tiles), 4)]))
+        cv2.imwrite(str(figures/f'test{suffix}_errors.jpg'), np.vstack([np.hstack(tiles[i:i+4]) for i in range(0, len(tiles), 4)]))
     print(json.dumps({'official': {k: official[k] for k in ('precision', 'recall', 'f1', 'map50', 'map50_95')},
                       'operating_point': result['operating_point']['overall'], 'latency_ms': latency.get('end_to_end')}, indent=1))
 

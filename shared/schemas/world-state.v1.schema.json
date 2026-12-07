@@ -2,6 +2,124 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://digital-twin.local/schemas/world-state.v1.schema.json",
   "$defs": {
+    "AlertSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "open": {
+          "minimum": 0,
+          "title": "Open",
+          "type": "integer"
+        },
+        "acknowledged": {
+          "minimum": 0,
+          "title": "Acknowledged",
+          "type": "integer"
+        },
+        "critical": {
+          "minimum": 0,
+          "title": "Critical",
+          "type": "integer"
+        },
+        "latest": {
+          "items": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "INFO",
+                  "WARNING",
+                  "CRITICAL"
+                ],
+                "type": "string"
+              },
+              {
+                "maxLength": 160,
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 5,
+          "title": "Latest",
+          "type": "array"
+        }
+      },
+      "required": [
+        "open",
+        "acknowledged",
+        "critical",
+        "latest"
+      ],
+      "title": "AlertSummary",
+      "type": "object"
+    },
+    "Battery": {
+      "additionalProperties": false,
+      "description": "Simulated battery of an AMR (lite engine model, simulation time; not a physical specification).",
+      "properties": {
+        "percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Percent",
+          "type": "number"
+        },
+        "charging": {
+          "title": "Charging",
+          "type": "boolean"
+        },
+        "energy_wh": {
+          "minimum": 0,
+          "title": "Energy Wh",
+          "type": "number"
+        },
+        "capacity_wh": {
+          "exclusiveMinimum": 0,
+          "title": "Capacity Wh",
+          "type": "number"
+        },
+        "remaining_s": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Remaining S"
+        },
+        "level": {
+          "enum": [
+            "ok",
+            "low",
+            "critical"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "sim_time": {
+          "title": "Sim Time",
+          "type": "number"
+        }
+      },
+      "required": [
+        "percent",
+        "charging",
+        "energy_wh",
+        "capacity_wh",
+        "level",
+        "sim_time"
+      ],
+      "title": "Battery",
+      "type": "object"
+    },
     "Connection": {
       "additionalProperties": false,
       "properties": {
@@ -328,7 +446,9 @@
             "initial",
             "resume",
             "obstacle",
-            "navigation_failed"
+            "navigation_failed",
+            "visual_occupancy",
+            "manual"
           ],
           "title": "Reason",
           "type": "string"
@@ -438,6 +558,39 @@
           "maxItems": 64,
           "title": "Blocking Obstacles",
           "type": "array"
+        },
+        "restriction_sources": {
+          "default": [],
+          "items": {
+            "enum": [
+              "SIMULATION_OBSTACLE",
+              "VISUAL_OCCUPANCY",
+              "MANUAL_RESTRICTION"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Restriction Sources",
+          "type": "array"
+        },
+        "previous_path": {
+          "default": [],
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 256,
+          "title": "Previous Path",
+          "type": "array"
         }
       },
       "required": [
@@ -454,6 +607,449 @@
         "planning_ms"
       ],
       "title": "MissionRoute",
+      "type": "object"
+    },
+    "ObservedObject": {
+      "additionalProperties": false,
+      "description": "A world object fused from camera tracks: estimated floor position (not ground truth) with its uncertainty.",
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "title": "Id",
+          "type": "string"
+        },
+        "class_name": {
+          "enum": [
+            "person",
+            "forklift",
+            "amr",
+            "pallet",
+            "box",
+            "cone"
+          ],
+          "title": "Class Name",
+          "type": "string"
+        },
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        },
+        "sigma_m": {
+          "minimum": 0,
+          "title": "Sigma M",
+          "type": "number"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "sources": {
+          "items": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Sources",
+          "type": "array"
+        },
+        "tracks": {
+          "minimum": 0,
+          "title": "Tracks",
+          "type": "integer"
+        },
+        "association": {
+          "enum": [
+            "single_source",
+            "multi_source"
+          ],
+          "title": "Association",
+          "type": "string"
+        },
+        "stationary_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Stationary S"
+        },
+        "age_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Age S"
+        },
+        "zones": {
+          "items": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "maxItems": 4,
+          "title": "Zones",
+          "type": "array"
+        },
+        "blocking": {
+          "title": "Blocking",
+          "type": "boolean"
+        },
+        "telemetry_robot": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Telemetry Robot"
+        },
+        "footprint": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Footprint",
+          "type": "array"
+        },
+        "observed_wall": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed Wall"
+        }
+      },
+      "required": [
+        "id",
+        "class_name",
+        "x",
+        "y",
+        "sigma_m",
+        "confidence",
+        "sources",
+        "tracks",
+        "association",
+        "stationary_s",
+        "age_s",
+        "zones",
+        "blocking",
+        "telemetry_robot",
+        "footprint"
+      ],
+      "title": "ObservedObject",
+      "type": "object"
+    },
+    "OccupancyView": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "telemetry",
+            "visual",
+            "combined"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "clock": {
+          "enum": [
+            "sim",
+            "wall"
+          ],
+          "title": "Clock",
+          "type": "string"
+        },
+        "zones": {
+          "items": {
+            "$ref": "#/$defs/ZoneOccupancy"
+          },
+          "maxItems": 256,
+          "title": "Zones",
+          "type": "array"
+        },
+        "objects": {
+          "items": {
+            "$ref": "#/$defs/ObservedObject"
+          },
+          "maxItems": 64,
+          "title": "Objects",
+          "type": "array"
+        },
+        "unknown_zones": {
+          "minimum": 0,
+          "title": "Unknown Zones",
+          "type": "integer"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/PerceptionSourceView"
+          },
+          "maxItems": 32,
+          "title": "Sources",
+          "type": "array"
+        },
+        "perception": {
+          "enum": [
+            "unknown",
+            "offline",
+            "stale",
+            "online"
+          ],
+          "title": "Perception",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode",
+        "clock",
+        "zones",
+        "objects",
+        "unknown_zones",
+        "sources",
+        "perception"
+      ],
+      "title": "OccupancyView",
+      "type": "object"
+    },
+    "PerceptionSourceView": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "maxLength": 64,
+          "title": "Kind",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "online",
+            "stale",
+            "offline",
+            "error",
+            "unknown"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "fps": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Fps"
+        },
+        "age_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Age S"
+        },
+        "calibration": {
+          "enum": [
+            "valid",
+            "invalid",
+            "missing"
+          ],
+          "title": "Calibration",
+          "type": "string"
+        },
+        "calibration_version": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Calibration Version"
+        },
+        "model_version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Model Version"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "status",
+        "fps",
+        "age_s",
+        "calibration",
+        "calibration_version",
+        "model_version"
+      ],
+      "title": "PerceptionSourceView",
+      "type": "object"
+    },
+    "RestrictionView": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 128,
+          "title": "Id",
+          "type": "string"
+        },
+        "connection": {
+          "maxLength": 96,
+          "title": "Connection",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "STATIC_MAP",
+            "SIMULATION_OBSTACLE",
+            "VISUAL_OCCUPANCY",
+            "MANUAL_RESTRICTION",
+            "TEMPORARY_TRAFFIC"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 256,
+          "title": "Reason",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Confidence"
+        },
+        "status": {
+          "enum": [
+            "ACTIVE",
+            "EXPIRED",
+            "CLEARED"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "created_wall": {
+          "title": "Created Wall",
+          "type": "number"
+        },
+        "confirmed_wall": {
+          "title": "Confirmed Wall",
+          "type": "number"
+        },
+        "expires_wall": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Expires Wall"
+        },
+        "blocking": {
+          "items": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Blocking",
+          "type": "array"
+        },
+        "zones": {
+          "items": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Zones",
+          "type": "array"
+        },
+        "path": {
+          "default": [],
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 64,
+          "title": "Path",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "connection",
+        "source",
+        "reason",
+        "confidence",
+        "status",
+        "created_wall",
+        "confirmed_wall",
+        "expires_wall",
+        "blocking",
+        "zones"
+      ],
+      "title": "RestrictionView",
       "type": "object"
     },
     "RobotNavigation": {
@@ -545,6 +1141,37 @@
               "type": "null"
             }
           ]
+        },
+        "navigation_stack": {
+          "anyOf": [
+            {
+              "enum": [
+                "active",
+                "starting",
+                "recovering",
+                "failed"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Navigation Stack"
+        },
+        "navigation_stack_detail": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Navigation Stack Detail"
         }
       },
       "required": [
@@ -732,6 +1359,43 @@
       "title": "StationReservation",
       "type": "object"
     },
+    "Storage": {
+      "additionalProperties": false,
+      "properties": {
+        "database": {
+          "enum": [
+            "unknown",
+            "offline",
+            "stale",
+            "online"
+          ],
+          "title": "Database",
+          "type": "string"
+        },
+        "object_store": {
+          "enum": [
+            "unknown",
+            "offline",
+            "stale",
+            "online"
+          ],
+          "title": "Object Store",
+          "type": "string"
+        },
+        "dropped_writes": {
+          "minimum": 0,
+          "title": "Dropped Writes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "database",
+        "object_store",
+        "dropped_writes"
+      ],
+      "title": "Storage",
+      "type": "object"
+    },
     "WorldEntity": {
       "additionalProperties": false,
       "properties": {
@@ -837,6 +1501,17 @@
             }
           ],
           "title": "Reason"
+        },
+        "battery": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Battery"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -979,6 +1654,147 @@
       ],
       "title": "WorldObstacle",
       "type": "object"
+    },
+    "ZoneOccupancy": {
+      "additionalProperties": false,
+      "description": "Occupancy of a monitored zone (corridor segment or station disc) from camera observations; zones never\nobserved (UNKNOWN) are omitted and counted in ``OccupancyView.unknown_zones``.",
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "title": "Id",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "UNKNOWN",
+            "FREE",
+            "OCCUPIED",
+            "TEMPORARILY_BLOCKED",
+            "BLOCKED",
+            "STALE"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        },
+        "objects": {
+          "items": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Objects",
+          "type": "array"
+        },
+        "sources": {
+          "items": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Sources",
+          "type": "array"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Confidence"
+        },
+        "since": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Since"
+        },
+        "age_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Age S"
+        },
+        "available_width_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Available Width M"
+        },
+        "occupied_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Occupied S"
+        },
+        "coverage": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coverage"
+        },
+        "partial_coverage": {
+          "default": false,
+          "title": "Partial Coverage",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "state",
+        "reason",
+        "objects",
+        "sources",
+        "confidence",
+        "since",
+        "age_s",
+        "available_width_m",
+        "occupied_s"
+      ],
+      "title": "ZoneOccupancy",
+      "type": "object"
     }
   },
   "additionalProperties": false,
@@ -1069,6 +1885,57 @@
       "maxItems": 128,
       "title": "Corridors",
       "type": "array"
+    },
+    "occupancy": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/OccupancyView"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "restrictions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/RestrictionView"
+      },
+      "maxItems": 128,
+      "title": "Restrictions",
+      "type": "array"
+    },
+    "alerts": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AlertSummary"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "storage": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Storage"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "mode": {
+      "default": "LIVE",
+      "enum": [
+        "LIVE",
+        "SCENARIO"
+      ],
+      "title": "Mode",
+      "type": "string"
     }
   },
   "required": [

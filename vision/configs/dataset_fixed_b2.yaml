@@ -1,0 +1,15 @@
+# Experiment B2 (Phase 13): fixed industrial cameras + the onboard dataset, one class mapping (dataset.yaml).
+# Root = the curated fixed-camera dataset (its generation + validation report gate training); the onboard
+# training/validation images are added so the fine-tuned model keeps the onboard viewpoint. The test split is
+# fixed-camera only and is never used for model selection (Ultralytics selects best.pt on val).
+path: data/fixed_curated
+train: [images/train, ../synthetic/images/train]
+val: [images/val, ../synthetic/images/val]
+test: images/test
+names:
+  0: person
+  1: forklift
+  2: amr
+  3: pallet
+  4: box
+  5: cone

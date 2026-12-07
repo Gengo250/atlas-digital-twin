@@ -36,3 +36,5 @@ canvas#scene.fp,canvas#scene.fp:active{cursor:default}canvas#scene.fp.look{curso
 .vision-panel .vslider{flex-wrap:wrap;cursor:default}.vision-panel .vslider b{color:#73e9ce}.vision-panel .vslider input{width:100%;accent-color:#53debc}
 .vision-panel .vmeta{margin-top:6px;line-height:1.55;color:#a3b2c5}.vision-panel .vmeta b{color:#dbe7f3}
 .vision-panel .vwarn{color:#ffd9a3}
+
+.consolelink{border:1px solid #65eed744;background:#65eed714;color:#9df6df;border-radius:30px;padding:8px 12px;font:700 10px 'DM Sans',system-ui,sans-serif;letter-spacing:1.1px;text-decoration:none}.consolelink:hover{background:#65eed726;color:#fff}

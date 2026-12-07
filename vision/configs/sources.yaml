@@ -1,0 +1,21 @@
+# Video sources of the perception service (atlas_vision/sources.py). Selected with --sources (comma-separated
+# ids; 'onboard' = every AMR's onboard camera present in the world state, 'none' = no source).
+# Simulated sources are calibrated by construction (the renderer reports the exact camera of every frame);
+# physical sources need a calibration in vision/calibrations/<id>/active.json (scripts/calibrate_camera.py),
+# otherwise they produce detections only (no world positions, no occupancy).
+defaults:
+  fixed_fps: 5            # 720p @ 5 FPS target for fixed industrial cameras
+  onboard_fps: 3
+sources:
+  - {id: 'fixed:cam_01', kind: sim_fixed, camera_id: cam_01, label: 'CAM-01 · Armazenagem N-O', fps: 5, width: 1280, height: 720, image_size: 960}
+  - {id: 'fixed:cam_02', kind: sim_fixed, camera_id: cam_02, label: 'CAM-02 · Armazenagem N-L', fps: 5, width: 1280, height: 720, image_size: 960}
+  - {id: 'fixed:cam_03', kind: sim_fixed, camera_id: cam_03, label: 'CAM-03 · Produção', fps: 5, width: 1280, height: 720, image_size: 960}
+  - {id: 'fixed:cam_04', kind: sim_fixed, camera_id: cam_04, label: 'CAM-04 · Armazenagem S-O', fps: 5, width: 1280, height: 720, image_size: 960}
+  - {id: 'fixed:cam_05', kind: sim_fixed, camera_id: cam_05, label: 'CAM-05 · Armazenagem S-L', fps: 5, width: 1280, height: 720, image_size: 960}
+  - {id: 'fixed:cam_06', kind: sim_fixed, camera_id: cam_06, label: 'CAM-06 · Hall central', fps: 5, width: 1280, height: 720, image_size: 960}
+  - {id: 'fixed:cam_07', kind: sim_fixed, camera_id: cam_07, label: 'CAM-07 · Expedição O', fps: 5, width: 1280, height: 720, image_size: 960}
+  - {id: 'fixed:cam_08', kind: sim_fixed, camera_id: cam_08, label: 'CAM-08 · Expedição L', fps: 5, width: 1280, height: 720, image_size: 960}
+  # Physical examples (disabled until configured; credentials go in the Gateway source configuration or the
+  # environment, never in this file):
+  - {id: 'file:sample', kind: file, path: data/videos/sample.mp4, label: 'Vídeo gravado (exemplo)', fps: 5, loop: true, enabled: false}
+  - {id: 'usb:0', kind: usb, device: 0, width: 1280, height: 720, label: 'Câmera USB 0', fps: 5, enabled: false}

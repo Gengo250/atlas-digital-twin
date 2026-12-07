@@ -21,3 +21,10 @@ uint8 FIELD_PROTECTIVE=2
 uint8 field_state      # vehicles: speed-dependent safety field evaluation
 float32 field_length   # protective field length ahead of the front edge, m
 string reason          # short machine-readable reason for stopped/blocked/waiting states
+# Simulated battery (amr only; zero/false/empty for other entities). Integrated on simulation time.
+float32 battery_pct            # state of charge, 0..100
+bool battery_charging
+float32 battery_energy_wh
+float32 battery_capacity_wh    # 0: the entity has no battery
+float32 battery_remaining_s    # to empty (discharging) or to full (charging); -1 unknown
+string battery_station         # charging station id while charging

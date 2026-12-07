@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 import math
 import numpy as np
 from .agents import Forklift, Traffic, VehicleView, Worker
+from .battery import Battery, BatteryConfig, charging_stations, station_at
 from .drive import DiffDrive, DriveState
 from .geometry import StaticIndex, box_of, disc, oriented_box, overlap, polygon_segments, circle_overlaps_polygon
 from .lidar import SegmentSet, scan
@@ -69,6 +70,7 @@ class Robot:
     safety_stop: str = ''
     odom: list = field(default_factory=lambda: [0., 0., 0.])
     idle_t: float = 0.            # s stationary with a zero (or stale) command
+    battery: object = None        # battery.Battery (simulation time)
 
     def view(self, model):
         d = self.drive
@@ -109,8 +111,9 @@ def predicted_samples(model, d, horizon=3., step=.35):
 
 
 class World:
-    def __init__(self, scene, model, profile='operations', seed=7, robots=None):
-        """``robots``: ids of the active spawns to instantiate (None: every active spawn)."""
+    def __init__(self, scene, model, profile='operations', seed=7, robots=None, battery=None, battery_initial=None):
+        """``robots``: ids of the active spawns to instantiate (None: every active spawn).
+        ``battery``: BatteryConfig (None: defaults); ``battery_initial``: {robot_id: percent} overrides."""
         self.scene, self.model, self.profile = scene, model, profile
         self.rng = np.random.default_rng(seed)
         self.time = 0.
@@ -134,6 +137,10 @@ class World:
             if spawn['robot_id'] in self.robots:
                 raise ValueError(f'duplicate robot id {spawn["robot_id"]}')
             self.robots[spawn['robot_id']] = Robot(spawn['robot_id'], DriveState(x, y, yaw), (x, y, yaw))
+        self.battery_config = battery or BatteryConfig()
+        self.chargers = charging_stations(scene)
+        for rid, r in self.robots.items():
+            r.battery = Battery.create(self.battery_config, (battery_initial or {}).get(rid))
         if not self.robots:
             raise ValueError('the scene has no active robot spawn')
         agents = scene.section('agents')
@@ -308,6 +315,14 @@ class World:
         r.idle_t = r.idle_t+dt if abs(d.v) < .01 and abs(d.w) < .02 and abs(cv) < 1e-3 and abs(cw) < 1e-3 else 0.
         self._evaluate_field(r)
 
+    def _step_battery(self, r, dt):
+        d = r.drive
+        still = abs(d.v) < .01 and abs(d.w) < .02
+        station = station_at(self.chargers, d.x, d.y, self.battery_config.dock_radius_m) if still else ''
+        r.battery.step(dt, d.v, d.w, station)
+        for kind, sid in r.battery.take_events():
+            self.emit(kind, r.id, sid, f'battery {r.battery.pct:.1f} %', d.x, d.y)
+
     def _field_zone(self, r, length):
         d = r.drive
         front = self.model.footprint_offset+self.model.length/2
@@ -372,6 +387,7 @@ class World:
     def step(self, dt):
         for r in self.robots.values():
             self._step_robot(r, dt)
+            self._step_battery(r, dt)
         self.agent_accumulator += dt
         if self.agent_accumulator >= self.agent_period-1e-9:
             h, self.agent_accumulator = self.agent_accumulator, 0.
@@ -464,7 +480,7 @@ class World:
             d = r.drive
             yield dict(id=r.id, type='amr', x=d.x, y=d.y, z=0., yaw=d.yaw, vx=d.v*math.cos(d.yaw),
                        vy=d.v*math.sin(d.yaw), wz=d.w, speed=d.v, state=r.state, field_state=r.field_state,
-                       field_length=r.field_length, reason=r.reason)
+                       field_length=r.field_length, reason=r.reason, **r.battery.state())
         for k in self.workers:
             activity, progress = k.activity()
             yield dict(id=k.id, type='human', x=k.x, y=k.y, z=k.level_z, yaw=k.yaw, vx=k.v*math.cos(k.yaw),
@@ -576,6 +592,20 @@ class YieldContext:
         front = m.footprint_offset+m.length/2
         return oriented_box(d.x+c*(front+length/2), d.y+s*(front+length/2), d.yaw, length, m.width+2*YIELD_LANE_SIDE)
 
+    def aisles_ahead(self, r):
+        """Capacity-1 aisles the robot drives along: it is inside one, or its front plus YIELD_LANE is, heading along
+        the aisle's axis. Yields (box, along_x, sign of the heading along the axis)."""
+        m, d = self.world.model, r.drive
+        c, s = math.cos(d.yaw), math.sin(d.yaw)
+        reach = m.footprint_offset+m.length/2+YIELD_LANE
+        for x0, x1, y0, y1 in self.narrow:
+            along_x = x1-x0 > y1-y0
+            axis = c if along_x else s
+            if abs(axis) <= .7:
+                continue
+            if any(x0 <= px <= x1 and y0 <= py <= y1 for px, py in ((d.x, d.y), (d.x+c*reach, d.y+s*reach))):
+                yield (x0, x1, y0, y1), along_x, (1. if axis > 0 else -1.)
+
     def in_zone(self, rid, kind, x, y, radius=Worker.RADIUS):
         r = self._robot(rid)
         if r is None:
@@ -583,7 +613,15 @@ class YieldContext:
         d = r.drive
         if math.hypot(x-d.x, y-d.y) < rotation_radius(self.world.model)+ROTATION_SAFETY_MARGIN+YIELD_MARGIN+radius:
             return True
-        return kind == 'path' and circle_overlaps_polygon(x, y, radius+YIELD_MARGIN, self.lane(r))
+        if kind != 'path':
+            return False
+        # A robot driving along (or entering) a narrow aisle needs all of it ahead, wall to wall: a 2.26 m rack aisle
+        # leaves no room to pass a person who only stepped out of the lane (acceptance A 2026-12-07: side-step
+        # inside aisle_n_w55, rack touched). The person leaves the aisle instead.
+        for (x0, x1, y0, y1), along_x, sign in self.aisles_ahead(r):
+            if x0-radius <= x <= x1+radius and y0-radius <= y <= y1+radius and ((x-d.x) if along_x else (y-d.y))*sign > 0:
+                return True
+        return circle_overlaps_polygon(x, y, radius+YIELD_MARGIN, self.lane(r))
 
     def needs(self, rid, kind, person):
         """Does the robot still need the room the person gave? (asked again, person in its zone, or

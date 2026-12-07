@@ -20,4 +20,5 @@ setup(name='amr_lite_sim', version='0.1.0', packages=['amr_lite_sim'],
       maintainer_email='gengo@users.noreply.github.com',
       description='Gazebo-free lite simulation engine', license='Apache-2.0',
       entry_points={'console_scripts': ['lite_sim = amr_lite_sim.node:main', 'lite_survey = amr_lite_sim.survey:main', 'free_space_relay = amr_lite_sim.free_space_relay:main',
-                                          'fleet_tracker = amr_lite_sim.fleet_scan:main']})
+                                          'fleet_tracker = amr_lite_sim.fleet_scan:main',
+                                          'nav_watchdog = amr_lite_sim.nav_watchdog:main']})

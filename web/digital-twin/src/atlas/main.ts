@@ -18,11 +18,12 @@ import type { WorldEvent, WorldState } from '../core/types/world-state';
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const params = new URLSearchParams(location.search);
 const mode: 'live' | 'demo' = params.get('mode') === 'demo' ? 'demo' : 'live';
-const API = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+// Same host name as this page: the Gateway session cookie (SameSite=Lax, HttpOnly) is per host.
+const API = import.meta.env.VITE_API_URL || `${location.protocol}//${location.hostname}:8000`;
 const WS = import.meta.env.VITE_WORLD_WS_URL || `${API.replace(/^http/, 'ws')}/ws/v1/world?protocol_version=1.0`;
 const FPS_CAP = Math.max(15, Math.min(240, Number(params.get('fps')) || 60));
 /** Perception service (vision/scripts/serve_perception.py): processed onboard frames + detections. */
-const PERCEPTION = import.meta.env.VITE_PERCEPTION_URL || 'http://127.0.0.1:8100';
+const PERCEPTION = import.meta.env.VITE_PERCEPTION_URL || `${location.protocol}//${location.hostname}:8100`;
 document.body.className = mode;
 
 const canvas = $<HTMLCanvasElement>('#scene');

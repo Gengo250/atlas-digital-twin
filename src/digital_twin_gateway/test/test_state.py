@@ -117,5 +117,18 @@ def test_committed_schemas_match_models():
     spec = importlib.util.spec_from_file_location('export_schemas', path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    for model, name in ((module.TwinState, 'twin-state'), (module.ConnectionStatus, 'connection-status')):
+    for model, name in ((module.TwinState, 'twin-state'), (module.ConnectionStatus, 'connection-status'),
+                        (module.OperationalEvent, 'operational-event.v1'), (module.WorldState, 'world-state.v1'),
+                        (module.CommandResult, 'command-result.v1')):
         assert json.loads((ROOT / f'shared/schemas/{name}.schema.json').read_text()) == module.schema(model, name)
+
+
+def test_committed_openapi_matches_routes():
+    """shared/schemas/gateway.openapi.json is the documented API; regenerate with scripts/export_openapi.py."""
+    import importlib.util
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[1]/'scripts/export_openapi.py'
+    spec = importlib.util.spec_from_file_location('export_openapi', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.OUT.read_text() == module.document()

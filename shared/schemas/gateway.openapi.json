@@ -1,0 +1,8435 @@
+{
+ "components": {
+  "schemas": {
+   "AckBody": {
+    "additionalProperties": false,
+    "properties": {
+     "comment": {
+      "anyOf": [
+       {
+        "maxLength": 512,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Comment"
+     }
+    },
+    "title": "AckBody",
+    "type": "object"
+   },
+   "AlertSummary": {
+    "additionalProperties": false,
+    "properties": {
+     "acknowledged": {
+      "minimum": 0.0,
+      "title": "Acknowledged",
+      "type": "integer"
+     },
+     "critical": {
+      "minimum": 0.0,
+      "title": "Critical",
+      "type": "integer"
+     },
+     "latest": {
+      "items": {
+       "maxItems": 3,
+       "minItems": 3,
+       "prefixItems": [
+        {
+         "maxLength": 64,
+         "type": "string"
+        },
+        {
+         "enum": [
+          "INFO",
+          "WARNING",
+          "CRITICAL"
+         ],
+         "type": "string"
+        },
+        {
+         "maxLength": 160,
+         "type": "string"
+        }
+       ],
+       "type": "array"
+      },
+      "maxItems": 5,
+      "title": "Latest",
+      "type": "array"
+     },
+     "open": {
+      "minimum": 0.0,
+      "title": "Open",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "open",
+     "acknowledged",
+     "critical",
+     "latest"
+    ],
+    "title": "AlertSummary",
+    "type": "object"
+   },
+   "Area": {
+    "additionalProperties": false,
+    "properties": {
+     "centre": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Centre",
+      "type": "array"
+     },
+     "enabled": {
+      "default": true,
+      "title": "Enabled",
+      "type": "boolean"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "size": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       }
+      ],
+      "title": "Size",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "centre",
+     "size"
+    ],
+    "title": "Area",
+    "type": "object"
+   },
+   "Battery": {
+    "additionalProperties": false,
+    "description": "Simulated battery of an AMR (lite engine model, simulation time; not a physical specification).",
+    "properties": {
+     "capacity_wh": {
+      "exclusiveMinimum": 0.0,
+      "title": "Capacity Wh",
+      "type": "number"
+     },
+     "charging": {
+      "title": "Charging",
+      "type": "boolean"
+     },
+     "energy_wh": {
+      "minimum": 0.0,
+      "title": "Energy Wh",
+      "type": "number"
+     },
+     "level": {
+      "enum": [
+       "ok",
+       "low",
+       "critical"
+      ],
+      "title": "Level",
+      "type": "string"
+     },
+     "percent": {
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Percent",
+      "type": "number"
+     },
+     "remaining_s": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Remaining S"
+     },
+     "sim_time": {
+      "title": "Sim Time",
+      "type": "number"
+     }
+    },
+    "required": [
+     "percent",
+     "charging",
+     "energy_wh",
+     "capacity_wh",
+     "level",
+     "sim_time"
+    ],
+    "title": "Battery",
+    "type": "object"
+   },
+   "Building": {
+    "additionalProperties": false,
+    "properties": {
+     "floor_size": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       }
+      ],
+      "title": "Floor Size",
+      "type": "array"
+     },
+     "height": {
+      "exclusiveMinimum": 0.0,
+      "title": "Height",
+      "type": "number"
+     },
+     "length": {
+      "exclusiveMinimum": 0.0,
+      "title": "Length",
+      "type": "number"
+     },
+     "width": {
+      "exclusiveMinimum": 0.0,
+      "title": "Width",
+      "type": "number"
+     }
+    },
+    "required": [
+     "length",
+     "width",
+     "height",
+     "floor_size"
+    ],
+    "title": "Building",
+    "type": "object"
+   },
+   "CommandResult": {
+    "additionalProperties": false,
+    "properties": {
+     "accepted": {
+      "title": "Accepted",
+      "type": "boolean"
+     },
+     "message_type": {
+      "const": "command_result",
+      "default": "command_result",
+      "title": "Message Type",
+      "type": "string"
+     },
+     "mission": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Mission"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "obstacle": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/WorldObstacle"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "protocol_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Protocol Version",
+      "type": "string"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "maxLength": 256,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "removed": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Removed"
+     }
+    },
+    "required": [
+     "accepted",
+     "reason"
+    ],
+    "title": "CommandResult",
+    "type": "object"
+   },
+   "Connection": {
+    "additionalProperties": false,
+    "properties": {
+     "gateway": {
+      "const": "online",
+      "title": "Gateway",
+      "type": "string"
+     },
+     "navigation": {
+      "enum": [
+       "unknown",
+       "offline",
+       "stale",
+       "online"
+      ],
+      "title": "Navigation",
+      "type": "string"
+     },
+     "registration": {
+      "enum": [
+       "verified",
+       "missing"
+      ],
+      "title": "Registration",
+      "type": "string"
+     },
+     "ros": {
+      "enum": [
+       "unknown",
+       "offline",
+       "stale",
+       "online"
+      ],
+      "title": "Ros",
+      "type": "string"
+     },
+     "simulation": {
+      "enum": [
+       "unknown",
+       "offline",
+       "stale",
+       "online"
+      ],
+      "title": "Simulation",
+      "type": "string"
+     }
+    },
+    "required": [
+     "gateway",
+     "ros",
+     "simulation",
+     "navigation",
+     "registration"
+    ],
+    "title": "Connection",
+    "type": "object"
+   },
+   "ConnectionStatus": {
+    "additionalProperties": false,
+    "properties": {
+     "active_websocket_clients": {
+      "minimum": 0.0,
+      "title": "Active Websocket Clients",
+      "type": "integer"
+     },
+     "configured_publication_hz": {
+      "title": "Configured Publication Hz",
+      "type": "number"
+     },
+     "gateway": {
+      "enum": [
+       "online",
+       "offline"
+      ],
+      "title": "Gateway",
+      "type": "string"
+     },
+     "last_odometry_timestamp": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Odometry Timestamp"
+     },
+     "measured_publication_hz": {
+      "title": "Measured Publication Hz",
+      "type": "number"
+     },
+     "message_type": {
+      "const": "connection_status",
+      "default": "connection_status",
+      "title": "Message Type",
+      "type": "string"
+     },
+     "protocol_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Protocol Version",
+      "type": "string"
+     },
+     "ros": {
+      "enum": [
+       "unknown",
+       "offline",
+       "stale",
+       "online"
+      ],
+      "title": "Ros",
+      "type": "string"
+     },
+     "ros_initialized": {
+      "title": "Ros Initialized",
+      "type": "boolean"
+     },
+     "session_id": {
+      "title": "Session Id",
+      "type": "string"
+     },
+     "simulation": {
+      "enum": [
+       "unknown",
+       "offline",
+       "stale",
+       "online"
+      ],
+      "title": "Simulation",
+      "type": "string"
+     },
+     "topics": {
+      "items": {
+       "$ref": "#/components/schemas/TopicStatus"
+      },
+      "title": "Topics",
+      "type": "array"
+     }
+    },
+    "required": [
+     "session_id",
+     "gateway",
+     "ros_initialized",
+     "ros",
+     "simulation",
+     "last_odometry_timestamp",
+     "active_websocket_clients",
+     "configured_publication_hz",
+     "measured_publication_hz",
+     "topics"
+    ],
+    "title": "ConnectionStatus",
+    "type": "object"
+   },
+   "Coordinates": {
+    "additionalProperties": false,
+    "properties": {
+     "frame": {
+      "const": "world",
+      "default": "world",
+      "title": "Frame",
+      "type": "string"
+     },
+     "rotation": {
+      "const": "Rz(yaw) Ry(pitch) Rx(roll)",
+      "default": "Rz(yaw) Ry(pitch) Rx(roll)",
+      "title": "Rotation",
+      "type": "string"
+     },
+     "units": {
+      "const": "metres_radians",
+      "default": "metres_radians",
+      "title": "Units",
+      "type": "string"
+     },
+     "x": {
+      "const": "east",
+      "default": "east",
+      "title": "X",
+      "type": "string"
+     },
+     "y": {
+      "const": "north",
+      "default": "north",
+      "title": "Y",
+      "type": "string"
+     },
+     "z": {
+      "const": "up",
+      "default": "up",
+      "title": "Z",
+      "type": "string"
+     }
+    },
+    "title": "Coordinates",
+    "type": "object"
+   },
+   "CorridorReservation": {
+    "additionalProperties": false,
+    "description": "A capacity-1 corridor: the robot cleared to drive through it, robots inside, robots held before it.",
+    "properties": {
+     "claimed_by": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Claimed By"
+     },
+     "id": {
+      "maxLength": 64,
+      "title": "Id",
+      "type": "string"
+     },
+     "occupants": {
+      "items": {
+       "maxLength": 64,
+       "type": "string"
+      },
+      "maxItems": 16,
+      "title": "Occupants",
+      "type": "array"
+     },
+     "waiting": {
+      "items": {
+       "maxLength": 64,
+       "type": "string"
+      },
+      "maxItems": 16,
+      "title": "Waiting",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "claimed_by",
+     "occupants",
+     "waiting"
+    ],
+    "title": "CorridorReservation",
+    "type": "object"
+   },
+   "DynamicEntity": {
+    "additionalProperties": false,
+    "properties": {
+     "age_seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Age Seconds"
+     },
+     "components": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/EntityTransform"
+      },
+      "maxItems": 64,
+      "title": "Components",
+      "type": "array"
+     },
+     "frame_id": {
+      "title": "Frame Id",
+      "type": "string"
+     },
+     "gazebo_name": {
+      "title": "Gazebo Name",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "pose": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Pose"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "pose_source": {
+      "title": "Pose Source",
+      "type": "string"
+     },
+     "received_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Received At"
+     },
+     "source_timestamp": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Timestamp"
+     },
+     "status": {
+      "enum": [
+       "unknown",
+       "offline",
+       "stale",
+       "online"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "type": {
+      "enum": [
+       "robot",
+       "human",
+       "obstacle"
+      ],
+      "title": "Type",
+      "type": "string"
+     },
+     "velocity": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Velocity"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "type",
+     "gazebo_name",
+     "frame_id",
+     "pose",
+     "source_timestamp",
+     "received_at",
+     "age_seconds",
+     "status",
+     "pose_source"
+    ],
+    "title": "DynamicEntity",
+    "type": "object"
+   },
+   "Entity": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "pose": {
+      "maxItems": 6,
+      "minItems": 6,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Pose",
+      "type": "array"
+     },
+     "pose_source": {
+      "const": "configured_initial_pose",
+      "default": "configured_initial_pose",
+      "title": "Pose Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "pose",
+     "kind"
+    ],
+    "title": "Entity",
+    "type": "object"
+   },
+   "EntityPatch": {
+    "additionalProperties": false,
+    "properties": {
+     "changes": {
+      "additionalProperties": true,
+      "title": "Changes",
+      "type": "object"
+     },
+     "version": {
+      "title": "Version",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "version",
+     "changes"
+    ],
+    "title": "EntityPatch",
+    "type": "object"
+   },
+   "EntityTransform": {
+    "additionalProperties": false,
+    "properties": {
+     "frame_id": {
+      "title": "Frame Id",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "pose": {
+      "$ref": "#/components/schemas/Pose"
+     }
+    },
+    "required": [
+     "id",
+     "frame_id",
+     "pose"
+    ],
+    "title": "EntityTransform",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "LinkFaultBody": {
+    "additionalProperties": false,
+    "properties": {
+     "channel": {
+      "enum": [
+       "world",
+       "perception"
+      ],
+      "title": "Channel",
+      "type": "string"
+     },
+     "delay_s": {
+      "default": 0,
+      "maximum": 30.0,
+      "minimum": 0.0,
+      "title": "Delay S",
+      "type": "number"
+     },
+     "duration_s": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 3600.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duration S"
+     },
+     "loss": {
+      "default": 0,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Loss",
+      "type": "number"
+     },
+     "seed": {
+      "anyOf": [
+       {
+        "maximum": 2147483647.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Seed"
+     }
+    },
+    "required": [
+     "channel"
+    ],
+    "title": "LinkFaultBody",
+    "type": "object"
+   },
+   "LoginBody": {
+    "additionalProperties": false,
+    "properties": {
+     "password": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Password",
+      "type": "string"
+     },
+     "username": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Username",
+      "type": "string"
+     }
+    },
+    "required": [
+     "username",
+     "password"
+    ],
+    "title": "LoginBody",
+    "type": "object"
+   },
+   "Metadata": {
+    "additionalProperties": false,
+    "properties": {
+     "configured_scenario": {
+      "anyOf": [
+       {
+        "enum": [
+         "normal",
+         "person_crossing",
+         "obstacle_in_aisle",
+         "corridor_blocked"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Configured Scenario"
+     },
+     "geometry_sha256": {
+      "title": "Geometry Sha256",
+      "type": "string"
+     },
+     "scenario": {
+      "enum": [
+       "normal",
+       "person_crossing",
+       "obstacle_in_aisle",
+       "corridor_blocked"
+      ],
+      "title": "Scenario",
+      "type": "string"
+     },
+     "source_sha256": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Source Sha256",
+      "type": "object"
+     },
+     "source_version": {
+      "title": "Source Version",
+      "type": "integer"
+     },
+     "world_id": {
+      "title": "World Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "world_id",
+     "scenario",
+     "configured_scenario",
+     "source_version",
+     "source_sha256",
+     "geometry_sha256"
+    ],
+    "title": "Metadata",
+    "type": "object"
+   },
+   "Mission": {
+    "additionalProperties": false,
+    "description": "One robot's mission. ``waiting``: accepted but held by fleet coordination (no Nav2 goal running):\nqueued for its station, before a narrow corridor another AMR is using, yielding to another AMR or\nforklift, or held while a person stops it and makes room (``waiting_for`` / ``waiting_on`` /\n``blocking_robot`` / ``queue_position`` say which).\n``recovering``: Nav2 recovery behaviours under way. ``blocked``: stopped by the coordinator after a\npersistent conflict it could not resolve safely (intervention needed; the robot did not arrive), or\nno safe operational route exists (``detail`` says why). ``strategy``: ``graph`` (default) routes\nthrough the campus graph (``route``); ``direct`` sends the destination to Nav2 NavigateToPose.",
+    "properties": {
+     "blocking_robot": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Blocking Robot"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "destination": {
+      "maxLength": 64,
+      "title": "Destination",
+      "type": "string"
+     },
+     "detail": {
+      "anyOf": [
+       {
+        "maxLength": 256,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detail"
+     },
+     "distance_remaining_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance Remaining M"
+     },
+     "goal": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Goal",
+      "type": "array"
+     },
+     "id": {
+      "maxLength": 64,
+      "title": "Id",
+      "type": "string"
+     },
+     "queue_position": {
+      "anyOf": [
+       {
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Queue Position"
+     },
+     "recoveries": {
+      "minimum": 0.0,
+      "title": "Recoveries",
+      "type": "integer"
+     },
+     "robot_id": {
+      "maxLength": 64,
+      "title": "Robot Id",
+      "type": "string"
+     },
+     "route": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MissionRoute"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "status": {
+      "enum": [
+       "pending",
+       "waiting",
+       "active",
+       "recovering",
+       "succeeded",
+       "failed",
+       "canceled",
+       "rejected",
+       "blocked"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "strategy": {
+      "enum": [
+       "direct",
+       "graph"
+      ],
+      "title": "Strategy",
+      "type": "string"
+     },
+     "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+     },
+     "waiting_for": {
+      "anyOf": [
+       {
+        "enum": [
+         "station",
+         "corridor",
+         "robot",
+         "person"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Waiting For"
+     },
+     "waiting_on": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Waiting On"
+     },
+     "yields": {
+      "default": 0,
+      "minimum": 0.0,
+      "title": "Yields",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "robot_id",
+     "destination",
+     "strategy",
+     "status",
+     "detail",
+     "goal",
+     "distance_remaining_m",
+     "recoveries",
+     "created_at",
+     "updated_at"
+    ],
+    "title": "Mission",
+    "type": "object"
+   },
+   "MissionRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "destination": {
+      "maxLength": 64,
+      "title": "Destination",
+      "type": "string"
+     },
+     "robot_id": {
+      "default": "amr_01",
+      "maxLength": 64,
+      "title": "Robot Id",
+      "type": "string"
+     },
+     "strategy": {
+      "default": "graph",
+      "enum": [
+       "direct",
+       "graph"
+      ],
+      "title": "Strategy",
+      "type": "string"
+     }
+    },
+    "required": [
+     "destination"
+    ],
+    "title": "MissionRequest",
+    "type": "object"
+   },
+   "MissionRoute": {
+    "additionalProperties": false,
+    "description": "Operational route of a graph mission (world frame), chosen on the campus graph and executed by\nNav2 NavigateThroughPoses. ``revision`` grows with every different route of the mission;\n``reason`` says why the current one was planned (initial dispatch, resume after a hold, a known\nobstacle closing a lane, a Nav2 failure); ``closed_connections`` / ``blocking_obstacles`` are the\nlanes excluded because known obstacles leave them too narrow.",
+    "properties": {
+     "algorithm": {
+      "enum": [
+       "astar",
+       "dijkstra"
+      ],
+      "title": "Algorithm",
+      "type": "string"
+     },
+     "blocking_obstacles": {
+      "default": [],
+      "items": {
+       "maxLength": 64,
+       "type": "string"
+      },
+      "maxItems": 64,
+      "title": "Blocking Obstacles",
+      "type": "array"
+     },
+     "closed_connections": {
+      "default": [],
+      "items": {
+       "maxLength": 64,
+       "type": "string"
+      },
+      "maxItems": 64,
+      "title": "Closed Connections",
+      "type": "array"
+     },
+     "corridors": {
+      "items": {
+       "maxLength": 64,
+       "type": "string"
+      },
+      "maxItems": 64,
+      "title": "Corridors",
+      "type": "array"
+     },
+     "distance_m": {
+      "minimum": 0.0,
+      "title": "Distance M",
+      "type": "number"
+     },
+     "graph_version": {
+      "maxLength": 64,
+      "title": "Graph Version",
+      "type": "string"
+     },
+     "id": {
+      "maxLength": 64,
+      "title": "Id",
+      "type": "string"
+     },
+     "narrow_corridors": {
+      "items": {
+       "maxLength": 64,
+       "type": "string"
+      },
+      "maxItems": 64,
+      "title": "Narrow Corridors",
+      "type": "array"
+     },
+     "path": {
+      "items": {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "maxItems": 256,
+      "title": "Path",
+      "type": "array"
+     },
+     "planning_ms": {
+      "minimum": 0.0,
+      "title": "Planning Ms",
+      "type": "number"
+     },
+     "previous_path": {
+      "default": [],
+      "items": {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "maxItems": 256,
+      "title": "Previous Path",
+      "type": "array"
+     },
+     "reason": {
+      "enum": [
+       "initial",
+       "resume",
+       "obstacle",
+       "navigation_failed",
+       "visual_occupancy",
+       "manual"
+      ],
+      "title": "Reason",
+      "type": "string"
+     },
+     "replans": {
+      "default": 0,
+      "minimum": 0.0,
+      "title": "Replans",
+      "type": "integer"
+     },
+     "restriction_sources": {
+      "default": [],
+      "items": {
+       "enum": [
+        "SIMULATION_OBSTACLE",
+        "VISUAL_OCCUPANCY",
+        "MANUAL_RESTRICTION"
+       ],
+       "type": "string"
+      },
+      "maxItems": 3,
+      "title": "Restriction Sources",
+      "type": "array"
+     },
+     "revision": {
+      "minimum": 1.0,
+      "title": "Revision",
+      "type": "integer"
+     },
+     "waypoints": {
+      "items": {
+       "maxItems": 3,
+       "minItems": 3,
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "maxItems": 64,
+      "title": "Waypoints",
+      "type": "array"
+     },
+     "waypoints_remaining": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Waypoints Remaining"
+     }
+    },
+    "required": [
+     "id",
+     "revision",
+     "algorithm",
+     "graph_version",
+     "reason",
+     "corridors",
+     "narrow_corridors",
+     "path",
+     "waypoints",
+     "distance_m",
+     "planning_ms"
+    ],
+    "title": "MissionRoute",
+    "type": "object"
+   },
+   "ModeBody": {
+    "properties": {
+     "mode": {
+      "enum": [
+       "telemetry",
+       "visual",
+       "combined"
+      ],
+      "title": "Mode",
+      "type": "string"
+     }
+    },
+    "required": [
+     "mode"
+    ],
+    "title": "ModeBody",
+    "type": "object"
+   },
+   "NavigationDiagnostic": {
+    "additionalProperties": false,
+    "properties": {
+     "age_seconds": {
+      "title": "Age Seconds",
+      "type": "number"
+     },
+     "availability": {
+      "enum": [
+       "unknown",
+       "offline",
+       "stale",
+       "online"
+      ],
+      "title": "Availability",
+      "type": "string"
+     },
+     "level": {
+      "maximum": 3.0,
+      "minimum": 0.0,
+      "title": "Level",
+      "type": "integer"
+     },
+     "message": {
+      "title": "Message",
+      "type": "string"
+     },
+     "name": {
+      "enum": [
+       "navigation/interlock",
+       "navigation/action"
+      ],
+      "title": "Name",
+      "type": "string"
+     },
+     "received_at": {
+      "format": "date-time",
+      "title": "Received At",
+      "type": "string"
+     },
+     "values": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Values",
+      "type": "object"
+     }
+    },
+    "required": [
+     "name",
+     "level",
+     "message",
+     "values",
+     "received_at",
+     "age_seconds",
+     "availability"
+    ],
+    "title": "NavigationDiagnostic",
+    "type": "object"
+   },
+   "NavigationStatus": {
+    "additionalProperties": false,
+    "properties": {
+     "diagnostics": {
+      "items": {
+       "$ref": "#/components/schemas/NavigationDiagnostic"
+      },
+      "title": "Diagnostics",
+      "type": "array"
+     },
+     "message_type": {
+      "const": "navigation_status",
+      "default": "navigation_status",
+      "title": "Message Type",
+      "type": "string"
+     },
+     "protocol_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Protocol Version",
+      "type": "string"
+     }
+    },
+    "required": [
+     "diagnostics"
+    ],
+    "title": "NavigationStatus",
+    "type": "object"
+   },
+   "ObservationBatch": {
+    "properties": {
+     "calibration_valid": {
+      "default": true,
+      "title": "Calibration Valid",
+      "type": "boolean"
+     },
+     "calibration_version": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Calibration Version"
+     },
+     "camera_position": {
+      "anyOf": [
+       {
+        "maxItems": 3,
+        "minItems": 3,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Camera Position"
+     },
+     "captured_wall": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Captured Wall"
+     },
+     "coverage": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "maxProperties": 512,
+      "title": "Coverage",
+      "type": "object"
+     },
+     "fps": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fps"
+     },
+     "frame_seq": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Frame Seq"
+     },
+     "model_version": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Version"
+     },
+     "observations": {
+      "items": {
+       "$ref": "#/components/schemas/ObservationIn"
+      },
+      "maxItems": 256,
+      "title": "Observations",
+      "type": "array"
+     },
+     "rejected": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "maxProperties": 16,
+      "title": "Rejected",
+      "type": "object"
+     },
+     "session": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Session"
+     },
+     "sim_time": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sim Time"
+     },
+     "source_id": {
+      "maxLength": 64,
+      "title": "Source Id",
+      "type": "string"
+     },
+     "source_type": {
+      "default": "unknown",
+      "maxLength": 32,
+      "title": "Source Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_id"
+    ],
+    "title": "ObservationBatch",
+    "type": "object"
+   },
+   "ObservationIn": {
+    "properties": {
+     "class_name": {
+      "enum": [
+       "person",
+       "forklift",
+       "pallet",
+       "box",
+       "amr",
+       "cone"
+      ],
+      "title": "Class Name",
+      "type": "string"
+     },
+     "confidence": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confidence",
+      "type": "number"
+     },
+     "distance_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance M"
+     },
+     "hits": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hits"
+     },
+     "sigma_m": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 50.0,
+      "title": "Sigma M",
+      "type": "number"
+     },
+     "track_id": {
+      "maxLength": 128,
+      "title": "Track Id",
+      "type": "string"
+     },
+     "velocity": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Velocity"
+     },
+     "x": {
+      "maximum": 1000.0,
+      "minimum": -1000.0,
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "maximum": 1000.0,
+      "minimum": -1000.0,
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "track_id",
+     "class_name",
+     "confidence",
+     "x",
+     "y",
+     "sigma_m"
+    ],
+    "title": "ObservationIn",
+    "type": "object"
+   },
+   "ObservedObject": {
+    "additionalProperties": false,
+    "description": "A world object fused from camera tracks: estimated floor position (not ground truth) with its uncertainty.",
+    "properties": {
+     "age_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Age S"
+     },
+     "association": {
+      "enum": [
+       "single_source",
+       "multi_source"
+      ],
+      "title": "Association",
+      "type": "string"
+     },
+     "blocking": {
+      "title": "Blocking",
+      "type": "boolean"
+     },
+     "class_name": {
+      "enum": [
+       "person",
+       "forklift",
+       "amr",
+       "pallet",
+       "box",
+       "cone"
+      ],
+      "title": "Class Name",
+      "type": "string"
+     },
+     "confidence": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Confidence",
+      "type": "number"
+     },
+     "footprint": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Footprint",
+      "type": "array"
+     },
+     "id": {
+      "maxLength": 64,
+      "title": "Id",
+      "type": "string"
+     },
+     "observed_wall": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Observed Wall"
+     },
+     "sigma_m": {
+      "minimum": 0.0,
+      "title": "Sigma M",
+      "type": "number"
+     },
+     "sources": {
+      "items": {
+       "maxLength": 64,
+       "type": "string"
+      },
+      "maxItems": 8,
+      "title": "Sources",
+      "type": "array"
+     },
+     "stationary_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stationary S"
+     },
+     "telemetry_robot": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Telemetry Robot"
+     },
+     "tracks": {
+      "minimum": 0.0,
+      "title": "Tracks",
+      "type": "integer"
+     },
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     },
+     "zones": {
+      "items": {
+       "maxLength": 64,
+       "type": "string"
+      },
+      "maxItems": 4,
+      "title": "Zones",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "class_name",
+     "x",
+     "y",
+     "sigma_m",
+     "confidence",
+     "sources",
+     "tracks",
+     "association",
+     "stationary_s",
+     "age_s",
+     "zones",
+     "blocking",
+     "telemetry_robot",
+     "footprint"
+    ],
+    "title": "ObservedObject",
+    "type": "object"
+   },
+   "ObstacleRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "kind": {
+      "enum": [
+       "cone",
+       "box",
+       "pallet"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     },
+     "yaw": {
+      "default": 0.0,
+      "title": "Yaw",
+      "type": "number"
+     }
+    },
+    "required": [
+     "kind",
+     "x",
+     "y"
+    ],
+    "title": "ObstacleRequest",
+    "type": "object"
+   },
+   "OccupancyView": {
+    "additionalProperties": false,
+    "properties": {
+     "clock": {
+      "enum": [
+       "sim",
+       "wall"
+      ],
+      "title": "Clock",
+      "type": "string"
+     },
+     "mode": {
+      "enum": [
+       "telemetry",
+       "visual",
+       "combined"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "objects": {
+      "items": {
+       "$ref": "#/components/schemas/ObservedObject"
+      },
+      "maxItems": 64,
+      "title": "Objects",
+      "type": "array"
+     },
+     "perception": {
+      "enum": [
+       "unknown",
+       "offline",
+       "stale",
+       "online"
+      ],
+      "title": "Perception",
+      "type": "string"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/PerceptionSourceView"
+      },
+      "maxItems": 32,
+      "title": "Sources",
+      "type": "array"
+     },
+     "unknown_zones": {
+      "minimum": 0.0,
+      "title": "Unknown Zones",
+      "type": "integer"
+     },
+     "zones": {
+      "items": {
+       "$ref": "#/components/schemas/ZoneOccupancy"
+      },
+      "maxItems": 256,
+      "title": "Zones",
+      "type": "array"
+     }
+    },
+    "required": [
+     "mode",
+     "clock",
+     "zones",
+     "objects",
+     "unknown_zones",
+     "sources",
+     "perception"
+    ],
+    "title": "OccupancyView",
+    "type": "object"
+   },
+   "PasswordBody": {
+    "additionalProperties": false,
+    "properties": {
+     "current_password": {
+      "maxLength": 256,
+      "title": "Current Password",
+      "type": "string"
+     },
+     "new_password": {
+      "maxLength": 256,
+      "minLength": 10,
+      "title": "New Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "current_password",
+     "new_password"
+    ],
+    "title": "PasswordBody",
+    "type": "object"
+   },
+   "PerceptionSourceView": {
+    "additionalProperties": false,
+    "properties": {
+     "age_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Age S"
+     },
+     "calibration": {
+      "enum": [
+       "valid",
+       "invalid",
+       "missing"
+      ],
+      "title": "Calibration",
+      "type": "string"
+     },
+     "calibration_version": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Calibration Version"
+     },
+     "fps": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fps"
+     },
+     "id": {
+      "maxLength": 64,
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "maxLength": 64,
+      "title": "Kind",
+      "type": "string"
+     },
+     "model_version": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Version"
+     },
+     "status": {
+      "enum": [
+       "online",
+       "stale",
+       "offline",
+       "error",
+       "unknown"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "status",
+     "fps",
+     "age_s",
+     "calibration",
+     "calibration_version",
+     "model_version"
+    ],
+    "title": "PerceptionSourceView",
+    "type": "object"
+   },
+   "Pose": {
+    "additionalProperties": false,
+    "properties": {
+     "orientation": {
+      "$ref": "#/components/schemas/Quaternion"
+     },
+     "position": {
+      "$ref": "#/components/schemas/Vector3"
+     }
+    },
+    "required": [
+     "position",
+     "orientation"
+    ],
+    "title": "Pose",
+    "type": "object"
+   },
+   "Primitive": {
+    "additionalProperties": false,
+    "properties": {
+     "category": {
+      "enum": [
+       "structure",
+       "wall",
+       "pillar",
+       "beam",
+       "floor",
+       "marking",
+       "equipment",
+       "human"
+      ],
+      "title": "Category",
+      "type": "string"
+     },
+     "colour": {
+      "maxItems": 4,
+      "minItems": 4,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Colour",
+      "type": "array"
+     },
+     "dimensions": {
+      "items": {
+       "exclusiveMinimum": 0.0,
+       "type": "number"
+      },
+      "title": "Dimensions",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "box",
+       "cylinder",
+       "sphere",
+       "label"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label"
+     },
+     "transforms": {
+      "items": {
+       "maxItems": 6,
+       "minItems": 6,
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Transforms",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "dimensions",
+     "transforms",
+     "colour",
+     "category"
+    ],
+    "title": "Primitive",
+    "type": "object"
+   },
+   "Quaternion": {
+    "additionalProperties": false,
+    "properties": {
+     "w": {
+      "title": "W",
+      "type": "number"
+     },
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     },
+     "z": {
+      "title": "Z",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x",
+     "y",
+     "z",
+     "w"
+    ],
+    "title": "Quaternion",
+    "type": "object"
+   },
+   "RestrictionBody": {
+    "additionalProperties": false,
+    "properties": {
+     "connection": {
+      "maxLength": 96,
+      "minLength": 1,
+      "title": "Connection",
+      "type": "string"
+     },
+     "expires_s": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "maximum": 86400.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires S"
+     },
+     "reason": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "connection",
+     "reason"
+    ],
+    "title": "RestrictionBody",
+    "type": "object"
+   },
+   "RestrictionView": {
+    "additionalProperties": false,
+    "properties": {
+     "blocking": {
+      "items": {
+       "maxLength": 64,
+       "type": "string"
+      },
+      "maxItems": 8,
+      "title": "Blocking",
+      "type": "array"
+     },
+     "confidence": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confidence"
+     },
+     "confirmed_wall": {
+      "title": "Confirmed Wall",
+      "type": "number"
+     },
+     "connection": {
+      "maxLength": 96,
+      "title": "Connection",
+      "type": "string"
+     },
+     "created_wall": {
+      "title": "Created Wall",
+      "type": "number"
+     },
+     "expires_wall": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires Wall"
+     },
+     "id": {
+      "maxLength": 128,
+      "title": "Id",
+      "type": "string"
+     },
+     "path": {
+      "default": [],
+      "items": {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "maxItems": 64,
+      "title": "Path",
+      "type": "array"
+     },
+     "reason": {
+      "maxLength": 256,
+      "title": "Reason",
+      "type": "string"
+     },
+     "source": {
+      "enum": [
+       "STATIC_MAP",
+       "SIMULATION_OBSTACLE",
+       "VISUAL_OCCUPANCY",
+       "MANUAL_RESTRICTION",
+       "TEMPORARY_TRAFFIC"
+      ],
+      "title": "Source",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "ACTIVE",
+       "EXPIRED",
+       "CLEARED"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "zones": {
+      "items": {
+       "maxLength": 64,
+       "type": "string"
+      },
+      "maxItems": 8,
+      "title": "Zones",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "connection",
+     "source",
+     "reason",
+     "confidence",
+     "status",
+     "created_wall",
+     "confirmed_wall",
+     "expires_wall",
+     "blocking",
+     "zones"
+    ],
+    "title": "RestrictionView",
+    "type": "object"
+   },
+   "Robot": {
+    "additionalProperties": false,
+    "properties": {
+     "age_seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Age Seconds"
+     },
+     "child_frame_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Child Frame Id"
+     },
+     "frame_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Frame Id"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "pose": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Pose"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "pose_source": {
+      "title": "Pose Source",
+      "type": "string"
+     },
+     "received_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Received At"
+     },
+     "source_timestamp": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Timestamp"
+     },
+     "status": {
+      "enum": [
+       "unknown",
+       "offline",
+       "stale",
+       "online"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "velocity": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Velocity"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "frame_id",
+     "child_frame_id",
+     "pose_source",
+     "pose",
+     "velocity",
+     "status",
+     "source_timestamp",
+     "received_at",
+     "age_seconds"
+    ],
+    "title": "Robot",
+    "type": "object"
+   },
+   "RobotNavigation": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "maxLength": 64,
+      "title": "Id",
+      "type": "string"
+     },
+     "interlock": {
+      "anyOf": [
+       {
+        "maxLength": 256,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Interlock"
+     },
+     "interlock_availability": {
+      "enum": [
+       "unknown",
+       "offline",
+       "stale",
+       "online"
+      ],
+      "title": "Interlock Availability",
+      "type": "string"
+     },
+     "interlock_ready": {
+      "title": "Interlock Ready",
+      "type": "boolean"
+     },
+     "mission": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Mission"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "navigation_stack": {
+      "anyOf": [
+       {
+        "enum": [
+         "active",
+         "starting",
+         "recovering",
+         "failed"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Navigation Stack"
+     },
+     "navigation_stack_detail": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Navigation Stack Detail"
+     },
+     "path": {
+      "items": {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "maxItems": 256,
+      "title": "Path",
+      "type": "array"
+     },
+     "path_age_seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Path Age Seconds"
+     },
+     "path_frame": {
+      "const": "world",
+      "title": "Path Frame",
+      "type": "string"
+     },
+     "path_omitted_reason": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Path Omitted Reason"
+     }
+    },
+    "required": [
+     "id",
+     "interlock",
+     "interlock_ready",
+     "interlock_availability",
+     "path",
+     "path_age_seconds",
+     "path_frame",
+     "path_omitted_reason",
+     "mission"
+    ],
+    "title": "RobotNavigation",
+    "type": "object"
+   },
+   "RouteExecution": {
+    "additionalProperties": false,
+    "description": "Route executor message on /route_planner/status; map-frame geometry only.",
+    "properties": {
+     "algorithm": {
+      "enum": [
+       "astar",
+       "dijkstra"
+      ],
+      "title": "Algorithm",
+      "type": "string"
+     },
+     "blocked_connections": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 512,
+      "title": "Blocked Connections",
+      "type": "array"
+     },
+     "completed_waypoints": {
+      "minimum": 0.0,
+      "title": "Completed Waypoints",
+      "type": "integer"
+     },
+     "current_waypoint": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Current Waypoint"
+     },
+     "destination": {
+      "title": "Destination",
+      "type": "string"
+     },
+     "detail": {
+      "anyOf": [
+       {
+        "maxLength": 1024,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Detail"
+     },
+     "distance_remaining_m": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distance Remaining M"
+     },
+     "estimated_distance_m": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Estimated Distance M"
+     },
+     "execution_progress": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Execution Progress",
+      "type": "number"
+     },
+     "failure_reason": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Failure Reason"
+     },
+     "graph_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Graph Version"
+     },
+     "map_frame_path": {
+      "items": {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "maxItems": 512,
+      "title": "Map Frame Path",
+      "type": "array"
+     },
+     "map_frame_waypoints": {
+      "items": {
+       "maxItems": 3,
+       "minItems": 3,
+       "prefixItems": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "maxItems": 512,
+      "title": "Map Frame Waypoints",
+      "type": "array"
+     },
+     "map_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Map Version"
+     },
+     "message_type": {
+      "const": "route_status",
+      "title": "Message Type",
+      "type": "string"
+     },
+     "navigation_action_status": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Navigation Action Status"
+     },
+     "origin": {
+      "title": "Origin",
+      "type": "string"
+     },
+     "protocol_version": {
+      "const": "1.0",
+      "title": "Protocol Version",
+      "type": "string"
+     },
+     "registration_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Registration Id"
+     },
+     "replans": {
+      "minimum": 0.0,
+      "title": "Replans",
+      "type": "integer"
+     },
+     "route_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Route Id"
+     },
+     "selected_edges": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 512,
+      "title": "Selected Edges",
+      "type": "array"
+     },
+     "selected_nodes": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 512,
+      "title": "Selected Nodes",
+      "type": "array"
+     },
+     "stamp": {
+      "title": "Stamp",
+      "type": "number"
+     },
+     "status": {
+      "enum": [
+       "IDLE",
+       "PLANNING",
+       "PLANNED",
+       "VALIDATING",
+       "EXECUTING",
+       "REPLANNING",
+       "COMPLETED",
+       "BLOCKED",
+       "FAILED",
+       "CANCELED"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "total_waypoints": {
+      "minimum": 0.0,
+      "title": "Total Waypoints",
+      "type": "integer"
+     },
+     "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+     },
+     "waypoint_nodes": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 512,
+      "title": "Waypoint Nodes",
+      "type": "array"
+     }
+    },
+    "required": [
+     "protocol_version",
+     "message_type",
+     "route_id",
+     "status",
+     "origin",
+     "destination",
+     "algorithm",
+     "graph_version",
+     "map_version",
+     "registration_id",
+     "selected_nodes",
+     "selected_edges",
+     "map_frame_path",
+     "map_frame_waypoints",
+     "waypoint_nodes",
+     "current_waypoint",
+     "completed_waypoints",
+     "total_waypoints",
+     "estimated_distance_m",
+     "distance_remaining_m",
+     "execution_progress",
+     "replans",
+     "blocked_connections",
+     "navigation_action_status",
+     "failure_reason",
+     "detail",
+     "stamp",
+     "updated_at"
+    ],
+    "title": "RouteExecution",
+    "type": "object"
+   },
+   "RouteGraph": {
+    "additionalProperties": false,
+    "description": "Static graph geometry in the world frame; fetched once, never broadcast.",
+    "properties": {
+     "connections": {
+      "items": {
+       "$ref": "#/components/schemas/RouteGraphConnection"
+      },
+      "title": "Connections",
+      "type": "array"
+     },
+     "frame_id": {
+      "const": "world",
+      "title": "Frame Id",
+      "type": "string"
+     },
+     "graph_version": {
+      "title": "Graph Version",
+      "type": "string"
+     },
+     "map_version": {
+      "title": "Map Version",
+      "type": "string"
+     },
+     "message_type": {
+      "const": "route_graph",
+      "default": "route_graph",
+      "title": "Message Type",
+      "type": "string"
+     },
+     "nodes": {
+      "items": {
+       "$ref": "#/components/schemas/RouteGraphNode"
+      },
+      "title": "Nodes",
+      "type": "array"
+     },
+     "protocol_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Protocol Version",
+      "type": "string"
+     },
+     "registration": {
+      "$ref": "#/components/schemas/RouteRegistration"
+     },
+     "stations": {
+      "items": {
+       "$ref": "#/components/schemas/RouteStation"
+      },
+      "title": "Stations",
+      "type": "array"
+     }
+    },
+    "required": [
+     "graph_version",
+     "map_version",
+     "frame_id",
+     "registration",
+     "nodes",
+     "connections",
+     "stations"
+    ],
+    "title": "RouteGraph",
+    "type": "object"
+   },
+   "RouteGraphConnection": {
+    "additionalProperties": false,
+    "properties": {
+     "corridor_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Corridor Id"
+     },
+     "directions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Directions",
+      "type": "array"
+     },
+     "distance": {
+      "minimum": 0.0,
+      "title": "Distance",
+      "type": "number"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "corridor",
+       "station_access"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "validated",
+       "unmapped",
+       "blocked",
+       "invalid"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "target": {
+      "title": "Target",
+      "type": "string"
+     },
+     "width": {
+      "exclusiveMinimum": 0.0,
+      "title": "Width",
+      "type": "number"
+     },
+     "zones": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Zones",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "source",
+     "target",
+     "directions",
+     "kind",
+     "corridor_id",
+     "width",
+     "distance",
+     "status",
+     "zones"
+    ],
+    "title": "RouteGraphConnection",
+    "type": "object"
+   },
+   "RouteGraphNode": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "position": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Position",
+      "type": "array"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "validated",
+       "unmapped",
+       "blocked",
+       "invalid"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "type": {
+      "enum": [
+       "STATION",
+       "INTERSECTION",
+       "CORRIDOR_POINT",
+       "OPEN_AREA"
+      ],
+      "title": "Type",
+      "type": "string"
+     },
+     "yaw": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Yaw"
+     }
+    },
+    "required": [
+     "id",
+     "type",
+     "position",
+     "yaw",
+     "status",
+     "reason"
+    ],
+    "title": "RouteGraphNode",
+    "type": "object"
+   },
+   "RouteRegistration": {
+    "additionalProperties": false,
+    "properties": {
+     "child_frame": {
+      "const": "map",
+      "title": "Child Frame",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "parent_frame": {
+      "const": "world",
+      "title": "Parent Frame",
+      "type": "string"
+     },
+     "valid": {
+      "title": "Valid",
+      "type": "boolean"
+     },
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     },
+     "yaw": {
+      "title": "Yaw",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "parent_frame",
+     "child_frame",
+     "x",
+     "y",
+     "yaw",
+     "valid"
+    ],
+    "title": "RouteRegistration",
+    "type": "object"
+   },
+   "RouteStation": {
+    "additionalProperties": false,
+    "properties": {
+     "dock_node": {
+      "title": "Dock Node",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "validated",
+       "unmapped",
+       "blocked",
+       "invalid"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "label",
+     "dock_node",
+     "status",
+     "reason"
+    ],
+    "title": "RouteStation",
+    "type": "object"
+   },
+   "RouteStatus": {
+    "additionalProperties": false,
+    "properties": {
+     "age_seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Age Seconds"
+     },
+     "availability": {
+      "enum": [
+       "unknown",
+       "offline",
+       "stale",
+       "online"
+      ],
+      "title": "Availability",
+      "type": "string"
+     },
+     "message_type": {
+      "const": "route_status_snapshot",
+      "default": "route_status_snapshot",
+      "title": "Message Type",
+      "type": "string"
+     },
+     "protocol_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Protocol Version",
+      "type": "string"
+     },
+     "received_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Received At"
+     },
+     "route": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RouteExecution"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "availability",
+     "received_at",
+     "age_seconds",
+     "route"
+    ],
+    "title": "RouteStatus",
+    "type": "object"
+   },
+   "RunBody": {
+    "additionalProperties": false,
+    "properties": {
+     "parameters": {
+      "additionalProperties": true,
+      "title": "Parameters",
+      "type": "object"
+     },
+     "seed": {
+      "anyOf": [
+       {
+        "maximum": 2147483647.0,
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Seed"
+     },
+     "variant": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Variant"
+     }
+    },
+    "title": "RunBody",
+    "type": "object"
+   },
+   "Simulation": {
+    "additionalProperties": false,
+    "properties": {
+     "age_seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Age Seconds"
+     },
+     "availability": {
+      "enum": [
+       "unknown",
+       "offline",
+       "stale",
+       "online"
+      ],
+      "title": "Availability",
+      "type": "string"
+     },
+     "backend": {
+      "enum": [
+       "lite",
+       "gazebo",
+       "none"
+      ],
+      "title": "Backend",
+      "type": "string"
+     },
+     "engine_session_id": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Engine Session Id"
+     },
+     "overruns": {
+      "minimum": 0.0,
+      "title": "Overruns",
+      "type": "integer"
+     },
+     "real_time_factor": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Real Time Factor"
+     },
+     "scene_sha256": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Scene Sha256"
+     },
+     "sim_time": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sim Time"
+     },
+     "status": {
+      "enum": [
+       "unknown",
+       "running",
+       "paused",
+       "stalled",
+       "offline"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "target_real_time_factor": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Target Real Time Factor"
+     }
+    },
+    "required": [
+     "backend",
+     "status",
+     "availability",
+     "engine_session_id",
+     "sim_time",
+     "real_time_factor",
+     "target_real_time_factor",
+     "overruns",
+     "scene_sha256",
+     "age_seconds"
+    ],
+    "title": "Simulation",
+    "type": "object"
+   },
+   "SimulationState": {
+    "additionalProperties": false,
+    "properties": {
+     "epoch": {
+      "minimum": 0.0,
+      "title": "Epoch",
+      "type": "integer"
+     },
+     "pose_topic": {
+      "title": "Pose Topic",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "unknown",
+       "running",
+       "paused_or_stalled",
+       "offline"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "epoch",
+     "status",
+     "pose_topic"
+    ],
+    "title": "SimulationState",
+    "type": "object"
+   },
+   "SourceCreate": {
+    "additionalProperties": false,
+    "properties": {
+     "active": {
+      "default": true,
+      "title": "Active",
+      "type": "boolean"
+     },
+     "config": {
+      "additionalProperties": true,
+      "title": "Config",
+      "type": "object"
+     },
+     "entity_id": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Entity Id"
+     },
+     "id": {
+      "maxLength": 64,
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "file",
+       "usb",
+       "rtsp",
+       "http"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label"
+     },
+     "zone_ids": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 64,
+      "title": "Zone Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "kind"
+    ],
+    "title": "SourceCreate",
+    "type": "object"
+   },
+   "Spawn": {
+    "additionalProperties": false,
+    "properties": {
+     "active": {
+      "title": "Active",
+      "type": "boolean"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "pose": {
+      "maxItems": 6,
+      "minItems": 6,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Pose",
+      "type": "array"
+     },
+     "robot_id": {
+      "title": "Robot Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "robot_id",
+     "active",
+     "pose"
+    ],
+    "title": "Spawn",
+    "type": "object"
+   },
+   "Station": {
+    "additionalProperties": false,
+    "properties": {
+     "footprint": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       }
+      ],
+      "title": "Footprint",
+      "type": "array"
+     },
+     "goal_pose": {
+      "maxItems": 6,
+      "minItems": 6,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Goal Pose",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "pose": {
+      "maxItems": 6,
+      "minItems": 6,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Pose",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "label",
+     "pose",
+     "goal_pose",
+     "footprint"
+    ],
+    "title": "Station",
+    "type": "object"
+   },
+   "StationReservation": {
+    "additionalProperties": false,
+    "description": "A station as a single-capacity resource: the robot whose mission to it is under way, robots\nphysically inside its occupancy disc, and the FIFO queue of waiting missions.",
+    "properties": {
+     "id": {
+      "maxLength": 64,
+      "title": "Id",
+      "type": "string"
+     },
+     "occupants": {
+      "items": {
+       "maxLength": 64,
+       "type": "string"
+      },
+      "maxItems": 16,
+      "title": "Occupants",
+      "type": "array"
+     },
+     "owner": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Owner"
+     },
+     "queue": {
+      "items": {
+       "maxLength": 64,
+       "type": "string"
+      },
+      "maxItems": 16,
+      "title": "Queue",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "owner",
+     "occupants",
+     "queue"
+    ],
+    "title": "StationReservation",
+    "type": "object"
+   },
+   "Storage": {
+    "additionalProperties": false,
+    "properties": {
+     "database": {
+      "enum": [
+       "unknown",
+       "offline",
+       "stale",
+       "online"
+      ],
+      "title": "Database",
+      "type": "string"
+     },
+     "dropped_writes": {
+      "minimum": 0.0,
+      "title": "Dropped Writes",
+      "type": "integer"
+     },
+     "object_store": {
+      "enum": [
+       "unknown",
+       "offline",
+       "stale",
+       "online"
+      ],
+      "title": "Object Store",
+      "type": "string"
+     }
+    },
+    "required": [
+     "database",
+     "object_store",
+     "dropped_writes"
+    ],
+    "title": "Storage",
+    "type": "object"
+   },
+   "TopicStatus": {
+    "additionalProperties": false,
+    "properties": {
+     "age_seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Age Seconds"
+     },
+     "messages_received": {
+      "minimum": 0.0,
+      "title": "Messages Received",
+      "type": "integer"
+     },
+     "received_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Received At"
+     },
+     "status": {
+      "enum": [
+       "unknown",
+       "offline",
+       "stale",
+       "online"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "topic": {
+      "title": "Topic",
+      "type": "string"
+     }
+    },
+    "required": [
+     "topic",
+     "status",
+     "received_at",
+     "age_seconds",
+     "messages_received"
+    ],
+    "title": "TopicStatus",
+    "type": "object"
+   },
+   "TwinState": {
+    "additionalProperties": false,
+    "properties": {
+     "connection": {
+      "$ref": "#/components/schemas/ConnectionStatus"
+     },
+     "humans": {
+      "default": [],
+      "maxItems": 0,
+      "minItems": 0,
+      "title": "Humans",
+      "type": "array"
+     },
+     "message_type": {
+      "const": "twin_state",
+      "default": "twin_state",
+      "title": "Message Type",
+      "type": "string"
+     },
+     "obstacles": {
+      "default": [],
+      "maxItems": 0,
+      "minItems": 0,
+      "title": "Obstacles",
+      "type": "array"
+     },
+     "protocol_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Protocol Version",
+      "type": "string"
+     },
+     "robots": {
+      "items": {
+       "$ref": "#/components/schemas/Robot"
+      },
+      "title": "Robots",
+      "type": "array"
+     },
+     "sequence": {
+      "minimum": 1.0,
+      "title": "Sequence",
+      "type": "integer"
+     },
+     "session_id": {
+      "title": "Session Id",
+      "type": "string"
+     },
+     "simulation_time": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Simulation Time"
+     },
+     "stations": {
+      "default": [],
+      "maxItems": 0,
+      "minItems": 0,
+      "title": "Stations",
+      "type": "array"
+     },
+     "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+     },
+     "world": {
+      "$ref": "#/components/schemas/World"
+     }
+    },
+    "required": [
+     "session_id",
+     "sequence",
+     "timestamp",
+     "simulation_time",
+     "world",
+     "robots",
+     "connection"
+    ],
+    "title": "TwinState",
+    "type": "object"
+   },
+   "TwinStateV2": {
+    "additionalProperties": false,
+    "properties": {
+     "connection": {
+      "$ref": "#/components/schemas/ConnectionStatus"
+     },
+     "humans": {
+      "items": {
+       "$ref": "#/components/schemas/DynamicEntity"
+      },
+      "title": "Humans",
+      "type": "array"
+     },
+     "message_type": {
+      "const": "twin_state",
+      "default": "twin_state",
+      "title": "Message Type",
+      "type": "string"
+     },
+     "obstacles": {
+      "items": {
+       "$ref": "#/components/schemas/DynamicEntity"
+      },
+      "title": "Obstacles",
+      "type": "array"
+     },
+     "protocol_version": {
+      "const": "2.0",
+      "default": "2.0",
+      "title": "Protocol Version",
+      "type": "string"
+     },
+     "robots": {
+      "items": {
+       "$ref": "#/components/schemas/Robot"
+      },
+      "title": "Robots",
+      "type": "array"
+     },
+     "sequence": {
+      "minimum": 1.0,
+      "title": "Sequence",
+      "type": "integer"
+     },
+     "session_id": {
+      "title": "Session Id",
+      "type": "string"
+     },
+     "simulation": {
+      "$ref": "#/components/schemas/SimulationState"
+     },
+     "simulation_robots": {
+      "items": {
+       "$ref": "#/components/schemas/DynamicEntity"
+      },
+      "title": "Simulation Robots",
+      "type": "array"
+     },
+     "simulation_time": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Simulation Time"
+     },
+     "stations": {
+      "default": [],
+      "maxItems": 0,
+      "minItems": 0,
+      "title": "Stations",
+      "type": "array"
+     },
+     "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+     },
+     "world": {
+      "$ref": "#/components/schemas/World"
+     }
+    },
+    "required": [
+     "session_id",
+     "sequence",
+     "timestamp",
+     "simulation_time",
+     "simulation",
+     "world",
+     "robots",
+     "simulation_robots",
+     "humans",
+     "obstacles",
+     "connection"
+    ],
+    "title": "TwinStateV2",
+    "type": "object"
+   },
+   "UserCreate": {
+    "additionalProperties": false,
+    "properties": {
+     "display_name": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Display Name"
+     },
+     "must_change_password": {
+      "default": true,
+      "title": "Must Change Password",
+      "type": "boolean"
+     },
+     "password": {
+      "maxLength": 256,
+      "minLength": 10,
+      "title": "Password",
+      "type": "string"
+     },
+     "roles": {
+      "items": {
+       "enum": [
+        "ADMIN",
+        "OPERATOR",
+        "VIEWER"
+       ],
+       "type": "string"
+      },
+      "maxItems": 3,
+      "minItems": 1,
+      "title": "Roles",
+      "type": "array"
+     },
+     "username": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Username",
+      "type": "string"
+     }
+    },
+    "required": [
+     "username",
+     "password",
+     "roles"
+    ],
+    "title": "UserCreate",
+    "type": "object"
+   },
+   "UserUpdate": {
+    "additionalProperties": false,
+    "properties": {
+     "active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Active"
+     },
+     "display_name": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Display Name"
+     },
+     "reset_password": {
+      "anyOf": [
+       {
+        "maxLength": 256,
+        "minLength": 10,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reset Password"
+     },
+     "roles": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "ADMIN",
+          "OPERATOR",
+          "VIEWER"
+         ],
+         "type": "string"
+        },
+        "maxItems": 3,
+        "minItems": 1,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Roles"
+     }
+    },
+    "title": "UserUpdate",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   },
+   "Vector3": {
+    "additionalProperties": false,
+    "properties": {
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     },
+     "z": {
+      "title": "Z",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x",
+     "y",
+     "z"
+    ],
+    "title": "Vector3",
+    "type": "object"
+   },
+   "Velocity": {
+    "additionalProperties": false,
+    "properties": {
+     "angular": {
+      "$ref": "#/components/schemas/Vector3"
+     },
+     "linear": {
+      "$ref": "#/components/schemas/Vector3"
+     }
+    },
+    "required": [
+     "linear",
+     "angular"
+    ],
+    "title": "Velocity",
+    "type": "object"
+   },
+   "WarehouseScene": {
+    "additionalProperties": false,
+    "properties": {
+     "aisles": {
+      "items": {
+       "$ref": "#/components/schemas/Area"
+      },
+      "title": "Aisles",
+      "type": "array"
+     },
+     "building": {
+      "$ref": "#/components/schemas/Building"
+     },
+     "coordinate_system": {
+      "$ref": "#/components/schemas/Coordinates",
+      "default": {
+       "frame": "world",
+       "rotation": "Rz(yaw) Ry(pitch) Rx(roll)",
+       "units": "metres_radians",
+       "x": "east",
+       "y": "north",
+       "z": "up"
+      }
+     },
+     "entities": {
+      "items": {
+       "$ref": "#/components/schemas/Entity"
+      },
+      "title": "Entities",
+      "type": "array"
+     },
+     "metadata": {
+      "$ref": "#/components/schemas/Metadata"
+     },
+     "primitives": {
+      "items": {
+       "$ref": "#/components/schemas/Primitive"
+      },
+      "title": "Primitives",
+      "type": "array"
+     },
+     "robot_spawns": {
+      "items": {
+       "$ref": "#/components/schemas/Spawn"
+      },
+      "title": "Robot Spawns",
+      "type": "array"
+     },
+     "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+     },
+     "stations": {
+      "items": {
+       "$ref": "#/components/schemas/Station"
+      },
+      "title": "Stations",
+      "type": "array"
+     },
+     "zones": {
+      "items": {
+       "$ref": "#/components/schemas/Area"
+      },
+      "title": "Zones",
+      "type": "array"
+     }
+    },
+    "required": [
+     "metadata",
+     "building",
+     "entities",
+     "primitives",
+     "aisles",
+     "zones",
+     "stations",
+     "robot_spawns"
+    ],
+    "title": "WarehouseScene",
+    "type": "object"
+   },
+   "World": {
+    "additionalProperties": false,
+    "properties": {
+     "availability": {
+      "enum": [
+       "unknown",
+       "offline",
+       "stale",
+       "online"
+      ],
+      "title": "Availability",
+      "type": "string"
+     },
+     "frame_id": {
+      "title": "Frame Id",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "scenario": {
+      "anyOf": [
+       {
+        "enum": [
+         "normal",
+         "person_crossing",
+         "obstacle_in_aisle",
+         "corridor_blocked"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Scenario"
+     },
+     "scenario_source": {
+      "enum": [
+       "launch_configuration",
+       "environment",
+       "unspecified"
+      ],
+      "title": "Scenario Source",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "unknown",
+       "running",
+       "unavailable"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "status_source": {
+      "const": "clock_progress",
+      "default": "clock_progress",
+      "title": "Status Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "frame_id",
+     "scenario",
+     "scenario_source",
+     "status",
+     "availability"
+    ],
+    "title": "World",
+    "type": "object"
+   },
+   "WorldEntity": {
+    "additionalProperties": false,
+    "properties": {
+     "activity": {
+      "anyOf": [
+       {
+        "maxLength": 64,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Activity"
+     },
+     "activity_progress": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Activity Progress",
+      "type": "number"
+     },
+     "battery": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Battery"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "carrying": {
+      "title": "Carrying",
+      "type": "boolean"
+     },
+     "field_length": {
+      "minimum": 0.0,
+      "title": "Field Length",
+      "type": "number"
+     },
+     "field_state": {
+      "enum": [
+       "free",
+       "warning",
+       "protective"
+      ],
+      "title": "Field State",
+      "type": "string"
+     },
+     "id": {
+      "maxLength": 64,
+      "title": "Id",
+      "type": "string"
+     },
+     "look": {
+      "title": "Look",
+      "type": "number"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "speed": {
+      "title": "Speed",
+      "type": "number"
+     },
+     "state": {
+      "maxLength": 64,
+      "title": "State",
+      "type": "string"
+     },
+     "type": {
+      "enum": [
+       "amr",
+       "human",
+       "forklift"
+      ],
+      "title": "Type",
+      "type": "string"
+     },
+     "vx": {
+      "title": "Vx",
+      "type": "number"
+     },
+     "vy": {
+      "title": "Vy",
+      "type": "number"
+     },
+     "wz": {
+      "title": "Wz",
+      "type": "number"
+     },
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     },
+     "yaw": {
+      "title": "Yaw",
+      "type": "number"
+     },
+     "z": {
+      "title": "Z",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "type",
+     "x",
+     "y",
+     "z",
+     "yaw",
+     "vx",
+     "vy",
+     "wz",
+     "speed",
+     "state",
+     "activity",
+     "activity_progress",
+     "carrying",
+     "look",
+     "field_state",
+     "field_length",
+     "reason"
+    ],
+    "title": "WorldEntity",
+    "type": "object"
+   },
+   "WorldEvent": {
+    "additionalProperties": false,
+    "properties": {
+     "detail": {
+      "maxLength": 256,
+      "title": "Detail",
+      "type": "string"
+     },
+     "entity": {
+      "maxLength": 64,
+      "title": "Entity",
+      "type": "string"
+     },
+     "kind": {
+      "maxLength": 64,
+      "title": "Kind",
+      "type": "string"
+     },
+     "other": {
+      "maxLength": 64,
+      "title": "Other",
+      "type": "string"
+     },
+     "seq": {
+      "minimum": 1.0,
+      "title": "Seq",
+      "type": "integer"
+     },
+     "sim_time": {
+      "title": "Sim Time",
+      "type": "number"
+     },
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "seq",
+     "sim_time",
+     "kind",
+     "entity",
+     "other",
+     "detail",
+     "x",
+     "y"
+    ],
+    "title": "WorldEvent",
+    "type": "object"
+   },
+   "WorldObstacle": {
+    "additionalProperties": false,
+    "properties": {
+     "height": {
+      "exclusiveMinimum": 0.0,
+      "title": "Height",
+      "type": "number"
+     },
+     "id": {
+      "maxLength": 64,
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "cone",
+       "box",
+       "pallet"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "length": {
+      "exclusiveMinimum": 0.0,
+      "title": "Length",
+      "type": "number"
+     },
+     "origin": {
+      "const": "user",
+      "title": "Origin",
+      "type": "string"
+     },
+     "width": {
+      "exclusiveMinimum": 0.0,
+      "title": "Width",
+      "type": "number"
+     },
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     },
+     "yaw": {
+      "title": "Yaw",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "origin",
+     "x",
+     "y",
+     "yaw",
+     "length",
+     "width",
+     "height"
+    ],
+    "title": "WorldObstacle",
+    "type": "object"
+   },
+   "WorldState": {
+    "additionalProperties": false,
+    "properties": {
+     "alerts": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AlertSummary"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "connection": {
+      "$ref": "#/components/schemas/Connection"
+     },
+     "corridors": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/CorridorReservation"
+      },
+      "maxItems": 128,
+      "title": "Corridors",
+      "type": "array"
+     },
+     "entities": {
+      "items": {
+       "$ref": "#/components/schemas/WorldEntity"
+      },
+      "maxItems": 256,
+      "title": "Entities",
+      "type": "array"
+     },
+     "events": {
+      "items": {
+       "$ref": "#/components/schemas/WorldEvent"
+      },
+      "maxItems": 50,
+      "title": "Events",
+      "type": "array"
+     },
+     "message_type": {
+      "const": "world_state",
+      "default": "world_state",
+      "title": "Message Type",
+      "type": "string"
+     },
+     "mode": {
+      "default": "LIVE",
+      "enum": [
+       "LIVE",
+       "SCENARIO"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "obstacles": {
+      "items": {
+       "$ref": "#/components/schemas/WorldObstacle"
+      },
+      "maxItems": 256,
+      "title": "Obstacles",
+      "type": "array"
+     },
+     "occupancy": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/OccupancyView"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "protocol_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Protocol Version",
+      "type": "string"
+     },
+     "restrictions": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/RestrictionView"
+      },
+      "maxItems": 128,
+      "title": "Restrictions",
+      "type": "array"
+     },
+     "robots": {
+      "items": {
+       "$ref": "#/components/schemas/RobotNavigation"
+      },
+      "maxItems": 16,
+      "title": "Robots",
+      "type": "array"
+     },
+     "sequence": {
+      "minimum": 1.0,
+      "title": "Sequence",
+      "type": "integer"
+     },
+     "server_wall_time": {
+      "title": "Server Wall Time",
+      "type": "number"
+     },
+     "session_id": {
+      "maxLength": 64,
+      "title": "Session Id",
+      "type": "string"
+     },
+     "simulation": {
+      "$ref": "#/components/schemas/Simulation"
+     },
+     "stations": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/StationReservation"
+      },
+      "maxItems": 64,
+      "title": "Stations",
+      "type": "array"
+     },
+     "storage": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Storage"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+     }
+    },
+    "required": [
+     "session_id",
+     "sequence",
+     "timestamp",
+     "server_wall_time",
+     "simulation",
+     "connection",
+     "entities",
+     "robots",
+     "obstacles",
+     "events"
+    ],
+    "title": "WorldState",
+    "type": "object"
+   },
+   "ZoneOccupancy": {
+    "additionalProperties": false,
+    "description": "Occupancy of a monitored zone (corridor segment or station disc) from camera observations; zones never\nobserved (UNKNOWN) are omitted and counted in ``OccupancyView.unknown_zones``.",
+    "properties": {
+     "age_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Age S"
+     },
+     "available_width_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Available Width M"
+     },
+     "confidence": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confidence"
+     },
+     "coverage": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Coverage"
+     },
+     "id": {
+      "maxLength": 64,
+      "title": "Id",
+      "type": "string"
+     },
+     "objects": {
+      "items": {
+       "maxLength": 64,
+       "type": "string"
+      },
+      "maxItems": 16,
+      "title": "Objects",
+      "type": "array"
+     },
+     "occupied_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Occupied S"
+     },
+     "partial_coverage": {
+      "default": false,
+      "title": "Partial Coverage",
+      "type": "boolean"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "since": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Since"
+     },
+     "sources": {
+      "items": {
+       "maxLength": 64,
+       "type": "string"
+      },
+      "maxItems": 8,
+      "title": "Sources",
+      "type": "array"
+     },
+     "state": {
+      "enum": [
+       "UNKNOWN",
+       "FREE",
+       "OCCUPIED",
+       "TEMPORARILY_BLOCKED",
+       "BLOCKED",
+       "STALE"
+      ],
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "state",
+     "reason",
+     "objects",
+     "sources",
+     "confidence",
+     "since",
+     "age_s",
+     "available_width_m",
+     "occupied_s"
+    ],
+    "title": "ZoneOccupancy",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "title": "Digital Twin Gateway",
+  "version": "1.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/api/v1/admin/audit": {
+   "get": {
+    "operationId": "audit_log_api_v1_admin_audit_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "action",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Action"
+      }
+     },
+     {
+      "in": "query",
+      "name": "actor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Actor"
+      }
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "From"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "To"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 200,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "json",
+       "enum": [
+        "json",
+        "csv"
+       ],
+       "title": "Format",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Audit Log"
+   }
+  },
+  "/api/v1/admin/users": {
+   "get": {
+    "operationId": "list_users_api_v1_admin_users_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Users"
+   },
+   "post": {
+    "operationId": "create_user_api_v1_admin_users_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create User"
+   }
+  },
+  "/api/v1/admin/users/{user_id}": {
+   "patch": {
+    "operationId": "update_user_api_v1_admin_users__user_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "title": "User Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Update User"
+   }
+  },
+  "/api/v1/alerts": {
+   "get": {
+    "operationId": "list_alerts_api_v1_alerts_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "in": "query",
+      "name": "severity",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Severity"
+      }
+     },
+     {
+      "in": "query",
+      "name": "type",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Type"
+      }
+     },
+     {
+      "in": "query",
+      "name": "entity_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Entity Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "zone_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Zone Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "From"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "To"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 200,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "json",
+       "enum": [
+        "json",
+        "csv"
+       ],
+       "title": "Format",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Alerts"
+   }
+  },
+  "/api/v1/alerts/active": {
+   "get": {
+    "operationId": "active_alerts_api_v1_alerts_active_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Active Alerts"
+   }
+  },
+  "/api/v1/alerts/{alert_id}": {
+   "get": {
+    "operationId": "get_alert_api_v1_alerts__alert_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "alert_id",
+      "required": true,
+      "schema": {
+       "title": "Alert Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Alert"
+   }
+  },
+  "/api/v1/alerts/{alert_id}/ack": {
+   "post": {
+    "operationId": "acknowledge_api_v1_alerts__alert_id__ack_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "alert_id",
+      "required": true,
+      "schema": {
+       "title": "Alert Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AckBody"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Acknowledge"
+   }
+  },
+  "/api/v1/auth/login": {
+   "post": {
+    "operationId": "login_api_v1_auth_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoginBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Login"
+   }
+  },
+  "/api/v1/auth/logout": {
+   "post": {
+    "operationId": "logout_api_v1_auth_logout_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Logout"
+   }
+  },
+  "/api/v1/auth/me": {
+   "get": {
+    "operationId": "me_api_v1_auth_me_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Me"
+   }
+  },
+  "/api/v1/auth/password": {
+   "post": {
+    "operationId": "change_password_api_v1_auth_password_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PasswordBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Change Password"
+   }
+  },
+  "/api/v1/config/entities": {
+   "get": {
+    "operationId": "entities_api_v1_config_entities_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "kind",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Kind"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Entities"
+   }
+  },
+  "/api/v1/config/entities/{entity_id}": {
+   "patch": {
+    "operationId": "patch_entity_api_v1_config_entities__entity_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "entity_id",
+      "required": true,
+      "schema": {
+       "title": "Entity Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EntityPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Patch Entity"
+   }
+  },
+  "/api/v1/config/history/{target_id}": {
+   "get": {
+    "operationId": "config_history_api_v1_config_history__target_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "target_id",
+      "required": true,
+      "schema": {
+       "title": "Target Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Config History"
+   }
+  },
+  "/api/v1/config/sources": {
+   "get": {
+    "operationId": "sources_api_v1_config_sources_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Sources"
+   },
+   "post": {
+    "operationId": "create_source_api_v1_config_sources_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SourceCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Source"
+   }
+  },
+  "/api/v1/config/sources/{source_id}": {
+   "patch": {
+    "operationId": "patch_source_api_v1_config_sources__source_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "source_id",
+      "required": true,
+      "schema": {
+       "title": "Source Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EntityPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Patch Source"
+   }
+  },
+  "/api/v1/config/sources/{source_id}/calibrations": {
+   "get": {
+    "operationId": "calibrations_api_v1_config_sources__source_id__calibrations_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "source_id",
+      "required": true,
+      "schema": {
+       "title": "Source Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Calibrations"
+   },
+   "post": {
+    "operationId": "add_calibration_api_v1_config_sources__source_id__calibrations_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "source_id",
+      "required": true,
+      "schema": {
+       "title": "Source Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "activate",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Activate",
+       "type": "boolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Calibration",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Calibration"
+   }
+  },
+  "/api/v1/dashboard/summary": {
+   "get": {
+    "description": "Operational indicators computed from persisted records (not from the live view).",
+    "operationId": "dashboard_api_v1_dashboard_summary_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "session_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Session Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "scenario_run_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Scenario Run Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "From"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "To"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Dashboard"
+   }
+  },
+  "/api/v1/events/recent": {
+   "get": {
+    "operationId": "recent_events_api_v1_events_recent_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 100,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "type",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Type"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Recent Events"
+   }
+  },
+  "/api/v1/faults/link": {
+   "delete": {
+    "operationId": "clear_link_faults_api_v1_faults_link_delete",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "channel",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "world",
+          "perception"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Channel"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Clear Link Faults"
+   },
+   "get": {
+    "operationId": "get_link_faults_api_v1_faults_link_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Link Faults"
+   },
+   "put": {
+    "description": "Inject delay / message loss on one Gateway input (tests: acceptance scenario G). Development or scenario only.",
+    "operationId": "put_link_fault_api_v1_faults_link_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LinkFaultBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Link Fault"
+   }
+  },
+  "/api/v1/graph/connections": {
+   "get": {
+    "operationId": "connections_api_v1_graph_connections_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Connections"
+   }
+  },
+  "/api/v1/health": {
+   "get": {
+    "operationId": "health_api_v1_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health"
+   }
+  },
+  "/api/v1/history/events": {
+   "get": {
+    "operationId": "events_api_v1_history_events_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "type",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Type"
+      }
+     },
+     {
+      "in": "query",
+      "name": "entity_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Entity Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "source",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Source"
+      }
+     },
+     {
+      "in": "query",
+      "name": "session_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Session Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "correlation_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Correlation Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "From"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "To"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 200,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "order",
+      "required": false,
+      "schema": {
+       "default": "desc",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "title": "Order",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "json",
+       "enum": [
+        "json",
+        "csv"
+       ],
+       "title": "Format",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Events"
+   }
+  },
+  "/api/v1/history/missions": {
+   "get": {
+    "operationId": "missions_api_v1_history_missions_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "robot_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Robot Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "in": "query",
+      "name": "session_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Session Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "scenario_run_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Scenario Run Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "From"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "To"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 200,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "json",
+       "enum": [
+        "json",
+        "csv"
+       ],
+       "title": "Format",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Missions"
+   }
+  },
+  "/api/v1/history/missions/{mission_id}": {
+   "get": {
+    "operationId": "mission_detail_api_v1_history_missions__mission_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "mission_id",
+      "required": true,
+      "schema": {
+       "title": "Mission Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Mission Detail"
+   }
+  },
+  "/api/v1/history/observations": {
+   "get": {
+    "operationId": "observations_api_v1_history_observations_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "source_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Source Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "class_name",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Class Name"
+      }
+     },
+     {
+      "in": "query",
+      "name": "session_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Session Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "From"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "To"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 500,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "json",
+       "enum": [
+        "json",
+        "csv"
+       ],
+       "title": "Format",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Observations"
+   }
+  },
+  "/api/v1/history/occupancy": {
+   "get": {
+    "operationId": "occupancy_history_api_v1_history_occupancy_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "zone_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Zone Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "state",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "State"
+      }
+     },
+     {
+      "in": "query",
+      "name": "session_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Session Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "From"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "To"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 500,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "json",
+       "enum": [
+        "json",
+        "csv"
+       ],
+       "title": "Format",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Occupancy History"
+   }
+  },
+  "/api/v1/history/restrictions": {
+   "get": {
+    "operationId": "restrictions_history_api_v1_history_restrictions_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "source",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Source"
+      }
+     },
+     {
+      "in": "query",
+      "name": "connection",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Connection"
+      }
+     },
+     {
+      "in": "query",
+      "name": "session_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Session Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "From"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "To"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 500,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "json",
+       "enum": [
+        "json",
+        "csv"
+       ],
+       "title": "Format",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Restrictions History"
+   }
+  },
+  "/api/v1/history/sessions": {
+   "get": {
+    "operationId": "sessions_api_v1_history_sessions_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "kind",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Kind"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 100,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Sessions"
+   }
+  },
+  "/api/v1/history/trajectories": {
+   "get": {
+    "description": "Entity poses from the replay snapshots (2 Hz by default), decimated to ``max_points``.",
+    "operationId": "trajectories_api_v1_history_trajectories_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "entity_id",
+      "required": true,
+      "schema": {
+       "title": "Entity Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "session_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Session Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "From"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "To"
+      }
+     },
+     {
+      "in": "query",
+      "name": "max_points",
+      "required": false,
+      "schema": {
+       "default": 5000,
+       "title": "Max Points",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "json",
+       "enum": [
+        "json",
+        "csv"
+       ],
+       "title": "Format",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Trajectories"
+   }
+  },
+  "/api/v1/internal/sources/{source_id}": {
+   "get": {
+    "description": "Full source configuration (credentials included) for the perception service only.",
+    "operationId": "internal_source_api_v1_internal_sources__source_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "source_id",
+      "required": true,
+      "schema": {
+       "title": "Source Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Internal Source"
+   }
+  },
+  "/api/v1/media": {
+   "get": {
+    "operationId": "list_media_api_v1_media_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "related_alert",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Related Alert"
+      }
+     },
+     {
+      "in": "query",
+      "name": "kind",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Kind"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 100,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Media"
+   },
+   "post": {
+    "operationId": "upload_api_v1_media_post",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "kind",
+      "required": false,
+      "schema": {
+       "default": "video",
+       "enum": [
+        "video",
+        "annotated_frame",
+        "report",
+        "dataset_manifest",
+        "alert_evidence"
+       ],
+       "title": "Kind",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "access",
+      "required": false,
+      "schema": {
+       "default": "OPERATOR",
+       "enum": [
+        "VIEWER",
+        "OPERATOR",
+        "ADMIN"
+       ],
+       "title": "Access",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "related_alert",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Related Alert"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Upload"
+   }
+  },
+  "/api/v1/media/{asset_id}": {
+   "get": {
+    "operationId": "download_api_v1_media__asset_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "asset_id",
+      "required": true,
+      "schema": {
+       "title": "Asset Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Download"
+   }
+  },
+  "/api/v1/missions": {
+   "post": {
+    "operationId": "start_mission_api_v1_missions_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MissionRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CommandResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Start Mission"
+   }
+  },
+  "/api/v1/missions/{robot_id}": {
+   "delete": {
+    "operationId": "cancel_mission_api_v1_missions__robot_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "robot_id",
+      "required": true,
+      "schema": {
+       "title": "Robot Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CommandResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cancel Mission"
+   }
+  },
+  "/api/v1/models": {
+   "get": {
+    "operationId": "models_api_v1_models_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Models"
+   }
+  },
+  "/api/v1/models/rollback": {
+   "post": {
+    "description": "Re-activate the model that was active before the current one.",
+    "operationId": "rollback_model_api_v1_models_rollback_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Rollback Model"
+   }
+  },
+  "/api/v1/models/{model_id}/activate": {
+   "post": {
+    "operationId": "activate_model_api_v1_models__model_id__activate_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "model_id",
+      "required": true,
+      "schema": {
+       "title": "Model Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Activate Model"
+   }
+  },
+  "/api/v1/navigation": {
+   "get": {
+    "operationId": "navigation_api_v1_navigation_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NavigationStatus"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Navigation"
+   }
+  },
+  "/api/v1/obstacles": {
+   "delete": {
+    "operationId": "clear_obstacles_api_v1_obstacles_delete",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CommandResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Clear Obstacles"
+   },
+   "post": {
+    "operationId": "add_obstacle_api_v1_obstacles_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ObstacleRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CommandResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Add Obstacle"
+   }
+  },
+  "/api/v1/obstacles/{identifier}": {
+   "delete": {
+    "operationId": "remove_obstacle_api_v1_obstacles__identifier__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "identifier",
+      "required": true,
+      "schema": {
+       "title": "Identifier",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CommandResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Remove Obstacle"
+   }
+  },
+  "/api/v1/occupancy": {
+   "get": {
+    "operationId": "occupancy_api_v1_occupancy_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Occupancy"
+   }
+  },
+  "/api/v1/occupancy/zones": {
+   "get": {
+    "operationId": "zones_api_v1_occupancy_zones_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Zones"
+   }
+  },
+  "/api/v1/perception/mode": {
+   "get": {
+    "operationId": "get_mode_api_v1_perception_mode_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Mode"
+   },
+   "put": {
+    "operationId": "put_mode_api_v1_perception_mode_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ModeBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Mode"
+   }
+  },
+  "/api/v1/perception/observations": {
+   "post": {
+    "operationId": "ingest_api_v1_perception_observations_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ObservationBatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ingest"
+   }
+  },
+  "/api/v1/perception/status": {
+   "post": {
+    "operationId": "perception_status_api_v1_perception_status_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Report",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Perception Status"
+   }
+  },
+  "/api/v1/ready": {
+   "get": {
+    "description": "Readiness: ROS runtime, lite engine telemetry, operational database (when configured), object storage and\nperception (informational). 200 only when the components required for operation are ready.",
+    "operationId": "ready_api_v1_ready_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Ready"
+   }
+  },
+  "/api/v1/replay/{session_id}/events": {
+   "get": {
+    "operationId": "replay_events_api_v1_replay__session_id__events_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "title": "Session Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "From"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "To"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 500,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Replay Events"
+   }
+  },
+  "/api/v1/replay/{session_id}/frames": {
+   "get": {
+    "description": "Snapshots of a window, in order (the client plays them on its own clock: replay never feeds live state).",
+    "operationId": "replay_frames_api_v1_replay__session_id__frames_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "title": "Session Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "From"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "To"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 240,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Replay Frames"
+   }
+  },
+  "/api/v1/replay/{session_id}/range": {
+   "get": {
+    "operationId": "replay_range_api_v1_replay__session_id__range_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "title": "Session Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Replay Range"
+   }
+  },
+  "/api/v1/restrictions": {
+   "get": {
+    "operationId": "restrictions_api_v1_restrictions_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Restrictions"
+   },
+   "post": {
+    "operationId": "close_connection_api_v1_restrictions_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RestrictionBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Close Connection"
+   }
+  },
+  "/api/v1/restrictions/{connection}": {
+   "delete": {
+    "operationId": "open_connection_api_v1_restrictions__connection__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "connection",
+      "required": true,
+      "schema": {
+       "title": "Connection",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Open Connection"
+   }
+  },
+  "/api/v1/routes/graph": {
+   "get": {
+    "operationId": "route_graph_api_v1_routes_graph_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RouteGraph"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Route Graph"
+   }
+  },
+  "/api/v1/routes/status": {
+   "get": {
+    "operationId": "route_status_api_v1_routes_status_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RouteStatus"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Route Status"
+   }
+  },
+  "/api/v1/scenarios": {
+   "get": {
+    "operationId": "list_scenarios_api_v1_scenarios_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Scenarios"
+   }
+  },
+  "/api/v1/scenarios/runs": {
+   "get": {
+    "operationId": "list_runs_api_v1_scenarios_runs_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "scenario_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Scenario Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Runs"
+   }
+  },
+  "/api/v1/scenarios/runs/{run_id}": {
+   "get": {
+    "operationId": "get_run_api_v1_scenarios_runs__run_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "title": "Run Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Run"
+   }
+  },
+  "/api/v1/scenarios/runs/{run_id}/cancel": {
+   "post": {
+    "operationId": "cancel_run_api_v1_scenarios_runs__run_id__cancel_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "title": "Run Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cancel Run"
+   }
+  },
+  "/api/v1/scenarios/{scenario_id}/runs": {
+   "post": {
+    "operationId": "start_run_api_v1_scenarios__scenario_id__runs_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "scenario_id",
+      "required": true,
+      "schema": {
+       "title": "Scenario Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RunBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Start Run"
+   }
+  },
+  "/api/v1/scene": {
+   "get": {
+    "operationId": "scene_api_v1_scene_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "scenario",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "normal",
+          "person_crossing",
+          "obstacle_in_aisle",
+          "corridor_blocked"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Scenario"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WarehouseScene"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Scene"
+   }
+  },
+  "/api/v1/state": {
+   "get": {
+    "operationId": "state_api_v1_state_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TwinState"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "State"
+   }
+  },
+  "/api/v1/status": {
+   "get": {
+    "operationId": "status_api_v1_status_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConnectionStatus"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Status"
+   }
+  },
+  "/api/v1/world": {
+   "get": {
+    "operationId": "world_api_v1_world_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WorldState"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "World"
+   }
+  },
+  "/api/v1/world/scene": {
+   "get": {
+    "description": "The compiled campus scene, byte-identical to what the engine loaded (hash inside).",
+    "operationId": "world_scene_api_v1_world_scene_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "World Scene"
+   }
+  },
+  "/api/v2/state": {
+   "get": {
+    "operationId": "state_v2_api_v2_state_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TwinStateV2"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "State V2"
+   }
+  }
+ }
+}

@@ -39,7 +39,7 @@ export type Id2 = string;
 export type Revision = number;
 export type Algorithm = "astar" | "dijkstra";
 export type GraphVersion = string;
-export type Reason1 = "initial" | "resume" | "obstacle" | "navigation_failed";
+export type Reason1 = "initial" | "resume" | "obstacle" | "navigation_failed" | "visual_occupancy" | "manual";
 /**
  * @maxItems 64
  */
@@ -68,6 +68,25 @@ export type ClosedConnections = string[];
  * @maxItems 64
  */
 export type BlockingObstacles = string[];
+/**
+ * @maxItems 3
+ */
+export type RestrictionSources =
+  | []
+  | ["SIMULATION_OBSTACLE" | "VISUAL_OCCUPANCY" | "MANUAL_RESTRICTION"]
+  | [
+      "SIMULATION_OBSTACLE" | "VISUAL_OCCUPANCY" | "MANUAL_RESTRICTION",
+      "SIMULATION_OBSTACLE" | "VISUAL_OCCUPANCY" | "MANUAL_RESTRICTION"
+    ]
+  | [
+      "SIMULATION_OBSTACLE" | "VISUAL_OCCUPANCY" | "MANUAL_RESTRICTION",
+      "SIMULATION_OBSTACLE" | "VISUAL_OCCUPANCY" | "MANUAL_RESTRICTION",
+      "SIMULATION_OBSTACLE" | "VISUAL_OCCUPANCY" | "MANUAL_RESTRICTION"
+    ];
+/**
+ * @maxItems 256
+ */
+export type PreviousPath = [number, number][];
 
 export interface CommandResult {
   protocol_version?: ProtocolVersion;
@@ -141,4 +160,6 @@ export interface MissionRoute {
   replans?: Replans;
   closed_connections?: ClosedConnections;
   blocking_obstacles?: BlockingObstacles;
+  restriction_sources?: RestrictionSources;
+  previous_path?: PreviousPath;
 }

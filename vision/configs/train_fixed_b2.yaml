@@ -1,0 +1,33 @@
+# Experiment B2: YOLO26n fine-tuned on fixed industrial cameras + onboard views (scripts/train.py).
+# Every run copies this file, the resolved arguments, the dataset version and software versions
+# into runs/results/<date>_<nnn>/.
+model: runs/results/2026-11-14_001/checkpoints/best.pt   # Experiment A model (onboard), fine-tuned
+data: configs/dataset_fixed_b2.yaml
+task: detect
+imgsz: 960                       # fixed views: distant small objects (1280x720 frames)
+epochs: 40
+batch: 4                         # GTX 1650 at 960 px
+patience: 10
+seed: 42
+deterministic: true
+device: auto                     # cuda:0 when PyTorch sees CUDA, else cpu
+workers: 4
+cache: false                     # ~3.5k images at 960 px do not fit in RAM next to the stack
+optimizer: auto
+cos_lr: false
+close_mosaic: 5
+# Augmentation: Ultralytics defaults minus geometry the onboard camera cannot produce. The camera
+# is fixed on the robot (no roll/pitch/shear/perspective); left-right mirroring is plausible in
+# the symmetric aisles; no vertical flips; colour jitter covers the day/night shader modes.
+degrees: 0.0
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.5
+mosaic: 1.0
+mixup: 0.0
+scale: 0.4
+translate: 0.1
+hsv_h: 0.015
+hsv_s: 0.5
+hsv_v: 0.4

@@ -51,6 +51,9 @@ def setup(context):
     if fleet_tracking:
         actions.append(Node(package='amr_lite_sim', executable='fleet_tracker', output='screen',
                             parameters=[{'robots': ','.join(navigated)}]))  # stamps come from the engine state, no /clock needed
+    # Completes a stack whose lifecycle manager lost an activation response (amr_lite_sim/nav_watchdog.py).
+    actions.append(Node(package='amr_lite_sim', executable='nav_watchdog', output='screen',
+                        parameters=[{'robots': ','.join(navigated), 'grace_s': 60.+float(value('stack_stagger'))*len(navigated)}]))
     stagger = float(value('stack_stagger'))
     for index, robot in enumerate(navigated):
         x, y, yaw = spawn_in_map(registration, spawns[robot]['pose'])
@@ -82,9 +85,11 @@ def generate_launch_description():
         DeclareLaunchArgument('amcl_scan_topic', default_value='/top_scan'),
         DeclareLaunchArgument('rviz', default_value='false'),
         DeclareLaunchArgument('stack_stagger', default_value='10.0', description='seconds between the robots\' stack starts'),
+        DeclareLaunchArgument('battery_initial', default_value='', description="e.g. 'amr_01:80,amr_02:15'"),
         IncludeLaunchDescription(PythonLaunchDescriptionSource(str(lite/'lite_twin.launch.py')),
                                  launch_arguments={'profile': LaunchConfiguration('profile'),
                                                    'real_time_factor': LaunchConfiguration('real_time_factor'),
-                                                   'robots': LaunchConfiguration('robots')}.items()),
+                                                   'robots': LaunchConfiguration('robots'),
+                                                   'battery_initial': LaunchConfiguration('battery_initial')}.items()),
         OpaqueFunction(function=setup),
     ])

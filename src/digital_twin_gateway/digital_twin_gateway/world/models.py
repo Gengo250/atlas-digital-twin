@@ -15,6 +15,17 @@ FieldState = Literal['free', 'warning', 'protective']
 ObstacleKind = Literal['cone', 'box', 'pallet']
 
 
+class Battery(Model):
+    """Simulated battery of an AMR (lite engine model, simulation time; not a physical specification)."""
+    percent: Number = Field(ge=0, le=100)
+    charging: bool
+    energy_wh: Number = Field(ge=0)
+    capacity_wh: Number = Field(gt=0)
+    remaining_s: Number | None = Field(default=None, ge=0)
+    level: Literal['ok', 'low', 'critical']
+    sim_time: Number
+
+
 class WorldEntity(Model):
     id: Short
     type: Literal['amr', 'human', 'forklift']
@@ -34,6 +45,7 @@ class WorldEntity(Model):
     field_state: FieldState
     field_length: Number = Field(ge=0)
     reason: Annotated[str, Field(max_length=128)] | None
+    battery: Battery | None = None
 
 
 class WorldObstacle(Model):
@@ -85,7 +97,7 @@ class MissionRoute(Model):
     revision: int = Field(ge=1)
     algorithm: Literal['astar', 'dijkstra']
     graph_version: Short
-    reason: Literal['initial', 'resume', 'obstacle', 'navigation_failed']
+    reason: Literal['initial', 'resume', 'obstacle', 'navigation_failed', 'visual_occupancy', 'manual']
     corridors: tuple[Short, ...] = Field(max_length=64)
     narrow_corridors: tuple[Short, ...] = Field(max_length=64)
     path: tuple[Point2, ...] = Field(max_length=256)
@@ -96,6 +108,8 @@ class MissionRoute(Model):
     replans: int = Field(default=0, ge=0)
     closed_connections: tuple[Short, ...] = Field(default=(), max_length=64)
     blocking_obstacles: tuple[Short, ...] = Field(default=(), max_length=64)
+    restriction_sources: tuple[Literal['SIMULATION_OBSTACLE', 'VISUAL_OCCUPANCY', 'MANUAL_RESTRICTION'], ...] = Field(default=(), max_length=3)
+    previous_path: tuple[Point2, ...] = Field(default=(), max_length=256)
 
 
 class Mission(Model):
@@ -153,6 +167,8 @@ class RobotNavigation(Model):
     path_frame: Literal['world']
     path_omitted_reason: Annotated[str, Field(max_length=128)] | None
     mission: Mission | None
+    navigation_stack: Literal['active', 'starting', 'recovering', 'failed'] | None = None   # nav_watchdog (lite runtime)
+    navigation_stack_detail: Annotated[str, Field(max_length=200)] | None = None
 
 
 class Connection(Model):
@@ -161,6 +177,99 @@ class Connection(Model):
     simulation: Availability
     navigation: Availability
     registration: Literal['verified', 'missing']
+
+
+ZoneStateName = Literal['UNKNOWN', 'FREE', 'OCCUPIED', 'TEMPORARILY_BLOCKED', 'BLOCKED', 'STALE']
+
+
+class ZoneOccupancy(Model):
+    """Occupancy of a monitored zone (corridor segment or station disc) from camera observations; zones never
+    observed (UNKNOWN) are omitted and counted in ``OccupancyView.unknown_zones``."""
+    id: Short
+    state: ZoneStateName
+    reason: Annotated[str, Field(max_length=128)] | None
+    objects: tuple[Short, ...] = Field(max_length=16)
+    sources: tuple[Short, ...] = Field(max_length=8)
+    confidence: Number | None
+    since: Number | None
+    age_s: Number | None
+    available_width_m: Number | None
+    occupied_s: Number | None
+    # Largest fraction of the zone one current source sees (lower bound of all sources together); partial_coverage:
+    # below the full-coverage threshold, so FREE describes only the visible part of the zone (blind spots).
+    coverage: Number | None = Field(default=None, ge=0, le=1)
+    partial_coverage: bool = False
+
+
+class ObservedObject(Model):
+    """A world object fused from camera tracks: estimated floor position (not ground truth) with its uncertainty."""
+    id: Short
+    class_name: Literal['person', 'forklift', 'amr', 'pallet', 'box', 'cone']
+    x: Number
+    y: Number
+    sigma_m: Number = Field(ge=0)
+    confidence: Number = Field(ge=0, le=1)
+    sources: tuple[Short, ...] = Field(max_length=8)
+    tracks: int = Field(ge=0)
+    association: Literal['single_source', 'multi_source']
+    stationary_s: Number | None
+    age_s: Number | None
+    zones: tuple[Short, ...] = Field(max_length=4)
+    blocking: bool
+    telemetry_robot: Short | None
+    footprint: tuple[Number, Number]
+    # Capture wall time (Unix s, perception host clock) of the newest observation fused into this object; with the
+    # receiving client's clock it measures observation → frontend latency (same host or NTP-synchronised hosts).
+    observed_wall: Number | None = None
+
+
+class PerceptionSourceView(Model):
+    id: Short
+    kind: Short
+    status: Literal['online', 'stale', 'offline', 'error', 'unknown']
+    fps: Number | None
+    age_s: Number | None
+    calibration: Literal['valid', 'invalid', 'missing']
+    calibration_version: Short | None
+    model_version: Annotated[str, Field(max_length=128)] | None
+
+
+class OccupancyView(Model):
+    mode: Literal['telemetry', 'visual', 'combined']
+    clock: Literal['sim', 'wall']
+    zones: tuple[ZoneOccupancy, ...] = Field(max_length=256)
+    objects: tuple[ObservedObject, ...] = Field(max_length=64)
+    unknown_zones: int = Field(ge=0)
+    sources: tuple[PerceptionSourceView, ...] = Field(max_length=32)
+    perception: Availability
+
+
+class RestrictionView(Model):
+    id: Annotated[str, Field(max_length=128)]
+    connection: Annotated[str, Field(max_length=96)]
+    source: Literal['STATIC_MAP', 'SIMULATION_OBSTACLE', 'VISUAL_OCCUPANCY', 'MANUAL_RESTRICTION', 'TEMPORARY_TRAFFIC']
+    reason: Annotated[str, Field(max_length=256)]
+    confidence: Number | None
+    status: Literal['ACTIVE', 'EXPIRED', 'CLEARED']
+    created_wall: Number
+    confirmed_wall: Number
+    expires_wall: Number | None
+    blocking: tuple[Short, ...] = Field(max_length=8)
+    zones: tuple[Short, ...] = Field(max_length=8)
+    path: tuple[Point2, ...] = Field(default=(), max_length=64)
+
+
+class AlertSummary(Model):
+    open: int = Field(ge=0)
+    acknowledged: int = Field(ge=0)
+    critical: int = Field(ge=0)
+    latest: tuple[tuple[Short, Literal['INFO', 'WARNING', 'CRITICAL'], Annotated[str, Field(max_length=160)]], ...] = Field(max_length=5)
+
+
+class Storage(Model):
+    database: Availability
+    object_store: Availability
+    dropped_writes: int = Field(ge=0)
 
 
 class WorldState(Model):
@@ -178,6 +287,11 @@ class WorldState(Model):
     events: tuple[WorldEvent, ...] = Field(max_length=50)
     stations: tuple[StationReservation, ...] = Field(default=(), max_length=64)
     corridors: tuple[CorridorReservation, ...] = Field(default=(), max_length=128)
+    occupancy: OccupancyView | None = None
+    restrictions: tuple[RestrictionView, ...] = Field(default=(), max_length=128)
+    alerts: AlertSummary | None = None
+    storage: Storage | None = None
+    mode: Literal['LIVE', 'SCENARIO'] = 'LIVE'
 
 
 class ObstacleRequest(Model):

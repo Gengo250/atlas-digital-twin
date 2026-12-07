@@ -22,6 +22,12 @@
   <!-- Graph missions (Phase 8.2) import amr_route_planner at runtime when installed (no exec_depend:
        amr_route_planner → amr_navigation → digital_twin_gateway would form a cycle); without it graph
        missions are refused with the reason and direct missions keep working. -->
+  <exec_depend>amr_lite_interfaces</exec_depend>
+  <exec_depend>atlas_scene</exec_depend>
+  <exec_depend>nav2_msgs</exec_depend>
+  <exec_depend>action_msgs</exec_depend>
+  <!-- Operations (Phases 10-12): SQLAlchemy, Alembic, psycopg 3, argon2-cffi, minio, prometheus_client have no
+       complete rosdep keys; they are installed into the workspace venv from requirements.txt (atlas.sh setup). -->
   <exec_depend>python3-fastapi</exec_depend>
   <exec_depend>python3-pydantic</exec_depend>
   <exec_depend>python3-uvicorn</exec_depend>

@@ -167,6 +167,32 @@ Chromium worker, instance-ID pass for ground truth), trains YOLO26n on that synt
 serves live per-robot detections (WebSocket, `sensor_msgs/Image`, `vision_msgs/Detection2DArray`)
 to the twin's onboard view. See [Phase 7](PHASE_7_MULTI_AMR_VISION.md).
 
+## Phases 9–14: perception-driven operation, persistence and operations (MVP)
+
+```text
+ lite engine (amr_lite_sim) ──ROS──► Nav2 ×3 ◄──goals── Gateway (FastAPI, one process, one ROS context)
+        │ world state (sim time)                         │  WorldStore · Traffic/fleet coordinator · MissionRouting
+        ▼                                                │  OccupancyManager (zones, hysteresis, fusion)
+ perception service (:8100) ── observation batches ─────►│  RestrictionRegistry (STATIC_MAP, SIMULATION_OBSTACLE,
+   render worker (headless Chrome, the twin's renderer)  │   VISUAL_OCCUPANCY, MANUAL_RESTRICTION, TEMPORARY_TRAFFIC)
+   YOLO26n (GPU) → ByteTrack → ground projection (σ)     │  Ops runtime: events, alerts, missions, auth/RBAC, audit
+   → coverage per zone                                   │  async write queue ──► PostgreSQL (operational data)
+                                                         │  media ──► S3-compatible object store (evidence frames)
+ browser: twin (index.html) + console (ops.html) ◄─WS/REST┘  /metrics ──► Prometheus ──► Grafana
+ scenario runner: a second, isolated stack (ROS domain 57, Gateway :8010, perception :8110)
+ Mosaico recorder: raw ROS recordings (unchanged, separate from the operational database)
+```
+
+Authority stays where it was: the lite engine owns the simulated world (one authoritative state), Nav2 owns motion
+and local safety, the Gateway owns missions, reservations and restrictions. Perception only adds evidence: a zone
+observed BLOCKED closes graph lanes (virtual obstacles → `MissionRouting.closures`) and triggers a bounded replan;
+FREE never authorizes motion, and absence of observation never clears a restriction (STALE / expiry instead). The
+operational database is written asynchronously (bounded queue, retry buffer, gap events) so storage failures never
+block control. Details: [Phase 9](PHASE_9_PERCEPTION_INTEGRATION.md), [10](PHASE_10_PERSISTENCE_REPLAY_ALERTS.md),
+[11](PHASE_11_APPLICATION_MANAGEMENT.md), [12](PHASE_12_SIMULATION_OBSERVABILITY.md),
+[13](PHASE_13_STABILITY_VALIDATION.md), [14](PHASE_14_DEPLOYMENT.md); status per requirement in
+[MVP_REQUIREMENTS_MATRIX.md](MVP_REQUIREMENTS_MATRIX.md).
+
 ## Official references consulted
 
 - [rclpy Jazzy executor implementation](https://github.com/ros2/rclpy/blob/jazzy/rclpy/rclpy/executors.py)
