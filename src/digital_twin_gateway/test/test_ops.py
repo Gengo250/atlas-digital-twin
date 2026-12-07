@@ -800,3 +800,74 @@ def test_scenario_alerts_are_isolated_from_live_and_from_other_runs(tmp_path):
         assert close_scenario_alerts(db, 'run-2') == 0
     finally:
         db.stop()
+
+
+def test_camera_settings_are_validated_versioned_audited_and_pushed_to_perception(app, monkeypatch):
+    """Phase 15: per-camera perception settings live in the operational database (survive restarts), are changed by
+    ADMIN only with optimistic versioning, recorded in the configuration history and pushed to the perception
+    service. A perception service that is down does not lose the change (it is re-read by its catalogue sync)."""
+    from digital_twin_gateway.ops import api as ops_api
+    calls = []
+
+    def fake_call(request, method, path, body=None, timeout=10):
+        calls.append((method, path, body))
+        if len(calls) > 1:
+            from fastapi import HTTPException
+            raise HTTPException(503, 'perception service unavailable: refused')
+        return {'id': 'fixed:cam_02', 'inference_enabled': body['settings'].get('inference_enabled')}
+    monkeypatch.setattr(ops_api, 'perception_call', fake_call)
+    with TestClient(app) as client:
+        login(client, 'admin')
+        rows = {r['id']: r for r in client.get('/api/v1/config/sources').json()}
+        assert {f'fixed:cam_0{i}' for i in range(1, 9)} | {f'onboard:amr_0{i}' for i in range(1, 4)} <= set(rows)
+        assert rows['onboard:amr_01']['label'] == 'AMR-01 · Câmera embarcada'
+        cam = rows['fixed:cam_02']
+        assert cam['settings'] == {}
+        url = '/api/v1/config/sources/fixed:cam_02/settings'
+        r = client.put(url, json={'version': cam['version'], 'settings': {'inference_enabled': True, 'inference_fps': 2}})
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert body['settings'] == {'inference_enabled': True, 'inference_fps': 2.0} and body['version'] == cam['version']+1
+        assert body['perception']['applied'] and calls[0][1] == '/api/v1/perception/sources/fixed:cam_02/settings'
+        assert calls[0][2] == {'settings': body['settings'], 'version': body['version'], 'active': True}
+        stale = client.put(url, json={'version': cam['version'], 'settings': {'inference_fps': 3}})
+        assert stale.status_code == 409
+        for bad in ({'inference_fps': 0}, {'preview_quality': 'ultra'}, {'image_size': 700}, {'colour': 1}, {'occupancy': 'yes'}):
+            assert client.put(url, json={'version': body['version'], 'settings': bad}).status_code == 422, bad
+        # null resets a key to the profile default; the perception service is down: stored anyway, reported
+        r = client.put(url, json={'version': body['version'], 'settings': {'inference_fps': None}})
+        assert r.status_code == 200 and r.json()['settings'] == {'inference_enabled': True}
+        assert r.json()['perception']['applied'] is False and 'unavailable' in r.json()['perception']['error']
+        history = client.get('/api/v1/config/history/fixed:cam_02').json()
+        assert [h['target_type'] for h in history[:2]] == ['source_settings', 'source_settings']
+        assert history[1]['change']['inference_fps'] == {'from': None, 'to': 2.0}
+        for user in ('operador', 'visualizador'):
+            other = TestClient(app)
+            login(other, user)
+            assert other.put(url, json={'version': r.json()['version'], 'settings': {'inference_enabled': False}}).status_code == 403
+            assert other.get('/api/v1/config/sources').json()                                 # still readable
+
+
+def test_silent_camera_never_frees_its_zones():
+    """Phase 15 (camera failure, source disabled, inference switched off): the source stops sending batches at all.
+    A FREE zone becomes STALE once its observations expire (never declared free on old evidence); a confirmed visual
+    blockage stays BLOCKED (the graph restriction holds) until the unconfirmed-restriction expiry, then expires to
+    STALE with an occupancy_expired event, never to FREE."""
+    cfg = OccupancyConfig()
+    m = OccupancyManager([Z('aisle', 0, -1, 10, 1), Z('free', 20, -1, 30, 1)], cfg)
+    t, seq = 0., 0
+    while t <= cfg.blockage_confirm_s+cfg.clearance_confirm_s+2:
+        b = batch(t, seq, [('pallet', 5, 0)])
+        b['coverage']['free'] = 1.
+        m.ingest(b)
+        m.evaluate(t)
+        t, seq = t+.25, seq+1
+    assert m.status['aisle'].state == 'BLOCKED' and m.status['free'].state == 'FREE'
+    last = t-.25
+    m.evaluate(last+cfg.observation_expiry_s+.5)                      # camera silent
+    assert m.status['free'].state == 'STALE' and m.status['aisle'].state == 'BLOCKED'
+    assert m.virtual_obstacles()
+    m.evaluate(last+cfg.restriction_expiry_s-1)
+    assert m.status['aisle'].state == 'BLOCKED'
+    m.evaluate(last+cfg.restriction_expiry_s+1)
+    assert m.status['aisle'].state == 'STALE' and not m.virtual_obstacles() and m.expired == 1

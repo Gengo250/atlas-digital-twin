@@ -3552,6 +3552,26 @@
     "title": "SourceCreate",
     "type": "object"
    },
+   "SourceSettingsBody": {
+    "additionalProperties": false,
+    "properties": {
+     "settings": {
+      "additionalProperties": true,
+      "title": "Settings",
+      "type": "object"
+     },
+     "version": {
+      "title": "Version",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "version",
+     "settings"
+    ],
+    "title": "SourceSettingsBody",
+    "type": "object"
+   },
    "Spawn": {
     "additionalProperties": false,
     "properties": {
@@ -5856,6 +5876,54 @@
      }
     },
     "summary": "Add Calibration"
+   }
+  },
+  "/api/v1/config/sources/{source_id}/settings": {
+   "put": {
+    "description": "Perception settings of a camera (Phase 15): inference on/off, target rate, occupancy contribution, preview\nquality/rate, inference image size, confidence threshold. Stored (versioned, audited) and pushed to the perception\nservice, which also re-reads the catalogue every few seconds (a missed push is applied there; settings survive\nrestarts of both services). ``perception.applied`` says whether the running service took them now.",
+    "operationId": "put_source_settings_api_v1_config_sources__source_id__settings_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "source_id",
+      "required": true,
+      "schema": {
+       "title": "Source Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SourceSettingsBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Source Settings"
    }
   },
   "/api/v1/dashboard/summary": {

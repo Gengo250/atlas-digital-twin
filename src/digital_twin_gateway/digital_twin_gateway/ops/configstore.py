@@ -72,7 +72,7 @@ def scene_sources(scene, fleet):
     out = [dict(id=f'fixed:{c["id"]}', kind='sim_fixed', label=c.get('label', c['id']), entity_id=c['id'], zone_ids=[],
                 config={'camera_id': c['id'], 'resolution': c.get('resolution')}, created_at=now, updated_at=now)
            for c in scene.get('cameras', ())]
-    out += [dict(id=f'onboard:{r.id}', kind='sim_onboard', label=f'Câmera embarcada {r.id.upper()}', entity_id=r.id, zone_ids=[],
+    out += [dict(id=f'onboard:{r.id}', kind='sim_onboard', label=f'{r.id.upper().replace("_", "-")} · Câmera embarcada', entity_id=r.id, zone_ids=[],
                  config={'robot_id': r.id}, created_at=now, updated_at=now) for r in fleet]
     return out
 
@@ -106,7 +106,8 @@ def _source(row):
     if 'url' in cfg:
         cfg['url'] = redact_url(cfg['url'])
     return {'id': row.id, 'kind': row.kind, 'label': row.label, 'entity_id': row.entity_id, 'zone_ids': row.zone_ids, 'config': cfg,
-            'active': row.active, 'version': row.version, 'created_at': row.created_at, 'updated_at': row.updated_at}
+            'settings': dict(row.settings or {}), 'active': row.active, 'version': row.version, 'created_at': row.created_at,
+            'updated_at': row.updated_at}
 
 
 def redact_url(url):
@@ -220,6 +221,33 @@ class ConfigStore:
                                             change=json.loads(json.dumps(redacted, default=str))))
             return _source(row)
 
+    def update_source_settings(self, source_id, settings, version, actor):
+        """Perception settings of a source (Phase 15): validated, versioned, recorded in config_changes. ``settings``
+        is a patch: keys set to null go back to the profile default. Geometry is refused like everywhere here."""
+        patch = validate_source_settings(settings)
+        with self.db.transaction() as session:
+            row = session.get(schema.CameraSource, source_id, with_for_update=True)
+            if row is None:
+                raise ConfigError('source not found', 404)
+            if row.version != version:
+                raise ConfigError(f'version conflict: current version is {row.version}', 409)
+            before = dict(row.settings or {})
+            after = dict(before)
+            for k, v in patch.items():
+                if v is None and k not in NULLABLE_SETTINGS:
+                    after.pop(k, None)
+                else:
+                    after[k] = v
+            if after == before:
+                return _source(row)
+            row.settings = after
+            row.version += 1
+            row.updated_at = utcnow()
+            session.add(schema.ConfigChange(target_type='source_settings', target_id=source_id, version=row.version, actor=actor, at=row.updated_at,
+                                            change={k: {'from': before.get(k), 'to': after.get(k)} for k in sorted(set(before) | set(after))
+                                                    if before.get(k) != after.get(k)}))
+            return _source(row)
+
     def history(self, target_id, limit=50):
         with self.db.read() as session:
             rows = session.scalars(select(schema.ConfigChange).where(schema.ConfigChange.target_id == target_id)
@@ -280,3 +308,46 @@ def validate_source_config(kind, cfg):
     for k in ('fps', 'width', 'height'):
         if k in cfg and not (isinstance(cfg[k], (int, float)) and 0 < cfg[k] <= 8192):
             raise ConfigError(f'invalid {k}')
+
+
+# Perception settings of a source (same rules as vision/atlas_vision/camera_control.py: the perception service
+# validates again before applying them).
+SETTINGS_BOOL = ('inference_enabled', 'occupancy')
+SETTINGS_RATE = ('inference_fps', 'preview_fps')
+QUALITIES = ('auto', 'low', 'medium', 'high')
+IMAGE_SIZES = (480, 640, 800, 960, 1280)
+NULLABLE_SETTINGS = ('image_size', 'confidence_threshold')
+SETTINGS_KEYS = SETTINGS_BOOL+SETTINGS_RATE+('preview_quality',)+NULLABLE_SETTINGS
+
+
+def validate_source_settings(settings):
+    if not isinstance(settings, dict) or not settings:
+        raise ConfigError('settings must be a non-empty object')
+    unknown = set(settings)-set(SETTINGS_KEYS)
+    if unknown:
+        raise ConfigError(f'unknown settings: {", ".join(sorted(unknown))}')
+    out = {}
+    for k, v in settings.items():
+        if v is None:
+            out[k] = None
+        elif k in SETTINGS_BOOL:
+            if not isinstance(v, bool):
+                raise ConfigError(f'{k} must be true or false')
+            out[k] = v
+        elif k in SETTINGS_RATE:
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not (.2 <= v <= 15):
+                raise ConfigError(f'{k} must be between 0.2 and 15')
+            out[k] = float(v)
+        elif k == 'preview_quality':
+            if v not in QUALITIES:
+                raise ConfigError(f'preview_quality must be one of {", ".join(QUALITIES)}')
+            out[k] = v
+        elif k == 'image_size':
+            if v not in IMAGE_SIZES:
+                raise ConfigError(f'image_size must be one of {", ".join(map(str, IMAGE_SIZES))}')
+            out[k] = v
+        elif k == 'confidence_threshold':
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not (.05 <= v <= .95):
+                raise ConfigError('confidence_threshold must be between 0.05 and 0.95')
+            out[k] = float(v)
+    return out

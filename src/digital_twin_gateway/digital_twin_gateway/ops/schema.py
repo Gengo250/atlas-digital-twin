@@ -322,6 +322,9 @@ class CameraSource(Base):
     entity_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     zone_ids: Mapped[list] = mapped_column(JSONType, default=list)
     config: Mapped[dict] = mapped_column(JSONType, default=dict)
+    # Perception settings of the source (Phase 15, migration 0002): inference, rates, preview, occupancy. Empty =
+    # the perception service's profile defaults. Not geometry: the scene stays authoritative for placement.
+    settings: Mapped[dict] = mapped_column(JSONType, default=dict, server_default=text("'{}'"))
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     version: Mapped[int] = mapped_column(Integer, default=1)
     created_at: Mapped[datetime] = ts()

@@ -13,6 +13,7 @@ import math
 from typing import Annotated, Any, Literal
 import urllib.error
 import urllib.request
+from urllib.parse import quote
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
@@ -591,6 +592,30 @@ def patch_source(source_id: str, body: EntityPatch, request: Request, principal:
     out = config_call(config_store(request).update_source, source_id, body.changes, body.version, principal.username)
     audit(request, principal, 'source_update', 'source', source_id, detail={'fields': sorted(body.changes)})
     return out
+
+
+class SourceSettingsBody(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    version: int
+    settings: dict[str, Any]
+
+
+@router.put('/config/sources/{source_id}/settings')
+def put_source_settings(source_id: str, body: SourceSettingsBody, request: Request, principal: Principal = Depends(require('perception.config'))):
+    """Perception settings of a camera (Phase 15): inference on/off, target rate, occupancy contribution, preview
+    quality/rate, inference image size, confidence threshold. Stored (versioned, audited) and pushed to the perception
+    service, which also re-reads the catalogue every few seconds (a missed push is applied there; settings survive
+    restarts of both services). ``perception.applied`` says whether the running service took them now."""
+    out = config_call(config_store(request).update_source_settings, source_id, body.settings, body.version, principal.username)
+    audit(request, principal, 'source_settings', 'source', source_id, detail={'settings': body.settings, 'version': out['version']})
+    applied, error, state = False, None, None
+    try:
+        state = perception_call(request, 'POST', f'/api/v1/perception/sources/{quote(source_id, safe=":")}/settings',
+                                {'settings': out['settings'], 'version': out['version'], 'active': out['active']}, timeout=3)
+        applied = True
+    except HTTPException as exc:
+        error = str(exc.detail)[:300]
+    return {**out, 'perception': {'applied': applied, 'error': error, 'source': state}}
 
 
 @router.get('/config/sources/{source_id}/calibrations')
