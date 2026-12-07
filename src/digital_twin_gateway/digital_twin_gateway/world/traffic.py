@@ -292,6 +292,7 @@ class Traffic:
         of a graph mission (world points, densified). Corridor claims follow the operational route
         first (what the robot was authorized to drive), the Nav2 plan otherwise. Returns (actions, waiting):
         actions: ('dispatch', robot) | ('hold', robot, Waiting) | ('resume', robot) | ('block', robot, Waiting)
+        | ('waiting', robot, Waiting): a held robot now waits for something else (mission state update only)
         waiting: robot → Waiting for every mission queued for a station."""
         amrs = {e.id: e for e in entities if e.type == 'amr'}
         forklifts = {e.id: e for e in entities if e.type == 'forklift' and e.id in self.vehicles}
@@ -333,6 +334,7 @@ class Traffic:
             if not (driving(r) or (r in self.holds and self.holds[r].kind == 'corridor')):
                 del self.claims[c]
         candidates = [r for r in amrs if (driving(r) and r not in dispatched) or (r in self.holds and self.holds[r].kind == 'corridor')]
+        going = set(dispatched)
         for robot in sorted(candidates, key=prio):
             e, plan = amrs[robot], plans.get(robot)
             held = self.holds.get(robot)
@@ -349,24 +351,34 @@ class Traffic:
                     if sim-held.since >= self.min_hold:
                         self.holds.pop(robot)
                         actions.append(('resume', robot))
+                        going.add(robot)
                 continue
-            # Inside robots with an open mission (driving, or held there) will drive through it.
-            blockers = sorted(o for o in amrs if o != robot and target in inside[o] and (driving(o) or o in self.holds))
+            # Inside robots with an open mission (driving, held there, or sent on in this very round: their status
+            # changes only when the actions are applied) will drive through it.
+            blockers = sorted(o for o in amrs if o != robot and target in inside[o] and (driving(o) or o in self.holds or o in going))
             claimant = self.claims.get(target)
             if claimant not in (None, robot) and claimant not in blockers:
                 blockers.append(claimant)
-            # Two robots each held for the other's corridor: the higher-priority one goes.
-            blockers = [o for o in blockers if not (o in self.holds and self.holds[o].blocker == robot and prio(robot) < prio(o))]
+            # Robots held in a cycle (each waiting for the next, back to this robot: two robots each held for the
+            # other's corridor, or three on a cross aisle between two junctions): the oldest mission goes.
+            blockers = [o for o in blockers if not ((cycle := self._hold_cycle(o, robot)) and all(prio(robot) < prio(x) for x in cycle))]
             if blockers:
                 if not held:
                     info = Waiting('corridor', target, blockers[0])
                     self.holds[robot] = Hold('corridor', target, blockers[0], sim)
                     actions.append(('hold', robot, info))
+                elif (held.on, held.blocker) != (target, blockers[0]):
+                    # Keep the hold current (same start time): the mutual-hold rule above compares the robot each
+                    # hold waits for, and a blocker recorded when the hold began (a robot that has since passed)
+                    # hid a two-robot cycle at adjacent junctions for ever (Phase 15, start order F).
+                    held.on, held.blocker = target, blockers[0]
+                    actions.append(('waiting', robot, Waiting('corridor', target, blockers[0])))
                 continue
             self.claims[target] = robot
             if held and sim-held.since >= self.min_hold:
                 self.holds.pop(robot)
                 actions.append(('resume', robot))
+                going.add(robot)
 
         # 3. Robot-to-robot yields: release when the robot yielded to has passed or stopped driving.
         #    Yields to a forklift: release once it has moved clear_gap away; block if it cannot get away.
@@ -465,6 +477,20 @@ class Traffic:
                 actions += self._block((robot,), sim, amrs, blocker)
                 acted.add(robot)
         return actions, waiting
+
+    def _hold_cycle(self, start, robot):
+        """Held robots on the chain from ``start`` (each waits for the blocker of its hold) when the chain comes back
+        to ``robot``; empty when it ends at a robot that is not held, or loops without ``robot``."""
+        chain, r = [], start
+        for _ in range(len(self.holds)+1):
+            h = self.holds.get(r)
+            if h is None or h.blocker is None or r in chain:
+                return []
+            chain.append(r)
+            if h.blocker == robot:
+                return chain
+            r = h.blocker
+        return []
 
     def _blocker(self, e, amrs, forklifts=None):
         """Nearest AMR or forklift within ``conflict_gap`` of the robot's footprint (or in contact)."""

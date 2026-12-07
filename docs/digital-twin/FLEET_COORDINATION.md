@@ -197,6 +197,16 @@ amr_lite_sim + amr_navigation 65, frontend 30; schema and type drift checks clea
 * Nav2 stack bring-up with three robots occasionally fails under CPU load (an `initial_pose` or
   AMCL activation timeout); unrelated to this change (seen in 2 of 8 launches here).
 
+* Phase 15 fix (start order F, 2026-12-07): a corridor/junction hold kept the blocker recorded when it began. A
+  robot held behind one that later passed, then faced by a third robot holding the adjacent junction, formed a
+  two-robot cycle the mutual-hold rule could not see (both `waiting` for 10 min at the spine/north cross aisle
+  junctions). Holds now follow their current blocker (mission `blocking_robot` updated), and a robot released or
+  dispatched in a round still counts as occupying its junction in that round. The Phase 15 browser test J then
+  produced a three-robot cycle on the same cross aisle (amr_01 → amr_03 → amr_02 → amr_01); the mutual-hold rule
+  is now a cycle rule: when the chain of holds from a blocker leads back to the robot, the oldest mission of the
+  cycle goes. Regression tests: `test_mutual_hold_at_adjacent_junctions_is_resolved_with_a_current_blocker`,
+  `test_three_robot_hold_cycle_on_the_cross_aisle_lets_the_oldest_mission_go`.
+
 ## 7. Commands
 
 ```bash

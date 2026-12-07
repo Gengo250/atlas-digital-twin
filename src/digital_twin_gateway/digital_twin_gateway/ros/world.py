@@ -515,6 +515,10 @@ class Commands:
                     await self._send(m, 'initial' if kind == 'dispatch' else 'resume')
                 elif kind == 'hold' and m.status in DRIVING:
                     await self._stop(m, 'hold', status='waiting', **waiting_fields(action[2]))
+                elif kind == 'waiting' and m.status == 'waiting':
+                    fields = waiting_fields(action[2])
+                    if any(getattr(m, k) != v for k, v in fields.items()):
+                        self.store.update_mission(self._mission(m, **fields))
                 elif kind == 'block' and m.status in DRIVING+('waiting',):
                     await self._stop(m, 'block', status='blocked', detail=f'persistent conflict with {action[2].on}',
                                      **waiting_fields(action[2]))

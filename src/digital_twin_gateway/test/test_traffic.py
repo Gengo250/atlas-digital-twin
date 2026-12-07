@@ -5,7 +5,7 @@ Pure, deterministic decision logic: poses, missions, plans and simulation time a
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from digital_twin_gateway.world.models import Mission
-from digital_twin_gateway.world.traffic import Corridor, Traffic, footprint_gap
+from digital_twin_gateway.world.traffic import Corridor, Hold, Traffic, footprint_gap
 
 T0 = datetime(2026, 11, 15, tzinfo=timezone.utc)
 STATIONS = {'charger_01': (63.4, 27., 0.), 'dock_03': (-24., -49.5, -1.57), 'pick_north_e1': (39., 36., 1.57)}
@@ -387,3 +387,62 @@ def test_side_by_side_robots_are_serialized_at_the_junction():
     world = [amr('amr_01', -6., 22.5, 3.14), amr('amr_02', -2.5, 14.3, 1.5)]
     actions, _ = t.step(9., world, missions, {}, routes={'amr_01': [(-6. - k, 22.5) for k in range(10)], 'amr_02': route(-2.5)})
     assert actions == [('resume', 'amr_02')] and t.claims.get('junction:spine_west/north_cross_aisle') == 'amr_02'
+
+
+def test_mutual_hold_at_adjacent_junctions_is_resolved_with_a_current_blocker():
+    """Regression (Phase 15, start order F, 2026-12-07): amr_03 was held before junction spine_west/north_cross_aisle
+    while amr_01 was passing it; amr_01 left, amr_02 (older mission) drove into that junction and was held before
+    junction spine_east/north_cross_aisle, where amr_03 stood. amr_03's hold still named amr_01, so the rule "two
+    robots each held for the other's corridor: the higher-priority one goes" never matched and both waited for ten
+    minutes. The hold now follows its current blocker, and the older mission goes."""
+    west = Corridor('spine_west', -3., 1., -15.5, 18.5, 2)
+    east = Corridor('spine_east', 3., 7., -15.5, 18.5, 2)
+    t = Traffic(STATIONS, [west, east, WIDE])
+    jw, je = 'junction:spine_west/north_cross_aisle', 'junction:spine_east/north_cross_aisle'
+    missions = {'amr_01': mission('amr_01', 'a', order=0), 'amr_02': mission('amr_02', 'charger_01', order=1),
+                'amr_03': mission('amr_03', 'pick_south_w2', order=2)}
+    west_bound = [(5. - k*.5, 21.) for k in range(30)]            # amr_03: through je, then jw
+    east_bound = [(-1. + k*.5, 21.5) for k in range(30)]          # amr_02: through jw, then je
+    # amr_01 is in jw; amr_03 (inside je) approaches jw: held, blocker amr_01.
+    world = [amr('amr_01', -1., 22.5, 3.14), amr('amr_02', -1., 10., 1.57), amr('amr_03', 5.5, 21., 3.14)]
+    actions, _ = t.step(1., world, missions, {}, routes={'amr_01': [(-1. - k, 22.5) for k in range(10)], 'amr_03': west_bound})
+    assert ('hold', 'amr_03') in [a[:2] for a in actions] and t.holds['amr_03'].blocker == 'amr_01'
+    missions['amr_03'] = mission('amr_03', 'pick_south_w2', 'waiting', 2)
+    # amr_01 has gone west; amr_02 drove into jw and now approaches je, where amr_03 stands: held for amr_03.
+    missions['amr_01'] = mission('amr_01', 'a', 'succeeded', 0)
+    world = [amr('amr_01', -30., 22.5), amr('amr_02', -1.1, 21.3, 0.), amr('amr_03', 5.5, 21.1, 3.14)]
+    routes = {'amr_02': east_bound, 'amr_03': west_bound}
+    actions, _ = t.step(5., world, missions, {}, routes=routes)
+    assert ('hold', 'amr_02') in [a[:2] for a in actions]
+    assert t.holds['amr_03'].blocker == 'amr_02' and ('waiting', 'amr_03') in [a[:2] for a in actions]
+    missions['amr_02'] = mission('amr_02', 'charger_01', 'waiting', 1)
+    # Next round: the mutual hold is recognised; the older mission (amr_02) claims je and resumes, amr_03 waits.
+    actions, _ = t.step(8., world, missions, {}, routes=routes)
+    assert actions == [('resume', 'amr_02')] and t.claims.get(je) == 'amr_02' and 'amr_03' in t.holds
+
+
+def test_three_robot_hold_cycle_on_the_cross_aisle_lets_the_oldest_mission_go():
+    """Regression (Phase 15 E2E J, 2026-12-07): on the north cross aisle between the two spine junctions, amr_01
+    (oldest mission, eastbound, between the junctions) waited for amr_03 standing in the east junction, amr_03
+    (westbound) waited for amr_02 in the west junction, and amr_02 (eastbound) waited for the east junction amr_01 had
+    claimed: a three-robot cycle. The oldest mission of a hold cycle goes."""
+    west = Corridor('spine_west', -3., 1., -15.5, 18.5, 2)
+    east = Corridor('spine_east', 3., 7., -15.5, 18.5, 2)
+    t = Traffic(STATIONS, [west, east, WIDE])
+    jw, je = 'junction:spine_west/north_cross_aisle', 'junction:spine_east/north_cross_aisle'
+    missions = {'amr_01': mission('amr_01', 'pick_south_e1', 'waiting', 0), 'amr_02': mission('amr_02', 'charger_01', 'waiting', 1),
+                'amr_03': mission('amr_03', 'pick_south_w2', 'waiting', 2)}
+    east_bound = lambda x0: [(x0 + k*.5, 22.5) for k in range(40)]
+    routes = {'amr_01': east_bound(2.), 'amr_02': east_bound(-1.), 'amr_03': [(5. - k*.5, 21.5) for k in range(30)]}
+    world = [amr('amr_01', 2.08, 22.44, .15), amr('amr_02', -1.14, 21.32, 1.54), amr('amr_03', 5.37, 21.64, 1.89)]
+    t.holds = {'amr_01': Hold('corridor', je, 'amr_03', 0.), 'amr_02': Hold('corridor', je, 'amr_01', 0.),
+               'amr_03': Hold('corridor', jw, 'amr_02', 0.)}
+    t.claims = {jw: 'amr_02', je: 'amr_01'}
+    actions, _ = t.step(10., world, missions, {}, routes=routes)
+    assert [a for a in actions if a[0] == 'resume'] == [('resume', 'amr_01')]
+    assert t.claims[je] == 'amr_01' and {'amr_02', 'amr_03'} <= set(t.holds)
+    # without a cycle (amr_03 waits for nobody held) nothing changes: amr_01 keeps waiting for amr_03
+    t2 = Traffic(STATIONS, [west, east, WIDE])
+    t2.holds = {'amr_01': Hold('corridor', je, 'amr_03', 0.), 'amr_03': Hold('corridor', jw, 'amr_09', 0.)}
+    actions, _ = t2.step(10., world, missions, {}, routes={'amr_01': routes['amr_01'], 'amr_03': routes['amr_03']})
+    assert ('resume', 'amr_01') not in actions
