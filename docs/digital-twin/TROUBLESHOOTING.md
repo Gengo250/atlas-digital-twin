@@ -46,7 +46,13 @@ active); it is informational and not part of `ready`.
 |---|---|---|
 | zones `STALE` everywhere | perception service down or silent (alert `inference_unavailable` after 20 s) | `infrastructure/atlas.sh perception`; check the GPU (`nvidia-smi`) |
 | source `offline` + alert `camera_disconnected` | camera stream lost (or injected fault `injected fault: camera disconnected`) | physical: check the stream; development: `POST /api/v1/perception/sources/{id}/restore` |
-| source `disabled` (no alert) | an operator disabled the source | `POST /api/v1/perception/sources/{id}/enable` |
+| source `disabled` (no alert) | an operator deactivated the source in the Gateway catalogue (`active: false`) | reactivate it in Administração → Fontes de vídeo (`PATCH /api/v1/config/sources/{id}` with `active: true`) |
+| fewer than 11 cameras in the console | perception service older than Phase 15, or `--robots` restricting onboard cameras | `infrastructure/atlas.sh cameras` shows `registered` per group; start with `atlas.sh perception` (no `--sources` needed: it only pins the inference set) |
+| onboard camera `Indisponível` | its AMR is not in the world state (fleet still initialising, or the robot was removed) | wait for the fleet (`fleet_ready` in `/api/v1/ready`); the camera becomes available within 3 s of the robot appearing |
+| camera online, inference `pausada` (orçamento de inferência do perfil esgotado) | the profile's inference budget is taken by higher-priority cameras | lower other cameras' FPS, switch some off, or start with `atlas.sh perception full` (measure the load first) |
+| inference button does not change | the change is applied by the perception service; the button waits for its state (`Ativando inferência…`) | if `perception.applied` was false the service was unreachable: it applies the saved settings at its next catalogue sync (3 s) |
+| `gateway_sync: unreachable` in `/api/v1/perception/health` | Gateway down or restarting | cameras stay registered; settings and labels are re-applied once the Gateway answers |
+| CAM-04 / CAM-05 views changed after Phase 15 | the two cameras were re-aimed down their wall aisles (their old view showed only rack faces) | expected; see PHASE_15 §coverage |
 | detections but no occupancy | observations outside every zone (e.g. a person on a pedestrian path), or calibration invalid (alert `calibration_invalid`) | check `/api/v1/history/observations` positions against `/api/v1/occupancy/zones` |
 | visual restriction stays after the obstacle was removed | no source currently observes the zone (camera down, robot camera elsewhere): absence is never assumed | restore coverage; otherwise it expires after `restriction_expiry_s` (120 s) |
 | low FPS / growing latency | CPU inference, or GPU shared with training | `device: cuda:0` in `vision/configs/inference.yaml`; the service runs at `nice 10` below navigation |

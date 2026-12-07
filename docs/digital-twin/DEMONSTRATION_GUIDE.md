@@ -19,7 +19,8 @@ infrastructure/atlas.sh build
 
 ```bash
 infrastructure/atlas.sh start          # lite engine + 3 Nav2 stacks + Gateway
-infrastructure/atlas.sh perception     # cameras: onboard ×3 + fixed cam_06, active model from the registry config
+infrastructure/atlas.sh perception     # all 11 cameras registered; standard profile: inference on CAM-06 + 3 onboard
+infrastructure/atlas.sh cameras        # catalogue check: registered {fixed: 8, onboard: 3}, inference per camera
 infrastructure/atlas.sh web
 curl -s 127.0.0.1:8000/api/v1/ready    # wait for "ready": true and navigation_stack active for every robot
 ```
@@ -65,6 +66,21 @@ the obstacles, an alert is raised, a new mission is refused with the reason; aft
 Replay → choose the session → play the window of the earlier missions (read-only). Simulação → run
 `abc_corridor_blockage` variant C with a seed: it runs in its own ROS domain and Gateway port; the live operation is
 untouched.
+
+## 7b. Camera management (5 min) — Phase 15
+
+1. Câmeras: the catalogue lists CAM-01 … CAM-08 and AMR-01 … AMR-03 with thumbnails, connection and inference state.
+2. Open CAM-02: badge `VÍDEO SEM INFERÊNCIA` (raw video; the standard profile does not run the model on it). As ADMIN,
+   **Ativar inferência**: the button waits for the service, then the badge becomes `INFERÊNCIA` and boxes appear;
+   **Desativar inferência**: raw video again, CAM-06 is unaffected. (Any user: *Detecção sob demanda* instead.)
+3. Grade 2 × 2 with CAM-06, CAM-02, AMR-01 and AMR-02: four independent streams, each footer naming its source.
+4. In the 3D twin: select AMR-02 → Câmera embarcada → Detecção de objetos: that robot's processed frames and boxes;
+   switch to AMR-03 and back: the panel names the robot of every frame. Place a pallet in front of the robot
+   (Simulação → obstáculos, or `POST /api/v1/obstacles`) to see it detected.
+5. 3D twin → **Cobertura das câmeras**: effective vs geometric floor coverage, camera directions and the onboard
+   footprints; *Monitorando agora* shows only the cameras whose observations feed occupancy.
+6. Failure (development): `POST :8100/api/v1/perception/sources/fixed:cam_06/fail` → CAM-06 `Desconectada`, the tile
+   shows `ÚLTIMO QUADRO HÁ n s`, zones it observed turn stale, alert `Câmera desconectada`; `/restore` recovers it.
 
 ## 8. Indicators and observability (2 min)
 

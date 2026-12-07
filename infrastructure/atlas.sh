@@ -11,7 +11,10 @@
 #   infrastructure/atlas.sh cli ARGS...     operational CLI with the .env connection (check, current, register-model ...)
 #   infrastructure/atlas.sh build           colcon build (with .venv) + web bundle
 #   infrastructure/atlas.sh start           lite runtime (engine + 3 Nav2 + Gateway) in the background
-#   infrastructure/atlas.sh perception      perception service (fixed + onboard cameras) in the background
+#   infrastructure/atlas.sh perception [P]  perception service in the background: all 11 cameras registered (8 fixed,
+#                                           3 onboard), inference per profile P = low | standard | full (default
+#                                           ATLAS_PERCEPTION_PROFILE or standard) and the operators' saved settings
+#   infrastructure/atlas.sh cameras         camera catalogue of the running perception service (state per camera)
 #   infrastructure/atlas.sh web             frontend dev server (http://127.0.0.1:5173)
 #   infrastructure/atlas.sh status | health  processes, containers, endpoints
 #   infrastructure/atlas.sh test            unit/integration suites (engine, scene, routing, navigation, recorder, Gateway, vision, web)
@@ -132,7 +135,18 @@ PY
     load_env
     # OpenMP worker threads (libgomp, loaded by PyTorch) busy-wait between operations: with the default one per core
     # the service took 3.5 cores for 4 sources and the engine fell to RTF 0.80; with 2, about 2 cores and RTF 1.0 (F13.4).
-    start_bg perception "set +u; source /opt/ros/jazzy/setup.bash; source '$ROOT/install/setup.bash'; set -u; cd '$ROOT/vision'; export OMP_NUM_THREADS=${ATLAS_PERCEPTION_OMP_THREADS:-2}; exec uv run python scripts/serve_perception.py ${ATLAS_PERCEPTION_ARGS:-}"
+    # Cameras are registered from the catalogue whatever runs (Phase 15): no --sources needed. ATLAS_PERCEPTION_ARGS
+    # stays for development pins (e.g. --sources fixed:cam_06 fixes the inference set; registration is unchanged).
+    profile="${1:-${ATLAS_PERCEPTION_PROFILE:-standard}}"
+    [[ "$profile" =~ ^[a-z_]+$ ]] || die "invalid profile '$profile'"
+    start_bg perception "set +u; source /opt/ros/jazzy/setup.bash; source '$ROOT/install/setup.bash'; set -u; cd '$ROOT/vision'; export OMP_NUM_THREADS=${ATLAS_PERCEPTION_OMP_THREADS:-2}; exec uv run python scripts/serve_perception.py --profile $profile ${ATLAS_PERCEPTION_ARGS:-}"
+    ;;
+  cameras)
+    curl -s --max-time 3 http://127.0.0.1:8100/api/v1/perception/health | python3 -c '
+import json, sys
+h = json.load(sys.stdin)
+print(json.dumps({k: h[k] for k in h if k in ("ready", "profile", "sources", "registered", "gateway_sync", "inference_sources")}, ensure_ascii=False, indent=1))' \
+      || die "perception service not running (atlas.sh perception)"
     ;;
   web) start_bg web "cd '$ROOT/web/digital-twin'; exec npm run dev" ;;
   stop) for n in web perception runtime; do stop_bg "$n"; done ;;
@@ -184,5 +198,5 @@ PY
     (cd "$ROOT/web/digital-twin" && ATLAS_E2E_EVIDENCE_DIR="$dir" npx playwright test test/ops_e2e.browser.ts --reporter=line)
     ;;
   logs) tail -n 100 -f "$RUN/${1:?name}.log" ;;
-  *) sed -n '2,23p' "$0" ;;
+  *) sed -n '2,26p' "$0" ;;
 esac

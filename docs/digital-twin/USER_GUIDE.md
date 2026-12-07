@@ -39,8 +39,28 @@ appear in logs or audit records. A user created with "must change password" is a
   `combined` (all).
 
 ### Câmeras
-Fixed cameras and the three onboard cameras: annotated video with detections and track ids, calibration status,
-coverage, performance (FPS, latency). ADMIN can disable a source (an operator action, not a failure).
+All registered cameras, grouped: **CÂMERAS INDUSTRIAIS** (CAM-01 … CAM-08), **CÂMERAS EMBARCADAS** (AMR-01 … AMR-03)
+and, when configured, **FONTES EXTERNAS**. Each card shows a recent thumbnail, the connection state (Online,
+Conectando, Sem quadros recentes, Desconectada, Erro, Indisponível — an AMR not yet in the simulation —, Fonte
+desativada), the inference state (Inferência em execução / desativada / pausada with the reason / iniciando / com
+falha), the current FPS (only while frames are current) and the freshness of the last frame.
+
+- **Open a camera**: click its card. **+** adds it to the grid. Layouts: Uma câmera, 2 câmeras, Grade 2 × 2, Grade 3 × 3,
+  Seleção livre (the choice is remembered by the browser). Grids use lighter streams (lower resolution and rate);
+  a single camera gets full quality. Each tile has expand (⤢), full screen (⛶) and remove (✕).
+- **What the image is** (badge on each tile): `INFERÊNCIA · n FPS` (processed by YOLO26n, boxes drawn on the frame
+  they were predicted for), `VÍDEO SEM INFERÊNCIA` (raw video, no boxes), `ÚLTIMO QUADRO HÁ n s` (stale: the image
+  is dimmed, its boxes greyed and dashed). The footer of every image names the source, frame, simulation time and model.
+- **Câmera selecionada** panel: connection, video, inference (continuous / on demand / off, target and granted FPS,
+  priority), occupancy contribution, performance, last detection, calibration, coverage zones, ROS topics, and the
+  list of detections of the frame on screen (class, confidence, track, estimated floor position ± uncertainty).
+- **Detecção sob demanda nesta tela** (any user): runs the model on that camera while you watch it, without changing
+  its configuration (it stops when you leave). Not used for blockage monitoring.
+- **Ativar / Desativar inferência** and **Configuração da câmera** (ADMIN): inference FPS, inference resolution,
+  confidence threshold, preview quality and rate, and whether the camera contributes to operational occupancy.
+  Saved in the operational database (versioned, audited) and restored after restarts. Turning inference off keeps
+  the camera registered and its raw video available; zones it alone observed become *stale*, never *free*.
+- Simulated camera images are rendered by the twin from the engine state; they are not real images.
 
 ### Alertas
 Open alerts with severity (Informativo / Atenção / Crítico), entity or zone, evidence (an annotated camera frame stored

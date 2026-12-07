@@ -60,7 +60,7 @@ Model registry (activation → rollback → re-activation through the API, audit
 | Unsafe contact introduced by perception | none | 0 contacts in A (×2), B, C, F | sim | met |
 | Alternative route when available | generated | C: `spine_east`, 5.9 m from the blockage | — | met |
 | Explicit blocking without route | explicit | D: `blocked` + reason + alert | — | met |
-| Blockage events detected | ≥ 90 % | **79 %** (strict 77 %), precision 1.0, F1 0.88, 0 false operational alerts (24 events) | sim | **not met** |
+| Blockage events detected | ≥ 90 % | Phase 13: **79 %** (strict 77 %), precision 1.0, F1 0.88, 0 false alerts. Phase 15 (cameras re-aimed): **92 %** (strict 91 %), precision 1.0, 0 false alerts on the same 24 events; **100 %** on an independent set, precision 0.92, 2 false alerts (`PHASE_15_CAMERA_MANAGEMENT_AND_AMR_VISION_FIX.md` §10) | sim | met (Phase 15) |
 | Replanning (restriction → new Nav2 goal) | ≤ 2 s | C 0.11 s; scenarios 0.087 s (open hall), 0.06–0.42 s (rack aisle, 3 runs) | wall | met |
 | Observation → frontend | p95 ≤ 2 s | 0.11 s (one camera), 0.15 s (idle fleet, 4 sources), 0.49 s (3 moving AMRs) | wall, one host | met |
 | One 720p camera at 5 processed FPS | 5 FPS | 4.99 FPS, capture→published p95 120 ms | wall | met |
