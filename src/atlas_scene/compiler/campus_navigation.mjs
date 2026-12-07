@@ -82,15 +82,21 @@ export const navigation = {
     ['cam_01', 'CAM-01 · Armazenagem N-O', [-70.29, 51, 9], [-45, 36]],
     ['cam_02', 'CAM-02 · Armazenagem N-L', [36, 53.4, 9], [36, 33]],
     ['cam_03', 'CAM-03 · Produção', [-1, 53.4, 9], [-1, 33]],
-    ['cam_04', 'CAM-04 · Armazenagem S-O', [-72.4, 0, 9], [-45, 2]],
-    ['cam_05', 'CAM-05 · Armazenagem S-L', [72.4, 0, 9], [42, 2]],
-    ['cam_06', 'CAM-06 · Hall central', [2, 22.5, 10], [2, 0]],
-    ['cam_07', 'CAM-07 · Expedição O', [-40, -53.4, 8], [-35, -38]],
+    // Phase 15: CAM-04 and CAM-05 looked across the north-south rack rows (7.3 m racks between them and every
+    // aisle floor): CAM-04 saw no floor at all, CAM-05 a 1 m strip. Re-aimed down their wall aisles towards the
+    // south (same mounts): west/east wall aisles and the south cross aisle's east end become observable.
+    ['cam_04', 'CAM-04 · Armazenagem S-O', [-72.4, 0, 9], [-65.15, -9.44], 0.65],
+    ['cam_05', 'CAM-05 · Armazenagem S-L', [72.4, 0, 9], [65.15, -9.44], 0.65],
+    // Phase 15: CAM-06 and CAM-07 tilted down (explicit pitch, same yaw) so the corridor stretch below them is in
+    // view: their old near-field blind spots (8.4 m and 6.2 m from the mount) hid annotated blockages. The upper ray
+    // still reaches beyond the 35 m effective range, so no far-field coverage is lost (vision/scripts/coverage_report.py).
+    ['cam_06', 'CAM-06 · Hall central', [2, 22.5, 10], [2, 0], 0.60],
+    ['cam_07', 'CAM-07 · Expedição O', [-40, -53.4, 8], [-35, -38], 0.56],
     ['cam_08', 'CAM-08 · Expedição L', [40, -53.4, 8], [35, -38]],
-  ].map(([id, label, mount, target]) => {
+  ].map(([id, label, mount, target, pitch]) => {
     const dx = target[0]-mount[0], dy = target[1]-mount[1];
     return { id, label, position: mount, yaw: Math.round(Math.atan2(dy, dx)*1e4)/1e4,
-      pitch: Math.round(Math.atan2(mount[2], Math.hypot(dx, dy))*1e4)/1e4,
+      pitch: pitch ?? Math.round(Math.atan2(mount[2], Math.hypot(dx, dy))*1e4)/1e4,
       horizontal_fov: 1.48, vertical_fov: 0.9, near: 0.5, range: 45, resolution: [1920, 1080],
       future_topic: `/cameras/${id}/image_raw` };
   }),

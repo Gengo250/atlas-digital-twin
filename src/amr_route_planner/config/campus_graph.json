@@ -5953,7 +5953,7 @@
   }
  ],
  "frame_id": "world",
- "graph_version": "67e6a81c836f187c",
+ "graph_version": "238708233cbf03d6",
  "map": {
   "version": "82653d4b56b55f2cb7a745525c375493b787a595bc15787e76a0844cf2dd6ac8",
   "yaml": "campus.yaml"
@@ -8584,7 +8584,7 @@
   "map_version": "82653d4b56b55f2cb7a745525c375493b787a595bc15787e76a0844cf2dd6ac8",
   "narrow_penalty": 1.5,
   "registration_id": "89768ddd2c7518fe",
-  "scene_sha256": "2429fd944ac55769c24ac2662b3ac8912e2f076bbd999c2dd6255a671c747e12"
+  "scene_sha256": "9b360e13a6b66a8ed862696de9474a95a5020d16a10ef48dfbc4713b328fbe7e"
  },
  "stations": [
   {
