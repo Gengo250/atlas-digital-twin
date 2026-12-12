@@ -34,3 +34,6 @@ recordings/
 # ATLAS operational stack: rendered credentials and runtime state (never committed)
 infrastructure/operations/.runtime/
 .dev-credentials.json
+
+# Validation evidence (screenshots, videos, logs) stays local
+evidence/

@@ -5,6 +5,9 @@ stack per robot. A FastAPI Gateway coordinates missions, fleet traffic and graph
 occupancy, persistence, alerts and operations. Two browser applications connect to it: the 3D twin and the
 operations console. Perception uses YOLO26n on rendered fixed and onboard cameras.
 
+The beginner ROS 2 practice packages (`my_cpp_pkg`, `my_py_pkg`) that used to share this history now live in
+[Gengo250/ROS2-REPO](https://github.com/Gengo250/ROS2-REPO).
+
 ## Quick start (one Linux workstation)
 
 ```bash
@@ -36,7 +39,7 @@ generated into `.env` (git-ignored) and never committed.
 | `shared/schemas` | JSON Schemas and the OpenAPI document |
 | `infrastructure/` | task runner `atlas.sh`, Compose project (PostgreSQL, object storage, Prometheus, Grafana) |
 | `docs/digital-twin` | architecture, protocol, phase documents, guides |
-| `evidence/` | acceptance, performance, perception and observability evidence |
+| `evidence/` | acceptance, performance, perception and observability evidence (local only, git-ignored) |
 
 ## Documentation
 
