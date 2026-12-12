@@ -42,8 +42,16 @@ load_env() {
   export TWIN_OBJECT_STORE_ACCESS_KEY="${TWIN_OBJECT_STORE_ACCESS_KEY:-$ATLAS_S3_ACCESS_KEY}"
   export TWIN_OBJECT_STORE_SECRET_KEY="${TWIN_OBJECT_STORE_SECRET_KEY:-$ATLAS_S3_SECRET_KEY}"
 }
+# ROS + .venv environment. install/ is sourced only when it exists: `build` runs it on a fresh clone, before any
+# colcon build. Commands that import the workspace packages call need_build first.
 ros_env() {
-  set +u; source /opt/ros/jazzy/setup.bash; source "$ROOT/install/setup.bash"; source "$ROOT/.venv/bin/activate"; set -u
+  [[ -f "$ROOT/.venv/bin/activate" ]] || die "missing $ROOT/.venv: run 'infrastructure/atlas.sh setup' first"
+  set +u; source /opt/ros/jazzy/setup.bash
+  if [[ -f "$ROOT/install/setup.bash" ]]; then source "$ROOT/install/setup.bash"; fi
+  source "$ROOT/.venv/bin/activate"; set -u
+}
+need_build() {
+  [[ -f "$ROOT/install/setup.bash" ]] || die "workspace not built: run 'infrastructure/atlas.sh build' first"
 }
 compose() { docker compose --project-directory "$OPS" -f "$OPS/compose.yaml" --env-file "$ENV_FILE" "$@"; }
 start_bg() {   # name, command... : own session (process group) so stop kills only what we started
@@ -112,27 +120,27 @@ PY
     ;;
   infra-down) load_env; compose stop; (cd "$ROOT/infrastructure/mosaico" && docker compose stop) || true ;;
   migrate)
-    load_env; ros_env
+    need_build; load_env; ros_env
     python -m digital_twin_gateway.ops.cli migrate
     ;;
   create-admin)
-    load_env; ros_env
+    need_build; load_env; ros_env
     [[ $# -ge 1 ]] || die "usage: atlas.sh create-admin USERNAME"
     python -m digital_twin_gateway.ops.cli create-user "$1" --role ADMIN
     ;;
-  seed-dev) load_env; ros_env; python -m digital_twin_gateway.ops.cli seed-dev ;;
-  cli) load_env; ros_env; python -m digital_twin_gateway.ops.cli "$@" ;;
+  seed-dev) need_build; load_env; ros_env; python -m digital_twin_gateway.ops.cli seed-dev ;;
+  cli) need_build; load_env; ros_env; python -m digital_twin_gateway.ops.cli "$@" ;;
   build)
     ros_env
     (cd "$ROOT" && python -m colcon build --symlink-install)
     (cd "$ROOT/web/digital-twin" && npm run build)
     ;;
   start)
-    load_env
+    need_build; load_env
     start_bg runtime "set +u; source /opt/ros/jazzy/setup.bash; source '$ROOT/install/setup.bash'; source '$ROOT/.venv/bin/activate'; set -u; exec ros2 launch amr_lite_sim lite_navigation.launch.py ${ATLAS_LAUNCH_ARGS:-}"
     ;;
   perception)
-    load_env
+    need_build; load_env
     # OpenMP worker threads (libgomp, loaded by PyTorch) busy-wait between operations: with the default one per core
     # the service took 3.5 cores for 4 sources and the engine fell to RTF 0.80; with 2, about 2 cores and RTF 1.0 (F13.4).
     # Cameras are registered from the catalogue whatever runs (Phase 15): no --sources needed. ATLAS_PERCEPTION_ARGS
@@ -178,7 +186,7 @@ print(json.dumps({k: h[k] for k in h if k in ("ready", "profile", "sources", "re
     echo "restored $1"
     ;;
   test)
-    ros_env
+    need_build; ros_env
     # Own ROS domain: test nodes (command guards, Gateway runtimes) must neither appear in the live graph nor see
     # the live one (a lingering test /cmd_vel publisher failed test_ros_runtime, F14.1).
     export ROS_DOMAIN_ID="${ATLAS_TEST_ROS_DOMAIN_ID:-89}"

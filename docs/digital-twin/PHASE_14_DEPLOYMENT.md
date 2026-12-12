@@ -16,10 +16,10 @@ perception (CPU works, slower). Validation host: 8 logical CPUs, 15 GiB RAM, NVI
 ```bash
 infrastructure/atlas.sh setup        # .venv (system site-packages for rclpy) + Gateway deps; vision env (uv sync); npm ci
 infrastructure/atlas.sh init         # .env with generated secrets (umask 077) + object-store credentials file
+infrastructure/atlas.sh build        # colcon build --symlink-install + web bundle (before migrate: the CLI needs it)
 infrastructure/atlas.sh infra-up     # PostgreSQL 16, SeaweedFS S3, Prometheus, Grafana (images pinned by digest)
 infrastructure/atlas.sh migrate      # Alembic migrations of the operational database
 infrastructure/atlas.sh create-admin admin   # or, development only: seed-dev
-infrastructure/atlas.sh build        # colcon build --symlink-install + web bundle
 infrastructure/atlas.sh start        # lite engine + 3 Nav2 stacks + Gateway (own process group)
 infrastructure/atlas.sh perception   # perception service (own process group)
 infrastructure/atlas.sh web          # frontend (vite, 127.0.0.1:5173)

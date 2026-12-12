@@ -12,9 +12,9 @@ The beginner ROS 2 practice packages (`my_cpp_pkg`, `my_py_pkg`) that used to sh
 
 ```bash
 infrastructure/atlas.sh setup && infrastructure/atlas.sh init
+infrastructure/atlas.sh build                       # before migrate: the database CLI runs from the built workspace
 infrastructure/atlas.sh infra-up && infrastructure/atlas.sh migrate
 infrastructure/atlas.sh create-admin admin          # or, development only: seed-dev
-infrastructure/atlas.sh build
 infrastructure/atlas.sh start && infrastructure/atlas.sh perception && infrastructure/atlas.sh web
 # console: http://127.0.0.1:5173/ops.html   ·   3D twin: http://127.0.0.1:5173/
 infrastructure/atlas.sh test                        # all suites

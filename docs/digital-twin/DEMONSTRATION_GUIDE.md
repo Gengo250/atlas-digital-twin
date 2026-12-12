@@ -9,10 +9,10 @@ perception). Every step below was executed during validation; the scripts that a
 ```bash
 infrastructure/atlas.sh setup          # Python venv, vision env, web packages
 infrastructure/atlas.sh init           # .env with generated secrets (never committed)
+infrastructure/atlas.sh build          # before migrate: the database CLI runs from the built workspace
 infrastructure/atlas.sh infra-up       # PostgreSQL, object storage, Prometheus, Grafana (loopback only)
 infrastructure/atlas.sh migrate
 infrastructure/atlas.sh seed-dev       # users admin / operador / visualizador; passwords in .dev-credentials.json (mode 600)
-infrastructure/atlas.sh build
 ```
 
 ## 1. Start (2 min)
