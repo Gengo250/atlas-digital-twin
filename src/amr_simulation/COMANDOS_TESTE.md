@@ -1,6 +1,6 @@
 # Comandos para testar o galpão e o AMR
 
-Execute em Bash, no workspace `~/ros2_ws`, com ROS 2 Jazzy e Gazebo Harmonic.
+Execute em Bash, no workspace `~/atlas-digital-twin`, com ROS 2 Jazzy e Gazebo Harmonic.
 Para apenas ver o resultado, siga as seções 1 e 2. Para repetir todas as
 validações e gerar novas evidências, siga a seção 6.
 
@@ -9,7 +9,7 @@ validações e gerar novas evidências, siga a seção 6.
 Execute uma vez após baixar ou modificar o projeto:
 
 ```bash
-cd ~/ros2_ws
+cd ~/atlas-digital-twin
 source /opt/ros/jazzy/setup.bash
 colcon build
 source install/setup.bash
@@ -21,7 +21,7 @@ Só prossiga se terminar sem erros. Não edite manualmente os SDF gerados.
 Em **cada terminal usado para a inspeção manual**, execute:
 
 ```bash
-cd ~/ros2_ws
+cd ~/atlas-digital-twin
 source /opt/ros/jazzy/setup.bash
 source install/setup.bash
 export ROS_DOMAIN_ID=42
@@ -243,20 +243,20 @@ força e torque não representam velocidade.
 O relatório existente contém decisões técnicas, velocidades antes/depois,
 limitações e a lista de arquivos alterados:
 
-- [Relatório completo](validation/visual_upgrade/REPORT.md)
-- [Resumo dos testes](validation/visual_upgrade/final_summary.json)
-- [Normal](validation/visual_upgrade/normal.png)
-- [Travessia](validation/visual_upgrade/person_crossing.png)
-- [Obstáculo parcial](validation/visual_upgrade/obstacle_in_aisle.png)
-- [Bloqueio total](validation/visual_upgrade/corridor_blocked.png)
-- Movimento humano: [t0](validation/visual_upgrade/human_motion_t0.png),
-  [t1](validation/visual_upgrade/human_motion_t1.png),
-  [t2](validation/visual_upgrade/human_motion_t2.png)
+- Relatório completo (`validation/visual_upgrade/REPORT.md`, gerado localmente)
+- Resumo dos testes (`validation/visual_upgrade/final_summary.json`, gerado localmente)
+- Normal (`validation/visual_upgrade/normal.png`, gerado localmente)
+- Travessia (`validation/visual_upgrade/person_crossing.png`, gerado localmente)
+- Obstáculo parcial (`validation/visual_upgrade/obstacle_in_aisle.png`, gerado localmente)
+- Bloqueio total (`validation/visual_upgrade/corridor_blocked.png`, gerado localmente)
+- Movimento humano: t0 (`validation/visual_upgrade/human_motion_t0.png`, gerado localmente),
+  t1 (`validation/visual_upgrade/human_motion_t1.png`, gerado localmente),
+  t2 (`validation/visual_upgrade/human_motion_t2.png`, gerado localmente)
 
 Abrir pelo gerenciador de arquivos do desktop:
 
 ```bash
-cd ~/ros2_ws
+cd ~/atlas-digital-twin
 xdg-open src/amr_simulation/validation/visual_upgrade
 ```
 
@@ -281,7 +281,7 @@ No terminal de validação, crie uma pasta nova. Execute os demais blocos desta
 seção **no mesmo terminal**, para manter a variável `WAREHOUSE_RESULTS`.
 
 ```bash
-cd ~/ros2_ws
+cd ~/atlas-digital-twin
 source /opt/ros/jazzy/setup.bash
 source install/setup.bash
 unset GZ_PARTITION
@@ -434,7 +434,7 @@ registrada foi 0,578 antes e 0,530 depois, no cenário normal sem GUI.
 Se abrir outro terminal, recupere a pasta escolhida com seu caminho real:
 
 ```bash
-cd ~/ros2_ws
+cd ~/atlas-digital-twin
 ls -dt src/amr_simulation/validation/manual_*/
 ```
 

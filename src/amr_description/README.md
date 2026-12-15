@@ -2,13 +2,13 @@
 
 Modelo próprio, procedural e modular para **Ubuntu 24.04 / ROS 2 Jazzy / Gazebo Harmonic**.
 Inspiração genérica em AMRs industriais baixos; sem geometria proprietária ou marcas Amazon.
-O workspace real desta máquina é **`~/ros2_ws`**, confirmado durante a implementação.
+O workspace real desta máquina é **`~/atlas-digital-twin`**, confirmado durante a implementação.
 Nenhum arquivo dos pacotes `my_cpp_pkg` e `my_py_pkg` foi modificado; `warehouse_amr/` foi preservado.
 
 ## Reconstruir tudo
 
 ```bash
-cd ~/ros2_ws
+cd ~/atlas-digital-twin
 bash src/amr_description/scripts/build_amr.sh
 ```
 
@@ -105,7 +105,7 @@ detectando uma eventual mudança desse comportamento ao atualizar Gazebo/ros_gz.
 ## Blender e exportação
 
 ```bash
-cd ~/ros2_ws/src/amr_description
+cd ~/atlas-digital-twin/src/amr_description
 blender --background --factory-startup --python-exit-code 1 \
   --python scripts/blender/generate_amr.py
 
@@ -138,7 +138,7 @@ Blender 5.2.2 foi executado; o ramo de compatibilidade 3.x não foi testado nest
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-cd ~/ros2_ws
+cd ~/atlas-digital-twin
 python3 src/amr_description/scripts/amr_parameters.py
 python3 src/amr_description/scripts/validate_urdf.py
 colcon build --symlink-install
@@ -156,7 +156,7 @@ simulação no mesmo domínio: na simulação, os joints são publicados pelo `j
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-source ~/ros2_ws/install/setup.bash
+source ~/atlas-digital-twin/install/setup.bash
 ros2 launch amr_description sim.launch.py
 # Renderer alternativo para a janela (validado também em Xvfb):
 ros2 launch amr_description sim.launch.py gui_renderer:=ogre
@@ -186,7 +186,7 @@ ros2 topic pub /cmd_vel geometry_msgs/msg/TwistStamped \
 
 ros2 control list_controllers
 # Teste completo isolado, inicia e encerra suas próprias instâncias:
-python3 ~/ros2_ws/src/amr_description/scripts/smoke_test.py
+python3 ~/atlas-digital-twin/src/amr_description/scripts/smoke_test.py
 ```
 
 No Jazzy, esse controlador recebe **TwistStamped**, não Twist. Ao integrar Nav2,

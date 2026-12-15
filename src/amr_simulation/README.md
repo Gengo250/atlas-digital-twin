@@ -1,5 +1,7 @@
 # Galpão industrial procedural
 
+> **Legado (Gazebo).** O runtime padrão do twin é o `amr_lite_sim`; este pacote continua no workspace porque o Gateway e o planejador de rotas leem seu layout. As saídas de `validation/` são geradas localmente pelos scripts e não são versionadas.
+
 ROS 2 Jazzy + Gazebo Harmonic (Sim 8), consumindo o AMR de `amr_description`.
 Não configura SLAM, localização, Nav2 ou gerenciamento de frota.
 
@@ -29,7 +31,7 @@ Fuel, Blender ou edição manual. As texturas das placas são geradas localmente
 com Pillow e DejaVu Sans; colisões usam apenas boxes/cilindros.
 
 ```bash
-cd ~/ros2_ws
+cd ~/atlas-digital-twin
 source /opt/ros/jazzy/setup.bash
 bash src/amr_simulation/scripts/build_warehouse.sh
 source install/setup.bash
@@ -42,7 +44,7 @@ cópia temporária e valida os quatro cenários, repetibilidade das pessoas e a 
 Evidências ficam em `validation/`.
 As capturas dos quatro launches reais ficam em `validation/scenario_gui/`.
 O diagnóstico desta rodada está em
-[SCENARIO_DEBUG_REPORT.md](validation/SCENARIO_DEBUG_REPORT.md).
+SCENARIO_DEBUG_REPORT.md (`validation/SCENARIO_DEBUG_REPORT.md`, gerado localmente).
 Para regeneração e verificações estáticas sem iniciar simuladores:
 
 ```bash
@@ -138,7 +140,7 @@ A animação usa poses locais de visuais, atualizadas no servidor e transmitidas
 pelo SceneBroadcaster à GUI; não adiciona joints físicos nem assets externos.
 Ela também chega ao renderer Ogre2 dos sensores. Actors isolados não recebem
 forças de contato no Harmonic; a avaliação das alternativas e as evidências
-estão em [validation/visual_upgrade/REPORT.md](validation/visual_upgrade/REPORT.md).
+estão em validation/visual_upgrade/REPORT.md (`validation/visual_upgrade/REPORT.md`, gerado localmente).
 
 `industrial_assets` define peças de primitivas reutilizáveis; `industrial_objects`
 posiciona carrinhos, cones, lixeiras, caixas e empilhadeira estacionada. Objetos
@@ -155,7 +157,7 @@ O pallet vazio tem 0,15 m, abaixo do feixe LiDAR: suas caixas/cargas e pallets
  elevados nos racks são detectáveis; RGB-D também vê pallets baixos. Isso é uma
 limitação geométrica real de um scanner 2D baixo, não ausência de colisão.
 O telhado é aberto para inspeção; paredes completas, pilares e vigas superiores
-permanecem presentes. Consulte [validation/visual_upgrade/REPORT.md](validation/visual_upgrade/REPORT.md)
+permanecem presentes. Consulte validation/visual_upgrade/REPORT.md (`validation/visual_upgrade/REPORT.md`, gerado localmente)
 para medições, imagens, limitações e resultados atualizados dos testes.
 
 

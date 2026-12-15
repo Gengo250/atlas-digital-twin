@@ -13,6 +13,7 @@ done
 source /opt/ros/jazzy/setup.bash
 python3 "$WAREHOUSE_PACKAGE_DIR/scripts/generate_warehouse.py"
 python3 "$WAREHOUSE_PACKAGE_DIR/scripts/validate_warehouse.py"
+mkdir -p "$WAREHOUSE_PACKAGE_DIR/validation"   # generated output, git-ignored
 cd "$WAREHOUSE_WORKSPACE_DIR"
 colcon build 2>&1 | tee "$WAREHOUSE_PACKAGE_DIR/validation/build.txt"
 source install/setup.bash

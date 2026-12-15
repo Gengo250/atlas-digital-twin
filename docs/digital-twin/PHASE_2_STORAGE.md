@@ -125,7 +125,7 @@ Docker Compose (`infrastructure/mosaico/compose.yaml`), runtime-tested on 2026-1
 - `config.toml` bounds SDK batch buffering and daemon memory (unchanged from Phase 2).
 
 ```bash
-cd ~/ros2_ws/infrastructure/mosaico
+cd ~/atlas-digital-twin/infrastructure/mosaico
 cp .env.example .env && chmod 600 .env     # first time only: set MOSAICO_DB_PASSWORD
 docker compose up -d --wait                # both services healthy
 docker compose ps
@@ -162,7 +162,7 @@ The Recorder uses a separate venv without system-site-packages; sourcing ROS mak
 the Jazzy Python modules available, while the Recorder's dependencies remain local.
 
 ```bash
-cd ~/ros2_ws
+cd ~/atlas-digital-twin
 python3 -m venv --without-pip .venv-recorder
 env -u PYTHONPATH .venv/bin/python -m pip --python .venv-recorder install \
   pip -r src/digital_twin_recorder/requirements.txt pytest==8.4.2
@@ -178,11 +178,11 @@ discovery so ROS launch-testing plugins are not imported into the storage venv.
 
 ```bash
 # Terminal 1: storage (see above), then the lite stack
-cd ~/ros2_ws && source /opt/ros/jazzy/setup.bash && source .venv/bin/activate && source install/setup.bash
+cd ~/atlas-digital-twin && source /opt/ros/jazzy/setup.bash && source .venv/bin/activate && source install/setup.bash
 ros2 launch amr_lite_sim lite_navigation.launch.py
 
 # Terminal 2: the Recorder (same ROS_DOMAIN_ID); Ctrl+C finalizes and verifies
-cd ~/ros2_ws && source /opt/ros/jazzy/setup.bash && source install/setup.bash
+cd ~/atlas-digital-twin && source /opt/ros/jazzy/setup.bash && source install/setup.bash
 .venv-recorder/bin/python -m digital_twin_recorder.ros.recorder_node --profile core --output recordings
 #   --profile extended            plans, AMCL TF, static TF, both LiDARs (2 Hz)
 #   --scan-hz 0 --world-state-hz 0   full sensor and world-state rates
@@ -193,7 +193,7 @@ cd ~/ros2_ws && source /opt/ros/jazzy/setup.bash && source install/setup.bash
 
 Gazebo warehouse (Phase 2 path):
 `ros2 launch digital_twin_recorder digital_twin_recording.launch.py scenario:=normal
-recorder_python:=$HOME/ros2_ws/.venv-recorder/bin/python [recording_profile:=extended]`
+recorder_python:=$HOME/atlas-digital-twin/.venv-recorder/bin/python [recording_profile:=extended]`
 or the node with `--simulation-backend gazebo --scenario normal`.
 
 ## Failure handling
@@ -296,5 +296,5 @@ tested; the Phase 2 harness was not re-run), the TLS/API-key overlay, a Windows 
 
 `src/digital_twin_recorder/scripts/validate_phase2.py` (Gazebo warehouse, native storage, browser
 tests; now passes `--simulation-backend gazebo`). It starts native storage and refuses occupied
-ports, so stop the Compose services first. Results of the original Phase 2 run:
-[PHASE_2_VALIDATION.md](PHASE_2_VALIDATION.md).
+ports, so stop the Compose services first. (The original Phase 2 validation report was removed in the
+December 2026 clean-up; it remains in the Git history.)

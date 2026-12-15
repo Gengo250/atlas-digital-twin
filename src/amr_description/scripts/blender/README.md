@@ -33,7 +33,7 @@ Se um MCP local que execute Python for conectado, envie **o carregamento do arqu
 ```python
 import importlib.util
 from pathlib import Path
-path = Path('/home/gengo/ros2_ws/src/amr_description/scripts/blender/generate_amr.py')
+path = Path('/home/gengo/atlas-digital-twin/src/amr_description/scripts/blender/generate_amr.py')
 spec = importlib.util.spec_from_file_location('amr_generator', path)
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)

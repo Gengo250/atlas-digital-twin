@@ -1,6 +1,6 @@
 # Phase 6 — Lite runtime (Gazebo-free Digital Twin): implementation and validation
 
-Plan: [PHASE_6_LITE_PLAN.md](PHASE_6_LITE_PLAN.md). Diagnostic: [PHASE_6_DIAGNOSTIC.md](PHASE_6_DIAGNOSTIC.md).
+The plan and Gazebo diagnostic that preceded this phase were removed in the December 2026 clean-up (Git history).
 Evidence: `docs/digital-twin/evidence-phase6/` (ignored by Git, like earlier phases).
 Everything below was measured on this machine (i5-10300H, 4 cores / 8 threads, Intel UHD for
 display, GTX 1650 on nouveau). Nothing was committed or pushed.
@@ -158,7 +158,7 @@ Phase 5 turn weight (comment updated).
 | `src/amr_simulation` | `gazebo_validation.launch.py` and `scripts/generate_campus_world.py`. The warehouse worlds, manifest and scenarios are untouched. |
 | `src/digital_twin_gateway` | world-state v1 (`/ws/v1/world`, `GET /api/v1/world`, `GET /api/v1/world/scene`), commands (`POST/DELETE /api/v1/obstacles`, `POST/DELETE /api/v1/missions`), world store, registration, GZip. Twin v1/v2 and route contracts unchanged. |
 | `shared/schemas` | `world-state.v1`, `command-result.v1` (generated from the Pydantic models). |
-| `web/digital-twin` | `index.html` = ATLAS twin (LIVE ROS / DEMO). The Phase 5 page moved unchanged to `diagnostics.html` (its browser tests now open it there). |
+| `web/digital-twin` | `index.html` = ATLAS twin (LIVE ROS / DEMO). The Phase 5 page moved unchanged to `diagnostics.html` (removed in December 2026). |
 
 ```mermaid
 flowchart TB
@@ -192,15 +192,15 @@ flowchart TB
 
 ## Commands
 
-Prepare each terminal: `cd ~/ros2_ws && source /opt/ros/jazzy/setup.bash && source .venv/bin/activate && source install/setup.bash`.
+Prepare each terminal: `cd ~/atlas-digital-twin && source /opt/ros/jazzy/setup.bash && source .venv/bin/activate && source install/setup.bash`.
 Build **with `.venv` active** (its own `colcon`, see [DEVELOPMENT.md](DEVELOPMENT.md)); `/usr/bin/colcon` rewrites the
 console scripts to the system Python, which has no FastAPI/uvicorn, and the Gateway then dies at start
 ("No module named uvicorn"):
 
 ```bash
-cd ~/ros2_ws && source /opt/ros/jazzy/setup.bash && source .venv/bin/activate
+cd ~/atlas-digital-twin && source /opt/ros/jazzy/setup.bash && source .venv/bin/activate
 colcon build --symlink-install --packages-select atlas_scene amr_lite_interfaces amr_lite_sim amr_navigation amr_description amr_simulation digital_twin_gateway
-head -1 install/digital_twin_gateway/lib/digital_twin_gateway/gateway   # expected: #!/home/<user>/ros2_ws/.venv/bin/python
+head -1 install/digital_twin_gateway/lib/digital_twin_gateway/gateway   # expected: #!/home/<user>/atlas-digital-twin/.venv/bin/python
 ```
 
 ```bash
@@ -216,7 +216,7 @@ python3 src/amr_lite_sim/scripts/register_campus_map.py --map /absolute/path/cam
 # After changing the robot model: re-export the onboard camera mount used by the browser (--check verifies)
 python3 src/amr_lite_sim/scripts/export_robot_cameras.py
 # Frontend (Node >= 22: export PATH=$PWD/.tools/node_modules/.bin:$PATH)
-cd web/digital-twin && npm run dev     # http://127.0.0.1:5173 (LIVE ROS), ?mode=demo, /diagnostics.html
+cd web/digital-twin && npm run dev     # http://127.0.0.1:5173 (LIVE ROS), ?mode=demo
 # Missions and obstacles from a terminal (same endpoints as the UI)
 python3 src/amr_lite_sim/scripts/run_missions.py dock_05 charger_01 --output /tmp/missions.json
 curl -X POST localhost:8000/api/v1/obstacles -H 'Content-Type: application/json' -d '{"kind":"pallet","x":2,"y":6}'
@@ -524,7 +524,7 @@ unchanged code paths except the defaulted `sensors`/`bridge_config` launch argum
 - Only `amr_01` is integrated with Nav2 (by design for this phase); the engine and contracts accept more.
 - Missions use direct `NavigateToPose`; the Route Server is evaluated but not yet in the mission loop. *Superseded in
   Phase 8.2*: missions use graph routes by default (PHASE_8_2_GRAPH_MISSIONS.md); the Route Server is still not used.
-- The browser page `/` changed: the Phase 5 diagnostics UI is now at `/diagnostics.html`.
+- The browser page `/` changed: the Phase 5 diagnostics UI moved to `/diagnostics.html` (removed in December 2026).
 - `command_guard` behaviour changed for the front scanner (open space accepted) and receives the
   latched AMCL pose (transient-local); Gazebo mode keeps its defaults otherwise. `initial_pose` now
   repeats its estimate until AMCL answers.

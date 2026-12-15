@@ -373,7 +373,7 @@ Findings:
 ## 5. Commands
 
 ```bash
-cd ~/ros2_ws
+cd ~/atlas-digital-twin
 source /opt/ros/jazzy/setup.bash && source .venv/bin/activate && source install/setup.bash
 export PATH=$PWD/.tools/uv/bin:$PWD/.tools/node_modules/.bin:$PATH
 

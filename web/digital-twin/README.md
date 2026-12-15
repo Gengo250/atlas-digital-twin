@@ -1,24 +1,21 @@
-# Digital Twin web
+# Digital twin web
 
-`/` is the ATLAS twin (Phase 6): **LIVE ROS** renders the backend world-state v1 of the lite engine
-(`ros2 launch amr_lite_sim lite_navigation.launch.py`); `?mode=demo` runs the ATLAS prototype's
-browser-side demo. Rendering uses Three.js with the ATLAS instanced shaders. See
-[Phase 6 runtime](../../docs/digital-twin/PHASE_6_LITE_RUNTIME.md). `/diagnostics.html` is the
-Phase 5 diagnostics page described below, unchanged.
+Vite + TypeScript (Node ≥ 22.12) application with three pages:
 
-Lightweight TypeScript + Vite application using the native browser WebSocket API.
+- `/` (`index.html`, `src/atlas/`): the ATLAS 3D twin. **LIVE ROS** renders the Gateway's world state (validated
+  against `shared/schemas/world-state.v1.schema.json`); `?mode=demo` runs a browser-side demo with no backend.
+  Rendering uses Three.js with the ATLAS instanced shaders.
+- `/ops.html` (`src/ops/`): the operations console, described below.
+- `/camera.html` (`src/camera/`): the render worker the perception service drives in headless Chromium. It loads the
+  production bundle from `dist/`.
 
-Use Node >=22.12, then `npm ci`, `npm run dev` and open http://127.0.0.1:5173.
-See [.env.example](.env.example) for endpoints. The page works with no backend and
-never generates fake telemetry. It shows last known values explicitly after a
-connection loss. Backend payloads are validated against the shared JSON Schemas;
-TypeScript types are generated with `npm run generate:types`.
+`npm ci`, then `npm run dev` (http://127.0.0.1:5173), `npm test` (Vitest), `npm run build` (schema type drift check,
+strict TypeScript, production bundle). Endpoints: [.env.example](.env.example). Browser tests (`test/*.browser.ts`,
+`npm run test:browser`) need the running stack; see [development](../../docs/digital-twin/DEVELOPMENT.md).
 
-`npm test` runs client/protocol tests; `npm run build` checks schema type drift,
-strict TypeScript and production bundling. `npm run test:browser` requires a running
-Vite server. For real Gazebo → browser validation, use the Python harness documented
-in [development](../../docs/digital-twin/DEVELOPMENT.md). It also validates motion,
-multiple clients, network loss/reconnection and shutdown.
+Colours: `src/theme/tokens.css` (CSS custom properties) and `src/theme/palette.ts` (canvas). Graphite neutrals, one
+blue for interaction, status colours only for state. The 3D scene keeps its own colours because the perception model
+was trained on its renders.
 
 ## Operations console (MVP, phases 9–14)
 

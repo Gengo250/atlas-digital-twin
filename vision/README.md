@@ -20,7 +20,7 @@ Classes (`configs/dataset.yaml`, the one mapping used everywhere): `person`, `fo
 ## Environment
 
 ```bash
-cd ~/ros2_ws
+cd atlas-digital-twin                                                # repository root
 export PATH=$PWD/.tools/uv/bin:$PWD/.tools/node_modules/.bin:$PATH   # uv 0.13.8 and Node 22 (project tools, git-ignored)
 cd web/digital-twin && npm run build && cd ../..                     # builds camera.html (the render worker page)
 cd vision && uv sync                                                 # Python 3.12 (system), PyTorch, Ultralytics, OpenCV

@@ -37,3 +37,7 @@ infrastructure/operations/.runtime/
 
 # Validation evidence (screenshots, videos, logs) stays local
 evidence/
+
+# Generated validation output of the Gazebo-era packages
+src/amr_simulation/validation/
+src/amr_description/validation/

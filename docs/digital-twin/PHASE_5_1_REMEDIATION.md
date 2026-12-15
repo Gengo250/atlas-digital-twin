@@ -117,7 +117,7 @@ evidence (`plans/slam_params_tuned_production_candidate.yaml`).
 **Effect on Problem B.** Under zink the front scanner saw only ±45°, not ±90°, and the
 360° scanner was mostly blind. Workers approaching from more than 45° off the heading
 were invisible to Nav2 and to the guard's sensor checks. Sensor-coverage acceptance
-after the fix is in `PHASE_5_1_VALIDATION.md`.
+after the fix was recorded in `PHASE_5_1_VALIDATION.md` (removed in the December 2026 clean-up; see Git history).
 
 The sections that follow were measured **before** this defect was found. They are
 kept as the record of how the investigation got here; their status is updated.
