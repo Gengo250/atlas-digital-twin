@@ -4,9 +4,10 @@ A digital twin of a 146 × 108 m warehouse campus. Three autonomous mobile robot
 the floor. Each AMR is driven by its own Nav2 stack, and eleven cameras watch the campus through a YOLO26n perception
 pipeline. Everything is visible and commandable from a browser: a 3D twin and an operations console.
 
-[![Watch the ATLAS trailer (82 s)](docs/media/trailer-poster.jpg)](docs/media/atlas-trailer.mp4)
+[![ATLAS in motion: 3D twin, fleet, onboard vision, missions and camera wall](docs/media/atlas-preview.avif)](https://cdn.jsdelivr.net/gh/Gengo250/atlas-digital-twin@main/docs/media/atlas-trailer.mp4)
 
-*An 82-second trailer recorded from the running stack. Click the image to open the video.*
+*A 24-second preview, recorded in real time from the running stack. Click it to play the full 79-second trailer
+in the browser, or [download the MP4](docs/media/atlas-trailer.mp4).*
 
 ## What it does
 
