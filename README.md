@@ -137,5 +137,3 @@ trained on renders of that scene, so they stay fixed.
 This is a simulation. Physical integration (real robots, cameras, laboratory data) has not been done. The tooling
 exists and is documented, but that validation is blocked until hardware and data are available.
 
-The beginner ROS 2 practice packages (`my_cpp_pkg`, `my_py_pkg`) that used to share this history now live in
-[Gengo250/ROS2-REPO](https://github.com/Gengo250/ROS2-REPO).
