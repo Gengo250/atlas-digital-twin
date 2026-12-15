@@ -3,13 +3,14 @@
 // source's). Raw frames (inference off) are drawn without boxes; a stale frame is dimmed and labelled with its
 // age and its boxes are marked inactive.
 import { PERCEPTION, wsUrl } from '../api';
+import { alpha, DETECTION_COLOURS, PALETTE } from '../../theme/palette';
 import { LABEL_PT, h, num } from '../ui';
 import {
   CONNECTION_PT, INFERENCE_PT, frameAge, inferenceRan, isStale, letterbox, overlayState, parseFrame,
   type FrameHeader, type InferenceStateName,
 } from '../cameraState';
 
-export const COLOURS: Record<string, string> = { person: '#ff6b6b', forklift: '#ffc14d', amr: '#5bf0d3', pallet: '#e8a35a', box: '#d78cff', cone: '#ff8a3d' };
+export const COLOURS: Record<string, string> = DETECTION_COLOURS;
 
 export interface TileOptions { quality: 'low' | 'medium' | 'high' | 'auto'; fps: number | null; inference: boolean }
 export interface TileHooks {
@@ -147,7 +148,7 @@ export class CameraTile {
     if (this.canvas.width !== w || this.canvas.height !== hgt) { this.canvas.width = w; this.canvas.height = hgt; }
     const g = this.g;
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.fillStyle = '#04080e'; g.fillRect(0, 0, w, hgt);
+    g.fillStyle = PALETTE.ground0; g.fillRect(0, 0, w, hgt);
     if (!f) return;
     const hd = f.header, t = letterbox(w, hgt, hd.width, hd.height);
     g.globalAlpha = v!.stale ? .5 : 1;
@@ -159,7 +160,7 @@ export class CameraTile {
       g.font = `600 ${fontPx}px "DM Sans",system-ui,sans-serif`; g.lineWidth = Math.max(1.5, 2 * ratio * Math.min(1, t.scale * 1.5));
       for (const d of hd.detections) {
         const [x0, y0, x1, y1] = d.bbox_xyxy;
-        const colour = inactive ? '#8a96a6' : COLOURS[d.label] ?? '#fff';
+        const colour = inactive ? PALETTE.muted : COLOURS[d.label] ?? PALETTE.text;
         const x = t.x + x0 * t.scale, y = t.y + y0 * t.scale, bw = (x1 - x0) * t.scale, bh = (y1 - y0) * t.scale;
         g.strokeStyle = colour; g.setLineDash(inactive || d.world === null ? [6 * ratio, 4 * ratio] : []);
         g.strokeRect(x, y, bw, bh); g.setLineDash([]);
@@ -167,21 +168,21 @@ export class CameraTile {
         if (this.showDetails) text += ` ${num(d.confidence * 100, 0)}%${d.track_id ? ` #${d.track_id.split(':').pop()}` : ''}`;
         const tw = g.measureText(text).width + 8, th = fontPx + 4;
         g.fillStyle = colour; g.fillRect(x, Math.max(0, y - th), tw, th);
-        g.fillStyle = '#081018'; g.fillText(text, x + 4, Math.max(th - 4, y - 4));
+        g.fillStyle = PALETTE.ground; g.fillText(text, x + 4, Math.max(th - 4, y - 4));
       }
     }
     // Footer: source, frame, time and what kind of image it is (always visible: evidence screenshots carry it).
     const foot = `${hd.label ?? hd.source_id} · ${hd.robot_id ?? hd.camera_id ?? ''} · quadro ${hd.frame_id} · t=${num(hd.stamp, 2)} s · ${hd.width}×${hd.height} · ${inferenceRan(hd) ? `${hd.model_name} ${hd.model} · ${hd.detections.length} detecções` : 'imagem sem inferência'}`;
     const fh = Math.round(18 * ratio);
     g.font = `500 ${Math.round(11 * ratio)}px "DM Sans",system-ui,sans-serif`;
-    g.fillStyle = 'rgba(4,8,14,.72)'; g.fillRect(t.x, t.y + hd.height * t.scale - fh, Math.min(hd.width * t.scale, g.measureText(foot).width + 12), fh);
-    g.fillStyle = '#c9dee8'; g.fillText(foot, t.x + 6, t.y + hd.height * t.scale - 5 * ratio);
+    g.fillStyle = alpha(PALETTE.ground0, .78); g.fillRect(t.x, t.y + hd.height * t.scale - fh, Math.min(hd.width * t.scale, g.measureText(foot).width + 12), fh);
+    g.fillStyle = PALETTE.text2; g.fillText(foot, t.x + 6, t.y + hd.height * t.scale - 5 * ratio);
     if (v!.stale) {
       const text = `Imagem desatualizada: último quadro há ${num(v!.age, 0)} s${v!.overlay === 'inactive' ? ' · detecções inativas' : ''}`;
       g.font = `700 ${Math.round(12 * ratio)}px "DM Sans",system-ui,sans-serif`;
       const tw = g.measureText(text).width + 16;
-      g.fillStyle = 'rgba(90,67,28,.92)'; g.fillRect(t.x + 8 * ratio, t.y + 8 * ratio, tw, 22 * ratio);
-      g.fillStyle = '#ffe2b8'; g.fillText(text, t.x + 16 * ratio, t.y + 23 * ratio);
+      g.fillStyle = alpha(PALETTE.warnSoft, .94); g.fillRect(t.x + 8 * ratio, t.y + 8 * ratio, tw, 22 * ratio);
+      g.fillStyle = PALETTE.warnText; g.fillText(text, t.x + 16 * ratio, t.y + 23 * ratio);
     }
   }
 

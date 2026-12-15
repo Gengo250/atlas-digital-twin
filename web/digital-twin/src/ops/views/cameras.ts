@@ -275,7 +275,7 @@ export function mountCameras(root: HTMLElement, ctx: Context) {
     if (f.inference && !f.inference.ran) { dets.replaceChildren(h('p', { class: 'muted small' }, 'Vídeo sem inferência: nenhuma detecção é calculada para este quadro.')); return; }
     const head = h('p', { class: 'muted small' }, `Quadro ${f.frame_id} · ${f.model_name} ${f.model} · limiar ${num(f.confidence_threshold, 2)} · ${f.detections.length} detecções${v?.stale ? ' · QUADRO DESATUALIZADO' : ''}`);
     dets.replaceChildren(head, f.detections.length ? h('ul', { class: 'det-items' }, ...f.detections.map(d => h('li', {},
-      h('i', { class: 'dot', style: `background:${COLOURS[d.label] ?? '#fff'}` }),
+      h('i', { class: 'dot', style: `background:${COLOURS[d.label] ?? 'var(--text)'}` }),
       h('b', {}, LABEL_PT[d.label] ?? d.label), ` ${num(d.confidence * 100, 0)}%`,
       d.track_id ? h('span', { class: 'muted small' }, ` · trilha ${d.track_id.split(':').pop()} (${d.track_state === 'confirmed' ? 'confirmada' : d.track_state === 'tentative' ? 'provisória' : d.track_state})`) : null,
       h('div', { class: 'muted small' }, d.world ? `posição estimada (${num(d.world.x, 2)}, ${num(d.world.y, 2)}) m ± ${num(d.world.sigma_m, 2)} m · ${num(d.world.distance_m, 1)} m da câmera`

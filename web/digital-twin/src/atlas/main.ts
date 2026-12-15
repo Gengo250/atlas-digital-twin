@@ -107,14 +107,14 @@ function setView(name: string) {
 }
 function selectZone(z: Zone) {
   clearCameraSelection(); selectedId = null; following = false;
-  $('#selection').innerHTML = `<h3>INSPEÇÃO DE SETOR <span class="small-pill">SELECIONADO</span></h3><div class="selected-title">${z.name}</div><div class="selected-meta">${z.desc}<br><span style="color:#73e9ce">● ${z.status}</span><br>${z.metric}</div>`;
+  $('#selection').innerHTML = `<h3>INSPEÇÃO DE SETOR <span class="small-pill">SELECIONADO</span></h3><div class="selected-title">${z.name}</div><div class="selected-meta">${z.desc}<br><span style="color:#8fbaf0">● ${z.status}</span><br>${z.metric}</div>`;
   camera.focus(z.pos[0], z.pos[1]); toast('Setor selecionado: ' + z.name);
 }
 function selectCamera(id: string) {
   const cam = scene.cameras.find(c => c.id === id)!;
   selectedId = null; selectedCamera = id;
   document.querySelectorAll<HTMLElement>('[data-cctv]').forEach(b => b.classList.toggle('active', b.dataset.cctv === id));
-  $('#selection').innerHTML = `<h3>CÂMERA INDUSTRIAL <span class="small-pill">INSTALADA</span></h3><div class="selected-title">${cam.label}</div><div class="selected-meta">Lente em (${fmt(cam.position[0])}; ${fmt(cam.position[1])}) m · altura ${fmt(cam.position[2])} m<br>Orientação ${fmt(cam.yaw * 180 / Math.PI, 0)}° · inclinação ${fmt(cam.pitch * 180 / Math.PI, 0)}°<br>Abertura ${fmt(cam.horizontal_fov * 180 / Math.PI, 0)}° × ${fmt(cam.vertical_fov * 180 / Math.PI, 0)}° · resolução prevista ${cam.resolution[0]}×${cam.resolution[1]}<br>Tópico futuro <code>${cam.future_topic}</code><br><span style="color:#ffc978">● Sem stream de imagem nem detecção: a visão é uma renderização 3D da posição da lente</span></div><button class="followbtn" id="viewCameraBtn">Visualizar câmera <span class="key">C</span></button>`;
+  $('#selection').innerHTML = `<h3>CÂMERA INDUSTRIAL <span class="small-pill">INSTALADA</span></h3><div class="selected-title">${cam.label}</div><div class="selected-meta">Lente em (${fmt(cam.position[0])}; ${fmt(cam.position[1])}) m · altura ${fmt(cam.position[2])} m<br>Orientação ${fmt(cam.yaw * 180 / Math.PI, 0)}° · inclinação ${fmt(cam.pitch * 180 / Math.PI, 0)}°<br>Abertura ${fmt(cam.horizontal_fov * 180 / Math.PI, 0)}° × ${fmt(cam.vertical_fov * 180 / Math.PI, 0)}° · resolução prevista ${cam.resolution[0]}×${cam.resolution[1]}<br>Tópico futuro <code>${cam.future_topic}</code><br><span style="color:#e0a228">● Sem stream de imagem nem detecção: a visão é uma renderização 3D da posição da lente</span></div><button class="followbtn" id="viewCameraBtn">Visualizar câmera <span class="key">C</span></button>`;
   $('#viewCameraBtn').onclick = () => enterView('industrial', id);
   // Already looking through a camera: switch straight to the chosen one.
   if (view.kind === 'industrial') enterView('industrial', id); else camera.focus(cam.position[0], cam.position[1], 60);
@@ -209,7 +209,7 @@ function entityPanel(e: RenderedEntity) {
   const kind = e.type === 'amr' ? 'ROBÔ MÓVEL · NAV2' : e.type === 'forklift' ? 'EMPILHADEIRA' : 'FUNCIONÁRIO';
   const field = { free: ['#4fe3c1', 'livre'], warning: ['#ffbf45', 'alerta'], protective: ['#ff5145', 'proteção'] }[e.field_state];
   let meta = `${e.type === 'human' ? scene.agents.roles[scene.agents.workers.find(w => w.id === e.id)?.role ?? '']?.name ?? '' : kind}<br>`;
-  meta += `<span style="color:#73e9ce">● ${e.stale ? 'Último estado conhecido' : STATE_LABEL[e.state] ?? e.state}${e.activity ? ' · ' + (scene.agents.acts[e.activity]?.label ?? e.activity) : ''}${e.reason ? ' · ' + reasonText(e.reason) : ''}</span><br>`;
+  meta += `<span style="color:#8fbaf0">● ${e.stale ? 'Último estado conhecido' : STATE_LABEL[e.state] ?? e.state}${e.activity ? ' · ' + (scene.agents.acts[e.activity]?.label ?? e.activity) : ''}${e.reason ? ' · ' + reasonText(e.reason) : ''}</span><br>`;
   meta += `Velocidade ${fmt(Math.abs(e.speed))} m/s · posição (${fmt(e.x)}; ${fmt(e.y)}) m`;
   if (e.type !== 'human') meta += `<br>Campo de proteção <span style="color:${field[0]}">${field[1]}</span> · ${fmt(e.field_length)} m`;
   if (robot) meta += `<br>Interlock: ${robot.interlock ?? 'sem diagnóstico'}${robot.mission ? `<br>Missão ${robot.mission.destination}: ${missionText(robot.mission)}` : ''}`;
@@ -217,7 +217,7 @@ function entityPanel(e: RenderedEntity) {
   $('#selection').innerHTML = `<h3>${kind} <span class="small-pill">${e.stale ? 'DESATUALIZADO' : 'AO VIVO'}</span></h3><div class="selected-title">${e.id}</div><div class="selected-meta">${meta}</div>${controls}`;
 }
 function demoPanel(r: { id: string } & Record<string, unknown>, isWorker: boolean) {
-  const meta = isWorker ? `${(r.R as { name: string }).name}<br><span style="color:#73e9ce">● ${demo!.workerStatus(r)}</span><br>Velocidade ${fmt(r.v as number)} m/s<br>Passos nesta sessão ${Math.floor(r.steps as number)}`
+  const meta = isWorker ? `${(r.R as { name: string }).name}<br><span style="color:#8fbaf0">● ${demo!.workerStatus(r)}</span><br>Velocidade ${fmt(r.v as number)} m/s<br>Passos nesta sessão ${Math.floor(r.steps as number)}`
     : `${(r.S as { name: string }).name}<br><span style="color:${['#4fe3c1', '#ffbf45', '#ff5145'][r.field as number]}">● ${demo!.vehStatus(r)}</span><br>Velocidade ${fmt(r.v as number)} de ${fmt(r.speed as number)} m/s<br>Campo de proteção ${fmt(r.prot as number)} m<br>Percorrido ${Math.round(r.odo as number)} m`;
   const controls = !isWorker && r.kind === 'amr' ? viewModes(r.id) : `<button class="followbtn" id="followBtn">${following ? 'Parar de acompanhar' : 'Acompanhar com a câmera'}</button>`;
   $('#selection').innerHTML = `<h3>${isWorker ? 'FUNCIONÁRIO' : 'VEÍCULO'} <span class="small-pill">DEMO</span></h3><div class="selected-title">${r.id}</div><div class="selected-meta">${meta}</div>${controls}`;
@@ -582,7 +582,7 @@ function render(now: number) {
   resize();
   camera.follow = followTarget;
   camera.update(dt);
-  const sky = night ? [.034, .065, .108] : [.075, .129, .185];
+  const sky = night ? [.045, .048, .052] : [.098, .104, .112]; // graphite (twin only; the perception worker keeps its own sky)
   batch.reset();
   let routes = new Map<string, RobotRoute>();
   let dim = 0;
@@ -602,7 +602,7 @@ function render(now: number) {
   for (const c of scene.cameras) {
     if (view.kind === 'industrial' && view.id === c.id) continue;
     const [x, y, z] = rosToGl(...c.position), dx = Math.cos(c.yaw), dz = -Math.sin(c.yaw);
-    boxDyn(batch, x - dx * .25, y, z - dz * .25, .34, .2, .22, c.id === selectedCamera ? '#ffd07e' : '#c79bff', c.yaw, .5);
+    boxDyn(batch, x - dx * .25, y, z - dz * .25, .34, .2, .22, c.id === selectedCamera ? '#ecebe8' : '#4d8fe0', c.yaw, .5);
     boxDyn(batch, x - dx * .04, y - .02, z - dz * .04, .08, .14, .14, '#1b2129', c.yaw, 0);
   }
   coverage?.draw(batch);

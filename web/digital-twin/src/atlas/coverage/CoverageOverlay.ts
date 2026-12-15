@@ -22,7 +22,7 @@ interface Payload {
 interface Run { x: number; y: number; length: number; cls: Cls }
 type Cls = 'none' | 'geometric' | 'effective' | 'overlap';
 
-export const COVERAGE_COLOURS: Record<Cls, string> = { none: '#5d2431', geometric: '#a5782c', effective: '#2f9e62', overlap: '#36d1b6' };
+export const COVERAGE_COLOURS: Record<Cls, string> = { none: '#5d2431', geometric: '#a5782c', effective: '#2f9e62', overlap: '#4d8fe0' };
 const decode = (b64: string) => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
 
 /** Rows of the grid merged into runs of equal class (a few hundred boxes instead of ~12 000 cells). */
@@ -107,7 +107,7 @@ export class CoverageOverlay {
     const ids = new Set(this.data.sets[this.set].cameras);
     for (const c of this.data.cameras) {
       if (!ids.has(c.id)) continue;
-      const colour = c.monitoring ? '#7ff5dc' : '#c79bff';
+      const colour = c.monitoring ? '#8fbaf0' : '#8f8d88';
       const [px, py] = c.position as [number, number];
       const [ax, , az] = rosToGl(px, py), [bx, , bz] = rosToGl(px + Math.cos(c.yaw) * 10, py + Math.sin(c.yaw) * 10);
       segDyn(batch, ax, az, bx, bz, .25, .08, colour, .9);

@@ -1,0 +1,17 @@
+/* ATLAS colour tokens: graphite neutrals, one interactive accent, status colours used only for state.
+   Inspired by ISA-101 high-performance HMI practice: grey by default, colour means something.
+   Canvas drawing reads the same values from palette.ts; keep the two files in step. */
+:root{
+  --ground-0:#0d0e0f;--ground:#121314;--surface-1:#191a1c;--surface-2:#202225;--surface-3:#292b2e;
+  --line:#2c2e31;--line-strong:#3e4145;--control:#70757b;
+  --text:#ecebe8;--text-2:#b9b7b2;--muted:#8f8d88;
+  --accent:#4d8fe0;--accent-strong:#2f6dbd;--accent-hover:#3a7bcc;--accent-text:#8fbaf0;--accent-soft:#172739;--on-accent:#ffffff;
+  --ok:#3fa35b;--ok-text:#86d39a;--ok-soft:#16291c;
+  --warn:#e0a228;--warn-text:#f1c76e;--warn-soft:#302410;
+  --caution:#e8782e;
+  --alarm:#e5534b;--alarm-text:#f49c95;--alarm-soft:#351816;
+  --brand:#f5c400;--brand-ink:#121314;
+  --overlay:rgba(25,26,28,.95);--overlay-bar:rgba(18,19,20,.97);--scrim:rgba(8,9,10,.72);
+  /* World colours: fixed by the rendered scene the perception model was trained on. Legends and 2D maps only. */
+  --world-amr:#53debc;--world-forklift:#f4b64f;--world-worker:#f18e82;--world-rack:#7289b5;
+}

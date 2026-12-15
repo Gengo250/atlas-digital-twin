@@ -12,6 +12,7 @@
 // never as "no objects". Boxes carry class, confidence and track id; a stale frame dims and its boxes go inactive.
 import type { Rect } from '../cameraPoses';
 import type { FrameHeader, InferenceStateName } from '../../ops/cameraState';
+import { alpha, DETECTION_COLOURS, PALETTE } from '../../theme/palette';
 
 export interface Detection { class_id: number; label: string; confidence: number; bbox_xyxy: [number, number, number, number]; track_id?: string; track_state?: string }
 export interface DetectionFrame extends Omit<FrameHeader, 'robot_id' | 'detections'> {
@@ -24,7 +25,7 @@ interface Status {
 }
 const PILL: Record<InferenceStateName, string> = { disabled: 'DESLIGADA', starting: 'INICIANDO', running: 'EXECUTANDO', paused: 'PAUSADA', failed: 'FALHA' };
 
-const COLOURS: Record<string, string> = { person: '#ff6b6b', forklift: '#ffc14d', amr: '#5bf0d3', pallet: '#e8a35a', box: '#d78cff', cone: '#ff8a3d' };
+const COLOURS: Record<string, string> = DETECTION_COLOURS;
 const STALE_SECONDS = 2.5;
 const fmt = (v: number, d = 1) => v.toFixed(d).replace('.', ',');
 
@@ -192,25 +193,25 @@ export class VisionView {
     const ctx = this.ctx, h = f!.header, local = { x: 0, y: 0, width: viewport.width, height: viewport.height };
     const t = frameTransform(local, h.width, h.height);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.fillStyle = '#04080e'; ctx.fillRect(0, 0, viewport.width, viewport.height);
+    ctx.fillStyle = PALETTE.ground0; ctx.fillRect(0, 0, viewport.width, viewport.height);
     ctx.globalAlpha = stale ? .55 : 1;
     ctx.drawImage(f!.bitmap, t.x, t.y, h.width * t.scale, h.height * t.scale);
     ctx.globalAlpha = 1;
     if (this.showBoxes && ran) {
       ctx.font = '600 12px "DM Sans", system-ui, sans-serif'; ctx.lineWidth = 2;
       for (const d of h.detections) {
-        const [x0, y0, x1, y1] = d.bbox_xyxy, colour = stale ? '#8a96a6' : COLOURS[d.label] ?? '#ffffff';
+        const [x0, y0, x1, y1] = d.bbox_xyxy, colour = stale ? PALETTE.muted : COLOURS[d.label] ?? PALETTE.text;
         const x = t.x + x0 * t.scale, y = t.y + y0 * t.scale, w = (x1 - x0) * t.scale, hh = (y1 - y0) * t.scale;
         ctx.strokeStyle = colour; ctx.setLineDash(stale ? [6, 4] : []); ctx.strokeRect(x, y, w, hh); ctx.setLineDash([]);
         const text = this.showConfidence ? `${d.label} ${fmt(d.confidence, 2)}${d.track_id ? ` #${d.track_id.split(':').pop()}` : ''}` : d.label;
         const tw = ctx.measureText(text).width + 8, ty = y > 16 ? y - 16 : y;
-        ctx.fillStyle = colour; ctx.fillRect(x - 1, ty, tw, 16); ctx.fillStyle = '#071019'; ctx.fillText(text, x + 3, ty + 12);
+        ctx.fillStyle = colour; ctx.fillRect(x - 1, ty, tw, 16); ctx.fillStyle = PALETTE.ground; ctx.fillText(text, x + 3, ty + 12);
       }
     }
     ctx.font = '500 11px "DM Sans", system-ui, sans-serif';
     const foot = `${h.robot_id} · quadro ${h.frame_id} · ${h.width}×${h.height} · ${ran ? `imagem processada pelo modelo · ${h.detections.length} detecções` : 'vídeo sem inferência'}${stale ? ' · DESATUALIZADA' : ''}`;
-    ctx.fillStyle = 'rgba(4,8,14,.7)'; ctx.fillRect(t.x, t.y + h.height * t.scale - 20, Math.min(h.width * t.scale, ctx.measureText(foot).width + 12), 20);
-    ctx.fillStyle = '#c9dee8';
+    ctx.fillStyle = alpha(PALETTE.ground0, .78); ctx.fillRect(t.x, t.y + h.height * t.scale - 20, Math.min(h.width * t.scale, ctx.measureText(foot).width + 12), 20);
+    ctx.fillStyle = PALETTE.text2;
     ctx.fillText(foot, t.x + 6, t.y + h.height * t.scale - 6);
   }
 
