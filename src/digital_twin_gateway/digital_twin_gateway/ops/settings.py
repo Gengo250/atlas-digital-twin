@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 class OccupancyConfig(BaseModel):
     """Spatial occupancy thresholds (Phase 9). Times are seconds of the occupancy clock (simulation time in the
-    lite twin). Defaults were chosen for 3 FPS sources; see PHASE_9_PERCEPTION_INTEGRATION.md."""
+    lite twin). Defaults were chosen for 3 FPS sources; see docs/subsystems/perception.md."""
     model_config = ConfigDict(extra='forbid', frozen=True)
     min_confidence: float = Field(default=.4, ge=0, le=1)
     min_observations: int = Field(default=3, ge=1)

@@ -277,7 +277,7 @@ def test_static_object_blocks_after_confirmation_and_clears_with_hysteresis():
 
 def test_free_zone_seen_in_part_reports_its_partial_coverage():
     """A zone counts as observed from min_coverage on; FREE then describes only the visible part, so the snapshot and
-    the world-state model carry the coverage and flag blind spots (4 of the 5 missed blockage events, PHASE_13 §4).
+    the world-state model carry the coverage and flag blind spots (4 of the 5 missed blockage events, docs/subsystems/perception.md, blockage-event evaluation).
     The state itself does not depend on it."""
     from digital_twin_gateway.world.models import ZoneOccupancy
     cfg = OccupancyConfig()

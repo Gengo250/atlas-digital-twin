@@ -38,18 +38,32 @@ The interface is in Portuguese (the operators' language). The code and the docum
 
 ## Architecture
 
-```text
- lite engine (amr_lite_sim) ──ROS──► Nav2 ×3 ◄──goals── Gateway (FastAPI)
-        │ world state                                    │  missions · fleet traffic · graph routing
-        ▼                                                │  zone occupancy · restrictions · alerts · auth
- perception service ── observations ────────────────────►│  ──► PostgreSQL · object store · Prometheus
-   render worker (the twin's renderer, headless Chrome)  │
-   YOLO26n → tracking → ground projection                │
- browser: 3D twin (index.html) + console (ops.html) ◄────┘  REST + WebSocket
+```mermaid
+flowchart LR
+    subgraph ros["ROS 2 Jazzy"]
+        engine["Lite engine<br/>robots · forklifts · workers · LiDAR"]
+        nav["Nav2 × 3<br/>+ command guards"]
+    end
+    gateway["Gateway (FastAPI)<br/>missions · traffic · routing<br/>occupancy · restrictions · auth"]
+    perception["Perception service<br/>render worker → YOLO26n<br/>→ tracking → projection"]
+    browser["Browser<br/>3D twin · operations console"]
+    stores[("PostgreSQL · object store<br/>Prometheus · Mosaico")]
+
+    engine -->|"odom, scans, /clock"| nav
+    nav -->|"cmd_vel"| engine
+    engine -->|"world state"| gateway
+    gateway -->|"Nav2 goals"| nav
+    gateway <-->|"REST + WebSocket"| browser
+    gateway -->|"world state"| perception
+    perception -->|"observations"| gateway
+    perception -->|"onboard video"| browser
+    gateway --> stores
 ```
 
-Details are in [ARCHITECTURE.md](docs/digital-twin/ARCHITECTURE.md), and the wire contracts in
-[COMMUNICATION_PROTOCOL.md](docs/digital-twin/COMMUNICATION_PROTOCOL.md).
+The lite engine owns the simulated world, Nav2 and the command guards own motion, and the Gateway owns missions,
+traffic and restrictions. Perception only adds evidence: a lane seen as blocked can close a route, but nothing a
+camera reports can authorise motion. The [architecture](docs/architecture.md) explains each component, the data
+flows and the design decisions; the wire contracts are in the [protocol reference](docs/reference/protocol.md).
 
 ## Quick start (one Linux workstation)
 
@@ -68,8 +82,8 @@ infrastructure/atlas.sh stop
 ```
 
 Every service binds to 127.0.0.1. Secrets are generated into `.env` (git-ignored) and are never committed. The
-commands, ports and day-to-day tips are in [DEVELOPMENT.md](docs/digital-twin/DEVELOPMENT.md). Configuration and
-network exposure are in [PHASE_14_DEPLOYMENT.md](docs/digital-twin/PHASE_14_DEPLOYMENT.md).
+commands, ports and day-to-day tips are in the [development guide](docs/guides/development.md). Configuration and
+network exposure are in the [deployment guide](docs/guides/deployment.md).
 
 ## Layout
 
@@ -90,34 +104,17 @@ network exposure are in [PHASE_14_DEPLOYMENT.md](docs/digital-twin/PHASE_14_DEPL
 
 ## Documentation
 
-**Start here**
+The [documentation index](docs/README.md) maps every page. The main ones:
 
-- [USER_GUIDE.md](docs/digital-twin/USER_GUIDE.md): using the twin and the console.
-- [DEMONSTRATION_GUIDE.md](docs/digital-twin/DEMONSTRATION_GUIDE.md): a scripted demo.
-- [TROUBLESHOOTING.md](docs/digital-twin/TROUBLESHOOTING.md).
-- [MVP_FINAL_VALIDATION.md](docs/digital-twin/MVP_FINAL_VALIDATION.md) and
-  [MVP_REQUIREMENTS_MATRIX.md](docs/digital-twin/MVP_REQUIREMENTS_MATRIX.md): what was validated and what was not.
-
-**How it works**
-
-- [ARCHITECTURE.md](docs/digital-twin/ARCHITECTURE.md), [COMMUNICATION_PROTOCOL.md](docs/digital-twin/COMMUNICATION_PROTOCOL.md).
-- [FLEET_COORDINATION.md](docs/digital-twin/FLEET_COORDINATION.md),
-  [FORKLIFT_AMR_TRAFFIC.md](docs/digital-twin/FORKLIFT_AMR_TRAFFIC.md).
-- [DEVELOPMENT.md](docs/digital-twin/DEVELOPMENT.md): building, running, testing, contracts.
-
-**Design notes by phase**
-
-These are the decisions and measurements behind each layer, kept as written at the time:
-
-- Simulation and navigation: [5](docs/digital-twin/PHASE_5_GRAPH_ROUTING.md), [5.1](docs/digital-twin/PHASE_5_1_REMEDIATION.md),
-  [6](docs/digital-twin/PHASE_6_LITE_RUNTIME.md), [8.1](docs/digital-twin/PHASE_8_1_NAVIGATION_STABILITY.md) and
-  [8.2](docs/digital-twin/PHASE_8_2_GRAPH_MISSIONS.md).
-- Vision: [7](docs/digital-twin/PHASE_7_MULTI_AMR_VISION.md), [9](docs/digital-twin/PHASE_9_PERCEPTION_INTEGRATION.md) and
-  [15](docs/digital-twin/PHASE_15_CAMERA_MANAGEMENT_AND_AMR_VISION_FIX.md).
-- Operations: [2 (storage)](docs/digital-twin/PHASE_2_STORAGE.md), [10](docs/digital-twin/PHASE_10_PERSISTENCE_REPLAY_ALERTS.md),
-  [11](docs/digital-twin/PHASE_11_APPLICATION_MANAGEMENT.md), [12](docs/digital-twin/PHASE_12_SIMULATION_OBSERVABILITY.md),
-  [13](docs/digital-twin/PHASE_13_STABILITY_VALIDATION.md) and [14](docs/digital-twin/PHASE_14_DEPLOYMENT.md).
-- The implementation log behind the MVP is [MVP_PROGRESS.md](docs/digital-twin/MVP_PROGRESS.md).
+| Page | What it covers |
+|---|---|
+| [Architecture](docs/architecture.md) | components, ownership, data flows, safety layers, design decisions |
+| [Simulation](docs/subsystems/simulation.md) · [Routing](docs/subsystems/routing.md) · [Fleet traffic](docs/subsystems/fleet-traffic.md) | the engine and map; the campus route graph; how robots, forklifts and people share the floor |
+| [Perception](docs/subsystems/perception.md) | cameras, YOLO26n, tracking, occupancy, restrictions, dataset and model |
+| [Operations](docs/subsystems/operations.md) · [Recording](docs/subsystems/recording.md) | database, history, replay, alerts, users, scenarios, metrics; raw ROS recording |
+| [Development](docs/guides/development.md) · [Deployment](docs/guides/deployment.md) | running, testing and configuring the stack |
+| [User guide](docs/guides/user-guide.md) · [Demo](docs/guides/demo.md) · [Troubleshooting](docs/guides/troubleshooting.md) | using the twin and the console |
+| [Protocol](docs/reference/protocol.md) · [Validation](docs/validation.md) | API contracts; what was tested and measured |
 
 ## Interface colours
 

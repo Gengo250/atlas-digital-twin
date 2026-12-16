@@ -1,7 +1,7 @@
 """Opt-in Gazebo composition; original launch and its shutdown behavior remain intact.
 
 For the lite runtime start the recorder next to ``lite_navigation.launch.py`` instead
-(PHASE_2_STORAGE.md, "Record the lite simulation")."""
+(docs/subsystems/recording.md)."""
 import sys
 from pathlib import Path
 from ament_index_python.packages import get_package_share_directory

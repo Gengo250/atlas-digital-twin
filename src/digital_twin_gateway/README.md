@@ -1,9 +1,9 @@
 # Digital Twin Gateway
 
 Read-only ROS 2 Jazzy telemetry via FastAPI. See
-[development](../../docs/digital-twin/DEVELOPMENT.md),
-[architecture](../../docs/digital-twin/ARCHITECTURE.md) and
-[protocol](../../docs/digital-twin/COMMUNICATION_PROTOCOL.md).
+[development](../../docs/guides/development.md),
+[architecture](../../docs/architecture.md) and
+[protocol](../../docs/reference/protocol.md).
 
 Build with the documented isolated Python 3.12 environment so the ROS executable
 uses its dependencies. Start with `ros2 run digital_twin_gateway gateway`, or
@@ -19,4 +19,4 @@ PostgreSQL persistence through an asynchronous writer, events, alerts, authentic
 isolated scenarios, metrics and readiness. Started by `infrastructure/atlas.sh start` (lite engine, three Nav2
 stacks and the Gateway). Configuration: `TWIN_*` (`config.py`) and `TWIN_OPS_*` (`ops/settings.py`). Operational
 CLI: `infrastructure/atlas.sh cli`. API: `shared/schemas/gateway.openapi.json` (regenerate with
-`scripts/export_openapi.py`). Phase documents: `docs/digital-twin/PHASE_9_*` to `PHASE_14_*`.
+`scripts/export_openapi.py`). Design: [perception](../../docs/subsystems/perception.md), [operations](../../docs/subsystems/operations.md), [fleet traffic](../../docs/subsystems/fleet-traffic.md).

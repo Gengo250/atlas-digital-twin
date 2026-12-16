@@ -2,7 +2,8 @@
 
 Everything runs on one Ubuntu 24.04 workstation with ROS 2 Jazzy and Docker. An NVIDIA GPU is optional; it makes the
 camera render worker and YOLO26n inference fast enough for the full camera load. Requirements, configuration and
-network exposure are in [PHASE_14_DEPLOYMENT.md](PHASE_14_DEPLOYMENT.md).
+network exposure are in the [deployment guide](deployment.md). How the pieces fit together is in the
+[architecture](../architecture.md).
 
 ## The task runner
 

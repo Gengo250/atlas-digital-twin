@@ -5,7 +5,7 @@ The operations console (`http://127.0.0.1:5173/ops.html`, Portuguese interface) 
 simulated by the lite engine, and cameras analysed by the perception service. Everything shown is either **simulated**
 (engine state, simulated battery) or **observed** (camera detections); the console says which.
 
-Start the stack first: see `PHASE_14_DEPLOYMENT.md` (`infrastructure/atlas.sh infra-up`, `start`, `perception`, `web`).
+Start the stack first: see the [deployment guide](deployment.md) (`infrastructure/atlas.sh infra-up`, `start`, `perception`, `web`).
 
 ## Profiles
 
@@ -107,6 +107,6 @@ audit log.
 
 - Visual FREE never authorizes motion: Nav2's own sensors and the engine's safety logic stay in charge.
 - A zone counts as observed when ≥ 30 % of it is covered; an obstacle in an unseen part of an observed zone can be
-  missed (see `MVP_FINAL_VALIDATION.md`, blockage-event evaluation).
+  missed (see [validation](../validation.md) and the blockage-event evaluation in [perception](../subsystems/perception.md)).
 - Battery values are simulated.
 - No physical robot or camera has been validated (physical validation is BLOCKED by external dependency).

@@ -67,7 +67,7 @@ Replay → choose the session → play the window of the earlier missions (read-
 `abc_corridor_blockage` variant C with a seed: it runs in its own ROS domain and Gateway port; the live operation is
 untouched.
 
-## 7b. Camera management (5 min) — Phase 15
+## 7b. Camera management (5 min)
 
 1. Câmeras: the catalogue lists CAM-01 … CAM-08 and AMR-01 … AMR-03 with thumbnails, connection and inference state.
 2. Open CAM-02: badge `VÍDEO SEM INFERÊNCIA` (raw video; the standard profile does not run the model on it). As ADMIN,

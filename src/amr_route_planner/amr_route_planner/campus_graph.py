@@ -31,7 +31,7 @@ CLEARANCE = 0.30                               # m beyond the padded footprint (
 # Capacity-1 corridors (rack aisles, charger aisle, wall aisles, production access) are exclusive fleet
 # resources: a robot entering one may have to wait for its reservation, and people work in them. Their
 # edges cost 1.5 × length so a route uses one only when the detour through the shared cross aisles is
-# longer than half its length (Phase 6 graph, PHASE_6_LITE_RUNTIME.md "Graph and Nav2 Route Server").
+# longer than half its length (docs/subsystems/routing.md).
 NARROW_PENALTY = 1.5
 JUNCTION_REACH = 6.0   # a centreline may be extended this far to meet a perpendicular one (T-junction)
 ACCESS_WIDTH = FOOTPRINT[1]+2*CLEARANCE        # lane width of a station access edge

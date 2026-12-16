@@ -1,7 +1,7 @@
 # Campus operational routing for missions (Phase 8.2). Units: metres, seconds.
 campus:
   # Search algorithm for missions. A* and Dijkstra return routes of equal cost (same cost model;
-  # A*'s heuristic is admissible); A* expands fewer states (PHASE_8_2_GRAPH_MISSIONS.md, benchmark).
+  # A*'s heuristic is admissible); A* expands fewer states (docs/subsystems/routing.md, benchmark).
   algorithm: astar
   # Graph replans per mission (obstacle closures and Nav2 failures share this budget).
   max_replans: 3

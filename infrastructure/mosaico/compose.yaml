@@ -9,7 +9,7 @@
 #
 # PostgreSQL is never published: only mosaicod reaches it on the private compose network.
 # mosaicod is published on MOSAICO_BIND_ADDRESS (default loopback). For a separate server
-# (e.g. Windows + Docker Desktop) add compose.remote.yaml: TLS + API keys, see PHASE_2_STORAGE.md.
+# (e.g. Windows + Docker Desktop) add compose.remote.yaml: TLS + API keys, see docs/subsystems/recording.md.
 name: digital-twin-mosaico
 services:
   database:
@@ -49,7 +49,7 @@ services:
     # alive (it is PID 1); this check adds that the catalog database is reachable with the
     # configured credentials. `mosaicod ps` exits 0 even when it lists the server as dead, so it is
     # not a gRPC readiness probe: readiness is an SDK round trip from the client side,
-    # `python -m digital_twin_recorder.storage.history health` (PHASE_2_STORAGE.md).
+    # `python -m digital_twin_recorder.storage.history health` (docs/subsystems/recording.md).
     healthcheck:
       test: [CMD, mosaicod, ps, --config, /etc/mosaicod/config.toml]
       interval: 10s

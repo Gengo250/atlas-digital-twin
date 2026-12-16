@@ -1,4 +1,4 @@
-# Phase 14 — Reproducible deployment
+# Deployment guide
 
 One task runner (`infrastructure/atlas.sh`) and one Compose project (`infrastructure/operations/compose.yaml`) bring
 up the whole MVP on one Linux workstation. ROS 2, Nav2, the lite engine, the Gateway and the perception service run
@@ -58,18 +58,17 @@ the console requires a reverse proxy with TLS and `TWIN_OPS_COOKIE_SECURE=true` 
 Prometheus scrapes `/api/v1/metrics` (Gateway) and `/api/v1/perception/metrics`; Grafana is provisioned with the
 ATLAS dashboard (`infrastructure/operations/grafana`). Logs are JSON lines (`atlas.*` loggers) in
 `.runtime/atlas/*.log`. Health: `/api/v1/health` (liveness), `/api/v1/ready` (readiness with per-component checks),
-`/api/v1/perception/health`. Details: `PHASE_12_SIMULATION_OBSERVABILITY.md`.
+`/api/v1/perception/health`. Details: [operations](../subsystems/operations.md).
 
 ## Tests
 
-| Suite | Command | Result (2026-12-07) |
-|---|---|---|
-| Gateway (unit + integration with SQLite and a stub ROS runtime) | `atlas.sh test` (part) | 124 passed |
-| amr_lite_sim, atlas_scene, amr_route_planner, amr_navigation, digital_twin_recorder, vision, web (tsc + vitest) | `atlas.sh test` | 59 · 12 · 34 · 38 · 20 (+3 skipped, Mosaico) · 27 · tsc + 30 passed (after the 2026-12-07 follow-up, MVP_PROGRESS) |
-| Performance profile (read-only, live stack) | `evidence/acceptance/tools/profile_runtime.py OUT SECONDS LABEL` | `evidence/performance/` |
-| Browser E2E (Playwright, 30 steps, live stack) | `atlas.sh e2e [DIR]` | 30/30, `evidence/e2e/`; final code 30/30, `evidence/e2e_final/` |
-| Isolated scenarios (batch through the API) | `evidence/acceptance/tools/run_scenarios.py OUT SEED scenario[:variant]…` | all passed on the final code, `evidence/scenarios/batch_2026-12-07_index.json` |
-| Acceptance scenarios A–J (live stack) | `evidence/acceptance/tools/*.py` | `evidence/acceptance/<X>/` |
+| Suite | Command |
+|---|---|
+| Every Python suite, the vision tests, the web type check and unit tests (ROS domain 89) | `infrastructure/atlas.sh test` |
+| Browser end-to-end (Playwright, 30 steps, needs the running stack) | `infrastructure/atlas.sh e2e [DIR]` |
+| Isolated scenarios | the console's Simulation tab, or `POST /api/v1/scenarios/{id}/runs` |
+
+Current results, acceptance scenarios and measurements are in [validation](../validation.md).
 
 ## Large artifacts
 

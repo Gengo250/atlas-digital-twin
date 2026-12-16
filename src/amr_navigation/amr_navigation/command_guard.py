@@ -207,7 +207,7 @@ def make_executor(environ=os.environ):
     callbacks and every check above are unchanged; only the dispatch moves to C++. Each guard receives every /tf
     message of the fleet plus /clock at the engine rate (about 300 messages per second); the Python
     SingleThreadedExecutor rebuilds its wait set on each one and spent ~37 % of a core per guard on it, the events
-    executor ~11 % (P13.3, PHASE_13 §5). ATLAS_GUARD_EXECUTOR=single restores the Python executor."""
+    executor ~11 % (docs/validation.md, performance). ATLAS_GUARD_EXECUTOR=single restores the Python executor."""
     from rclpy.executors import SingleThreadedExecutor
     choice=environ.get('ATLAS_GUARD_EXECUTOR','events')
     if choice not in ('events','single'):raise RuntimeError('ATLAS_GUARD_EXECUTOR must be events or single')

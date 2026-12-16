@@ -1,7 +1,7 @@
 """Recording inventory: which ROS topics a profile records, how, and at what rate.
 
 Names, types and publisher QoS were verified on the running lite stack with
-``scripts/inspect_topics.py`` (see PHASE_2_STORAGE.md, "Recording inventory"). Subscriptions
+``scripts/inspect_topics.py`` (see docs/subsystems/recording.md). Subscriptions
 use the most permissive QoS compatible with those publishers: best effort matches both
 reliable and best-effort publishers; latched topics are read transient-local so the
 recorder receives the current value even when it starts after the publisher.

@@ -2,7 +2,7 @@
 
 Object detection for the onboard RGB cameras of the lite twin's three AMRs, trained only on synthetic
 images rendered from the twin itself. Design, measurements and limitations:
-[docs/digital-twin/PHASE_7_MULTI_AMR_VISION.md](../docs/digital-twin/PHASE_7_MULTI_AMR_VISION.md).
+[docs/subsystems/perception.md](../docs/subsystems/perception.md).
 
 ```
 lite engine (amr_lite_sim.World) ──state──▶ camera render worker (web camera.html in Chromium:
@@ -141,12 +141,11 @@ twin runs exactly as before.
 
 ## MVP additions (phases 9 and 13)
 
-Design and measurements: [PHASE_9_PERCEPTION_INTEGRATION.md](../docs/digital-twin/PHASE_9_PERCEPTION_INTEGRATION.md),
-[PHASE_13_STABILITY_VALIDATION.md](../docs/digital-twin/PHASE_13_STABILITY_VALIDATION.md).
+Design and measurements: [perception](../docs/subsystems/perception.md) and [validation](../docs/validation.md).
 
 - Sources (`configs/sources.yaml`, `atlas_vision/sources.py`): rendered fixed industrial cameras (`fixed:cam_01..08`,
   1280×720, 5 FPS, inference at 960), onboard cameras (`onboard:<robot>`), and physical OpenCV sources (USB, file,
-  RTSP; disabled until configured, never with credentials in the file). Since Phase 15 every camera is registered
+  RTSP; disabled until configured, never with credentials in the file). Every camera is registered
   whatever the arguments (see below); `--sources` only pins the inference set, `--robots` filters onboard cameras;
   `/api/v1/perception/sources/{id}/enable|disable` for operators, `/fail|restore` (fault injection, development and
   scenario runs only).
@@ -167,9 +166,9 @@ Design and measurements: [PHASE_9_PERCEPTION_INTEGRATION.md](../docs/digital-twi
 
 Tests: `uv run python -m pytest -q tests` (with ROS sourced): perception pieces, pipeline, real-data tooling.
 
-## Phase 15: camera management
+## Camera management
 
-Design, measurements and evidence: [PHASE_15_CAMERA_MANAGEMENT_AND_AMR_VISION_FIX.md](../docs/digital-twin/PHASE_15_CAMERA_MANAGEMENT_AND_AMR_VISION_FIX.md).
+Design and measurements: [perception](../docs/subsystems/perception.md).
 
 - Catalogue: `configs/sources.yaml` lists the 8 fixed and the 3 onboard cameras (labels, locations). The service
   registers all of them at start, never waiting for the fleet or the Gateway, then reconciles every 3 s

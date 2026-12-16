@@ -11,7 +11,7 @@ Vite + TypeScript (Node ≥ 22.12) application with three pages:
 
 `npm ci`, then `npm run dev` (http://127.0.0.1:5173), `npm test` (Vitest), `npm run build` (schema type drift check,
 strict TypeScript, production bundle). Endpoints: [.env.example](.env.example). Browser tests (`test/*.browser.ts`,
-`npm run test:browser`) need the running stack; see [development](../../docs/digital-twin/DEVELOPMENT.md).
+`npm run test:browser`) need the running stack; see [development](../../docs/guides/development.md).
 
 Colours: `src/theme/tokens.css` (CSS custom properties) and `src/theme/palette.ts` (canvas). Graphite neutrals, one
 blue for interaction, status colours only for state. The 3D scene keeps its own colours because the perception model
@@ -27,9 +27,9 @@ the Gateway's HttpOnly session cookie; permissions follow the user's role. `inde
 `camera.html` (the render worker used by the perception service) validate every world state against
 `shared/schemas/world-state.v1.schema.json`. After a contract change run `npm run generate:types` and
 `npm run build`, then restart the perception service; the worker loads `dist/`. Browser E2E (30 steps):
-`infrastructure/atlas.sh e2e`. User guide: `docs/digital-twin/USER_GUIDE.md`.
+`infrastructure/atlas.sh e2e`. User guide: [docs/guides/user-guide.md](../../docs/guides/user-guide.md).
 
-### Phase 15: camera management and AMR vision
+### Camera management and AMR vision
 
 - `src/ops/cameraState.ts`: the camera catalogue and frame contract of the perception service (types matching
   `GET :8100/api/v1/perception/sources` and the WebSocket frame header) and the pure functions every view uses —
